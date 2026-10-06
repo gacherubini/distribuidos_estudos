@@ -1,0 +1,721 @@
+===== PAGE 1 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+SistemasDistribuídos
+Broadcast-Difusão
+Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Sistemas Distribuídos
+Broadcast - Difusão
+Fernando Luís Dotti
+PUCRS
+ESCOLA
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Tópicos
+•Broadcast
+–Confiabilidade
+•Best effort
+•Reliable
+–Regular
+–Uniforme
+–Ordem
+•FIFO
+•Causal
+•(total –consenso)
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Tópicos
+•Broadcast
+–probabilístico
+–bizantino
+--- textos extraidos de imagens (OCR) ---
+Tópicos
+• Broadcast
+- probabilístico
+- bizantino
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+--- textos extraidos de imagens (OCR) ---
+Sistemas Bizantinos
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+•Problema dos Generais Bizantinos de Lamport, Shostak and 
+Pease 1982
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+•Problema dos Generais 
+Bizantinos de Lamport, 
+Shostak e Pease, 1982
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+•Modelo fail-arbitrary
+•processos bizantinos podem se desviar arbitrariamente das 
+instruções de seu algoritmo 
+–eles podem agir como se estivessem deliberadamente impedindo o 
+algoritmo distribuído de atingir seus objetivos
+•Ex.: 
+–fazendo-se passar por outro processo;
+–forjar mensagens inconsistentes com o protocolo para prejudicar  o 
+sistema;
+–impedindo progresso de outro processo ao impor carga de trabalho;
+–atrasar respostas; omitir respostas; parar de responder;
+–...
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+•supondo-se uma rede com processos bizantinos
+–os links de comunicação podem ter 
+comportamentos arbitrários
+•(injeção de mensagens, captura de mensagens e 
+interação falsa ...)
+–autenticação criptográfica elimina a possibilidade 
+de forjar mensagens nos links entre dois processos 
+corretos
+Sistemas Bizantinos
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+•Abstrações Criptográficas
+–Funções Hash
+–Message Authentication Codes (MAC)
+–Assinaturas Digitais
+•Implementações destas
+–usam mecanismos de chaves
+–distribuição de chaves aos participantes é tarefa  
+de gerência de chaves 
+•tipicamente fora dos algoritmos de comunicação
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+•Funções Hash
+–mapeia um string de bits em uma representação 
+curta e única
+–operação H
+•h = H(x), x é um string de bits, o  retorno 
+h é um string curto de bits de tamanho fixo(na prática)
+•livre de colisão:  não se acha x e x' tal que H(x)=H(x')
+•é rápida.  entradas  longas podem ser "hashed" em 
+curto tempo em máquinas comuns
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+•Message Authentication Codes
+–autentica dados entre duas entidades
+–usa-se uma chave simétrica compartilhada, 
+conhecida somente por enviador e recebedor da 
+mensagem
+–operações
+•authenticate(sender, receiver, msg) returns a
+a é o código autenticador
+•verifyauth(receiver, sender, msg, a) returns true/false
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+•Assinatura digital
+–autentica dados entre múltiplas entidades
+–não necessita qualquer informação compartilhada anteriormente
+–chave pública/chave privada
+•chave privada: secreta, permite criar assinatura
+•chave pública: associada a uma entidade e permite verificar se uma 
+assinatura da mesma é válida
+–Propriedade:   
+não é possível/viável forjar uma afirmação para ser verificada com 
+uma chave pública se a chave privada associada não for conhecida
+–operacoes
+•sign(sender, msg) returns s: signature
+•verifysign(sender, msg, s) returns true se 
+assinatura confere :  sign(sender,msg)=s
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+--- textos extraidos de imagens (OCR) ---
+Sistemas Bizantinos
+PUCRS
+Escola Politécni
+ica
+Fernando Luís
+Dotti
+Para
+uso exclusivo
+Module 2.5: Interface and properties of authenticated perfect point-to-point links
+Module:
+Name: AuthPerfectPointToPointLinks, instance al.
+Events:
+Request: (al, Send | q, m): Requests to send message m to process q.
+Indication: (al, Deliver | p, m): Delivers message m sent by process p.
+Properties:
+AL1: Reliable delivery: If a correct process sends a message m to a correct
+process q, then q eventually delivers m.
+AL2: No duplication: No message is delivered by a correct process more than once.
+AL.3: Authenticity: If some correct process q delivers a message m with sender p
+and process p is correct, then m was previously sent to q by p.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sistemas Bizantinos
+--- textos extraidos de imagens (OCR) ---
+Sistemas Bizantinos
+Algorithm 2.4: Autenticate and Filter
+Implements:
+AuthPerfectPointToPointLinks, instance al.
+Uses:
+PUCRS
+Escola Politécnica
+Fernando Luís Dotti
+Para uso exclusivo do aluno.
+StubbornPointToPointLinks, instance sl.
+upon event (al, Init ) do
+delivered := 0;
+upon event (al, Send | q, m ) do
+a:= autenticate(self, 9, m);
+trigger ( sl, Send | g, [m, a] );
+upon event (sl, Deliver | p, [m, a] ) do
+if verifyauth(self, p, m, a) ^ m £ delivered then
+delivered := delivered U {m};
+trigger (al, Deliver | p, m);
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Broadcast
+•mecanismos de criptografia,
+frequentemente utilizados nesta classe de sistemas, 
+ajudam mas não são suficientes:
+–um remetente com defeito arbitrário, ao fazer uma difusão, pode
+assinar mensagens diferentes para processos diferentes
+•não existe variante "uniforme" de propriedades:
+–o processo bizantino pode agir arbitrariamente e nenhum mecanismo 
+pode dar garantias com relação a suas ações
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Broadcast
+•Ex.: 
+–Um remetente defeituoso pode interferir na primitiva de difusão de 
+melhor esforço de baixo nível e fazer com que os outros processos 
+entreguem mensagens diferentes, o que viola o acordo ou a 
+propriedade de não duplicação da transmissão confiável.
+===== PAGE 17 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Broadcast
+•devido a um originador bizantino poder forjar mensagens, 
+deve-se procurar resolver cada instânciada difusão 
+separadamente:   cada instância da difusão é modelada como 
+uma abstração com suas propriedades
+•há duas primitivas para modelar estas instâncias
+–Byzantine consistent broadcast and 
+–Byzantine reliable broadcast 
+•multiplas instâncias podem ser combinadas em um
+–Byzantine broadcast channel, 
+que pode ser consistent ou reliable
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Consistent Broadcast
+--- textos extraidos de imagens (OCR) ---
+PUCRS
+Escola
+Politécnica
+Fernando
+Luís
+Dotti
+Para
+Byzantine Consistent Broadcast
+Module 3.11: Interface and properties of Byzantine consistent broadcast
+Module:
+Name: ByzantineConsistentBroadcast, instance bcb, with sender s.
+Events:
+Request: (bcb, Broadcast | m): Broadcasts a message m to all processes. Executed
+only by process s.
+Indication: (bcb, Deliver | p, m): Delivers a message m broadcast by process p.
+Properties:
+BCB1: Validity: If a correct process p broadcasts a message m, then every correct
+process eventually delivers m.
+BCB2: No duplication: Every correct process delivers at most one message.
+BCB3: Integrity: If some correct process delivers a message m with sender p and
+process pis correct, then m was previously broadcast by p.
+BCB4: Consistency: If some correct process delivers a message m and another
+correct process delivers a message m', then m = m'.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Consistent Broadcast
+se falho envia é possível que nem todos 
+corretos entreguem
+se entregam [em uma instância de broadcast], 
+então msgs são consistentes
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Consistent Broadcast
+•Fail-Arbitrary Algorithm: Authenticated Echo Broadcast
+•usa quoruns bizantinos:  requer N > 3f  
+•Dois rounds
+–primeiro: originador dissemina mensagem
+–segundo: processos enviam echo
+•Se processo recebeu echo igualde um quorum (mais que (N+f)/2) 
+–pode entregar
+•Discussão:
+–ao final destes dois rounds, um processo pode ter mensagens iguais 
+(então entrega), ou ter mensagens diferentes (caso que nao entrega)
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Consistent Broadcast
+// nro de processos que deram echo de m
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+p
+q
+r
+s
+bcb-broadcast
+bcb-deliver
+Byzantine Consistent Broadcast
+bcb-deliver
+bcb-deliver
+bcb-deliver
+send echo
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+p
+q
+r
+s
+bcb-broadcast
+Byzantine Consistent Broadcast
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-broadcast
+send echo
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-deliver
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+p
+q
+r
+s
+bcb-broadcast
+Byzantine Consistent Broadcast
+bcb-broadcast
+send echo
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-deliver
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+p
+q
+r
+s
+bcb-broadcast
+bcb-deliver
+Byzantine Consistent Broadcast
+co-deliver
+co-deliver
+co-deliver
+bcb-broadcast
+send echo
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+p
+q
+r
+s
+bcb-broadcast
+bcb-deliver
+Byzantine Consistent Broadcast
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-deliver
+bcb-broadcast
+send echo
+bcb-deliver
+bcb-deliver
+===== PAGE 27 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Consistent Broadcast
+processo correto pode não entregar
+--- textos extraidos de imagens (OCR) ---
+Byzantine Consistent Broadcast
+bcb-broadcast
+9
+bcb-deliver
+PUCRS
+Escola
+Politécnica -
+¿ Figure 3.11: Sample execution of authenticated echo broadcast with faulty sender p
+ando
+Luís
+Dotti
+SEND
+ECHO
+bob-deliver
+Para
+exclusivo
+do aluno
+processo correto pode não entregar
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 28 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine 
+Consistent 
+Broadcast
+// devolve assinado somente para fonte
+// assina
+// se verifica assinatura
+// registra e guarda 
+// manda todas assinaturas junto
+// completou quorum
+// se consegue verificar assinatura de um quorum, para mesma m
+===== PAGE 29 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Consistent Broadcast
+•usa assinaturas digitais
+–sender recebe echos assinados, concatena
+–manda msg de fim quando tem quorum, contendo as assinaturas
+–como é assinada, sender nao pode forjar
+•manda menos mensagens
+se sender falho, processo correto 
+pode não entregar
+===== PAGE 30 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Reliable Broadcast
+•algoritmo anterior nao garante entrega total entre corretos
+===== PAGE 31 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Reliable 
+Broadcast
+--- textos extraidos de imagens (OCR) ---
+Algorithm 3.18: Authenticated Double-Echo Broadcast
+Implements:
+ByzantineReliableBroadcast, instance brb, with sender s.
+Uses:
+Byzantine Reliable
+AuthPerfectPointToPointLinks, instance al.
+upon event (brb, Init ) do
+sentecho := FALSE;
+sentready:= FALSE;
+delivered : = FALSE;
+echos := [L]N;
+readys:=/L]~;
+upon event ( brb, Broadcast | m ) do
+forall q e II do
+trigger ( al, Send | q, [SEND, m] );
+Il only process s
+upon event ( al, Deliver | p, [SEND, m] ) such that p = s and sentecho = FALSE do
+sentecho := TRUE;
+forall q є II do
+trigger ( al, Send | q, (ЕСHO, m] );
+upon event (al, Deliver | p, [EcHo, m] ) do
+if echos[p] = 1 then
+echos p]:=m;
+upon exists m ‡ 1 such that # ({p € II |echos|p] = m}) > N†'
+and sentready = FALSE do
+sentready:= TRUE;
+forall q є II do
+trigger ( al, Send | q, [READY, m] );
+upon event (al, Deliver | p, [READY, m] ) do
+if readys (p] = 1 then
+readysp]:=m;
+upon exists m # 1 such that # ({p € II | readys[p] = m}) > f
+and sentready = FALSE do
+sentready := TRUE;
+forall q є II do
+trigger ( al, Send | q, READY, m] );
+Broadcast
+brb-broadcast
+brb-deliver
+*brb-deliver
+*brb-deliver
+upon exists m ‡ 1 such that # ({p € I | readys[p] = m}) > 2f
+and delivered = FALSE do
+delivered:= TRUE;
+trigger ( brb, Deliver | s, m);
+SEND ECHO
+READY
+brb-deliver
+Figure 3.13: Failure-free execution of authenticated double-echo broadcast
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 32 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Byzantine Consistent Broadcast
+m em mais de f
+pode amplificar
+m em mais de 2f
+pode entregar
+bcb-deliver
+bcb-deliver
+bcb-deliver
+===== PAGE 33 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+•Modelosde SistemasDistribuídos
+–...
+–Quóruns
+–...
+--- textos extraidos de imagens (OCR) ---
+• Modelos de Sistemas Distribuídos
+-...
+- Quóruns
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno
+...
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 34 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Quóruns
+–Conjunto de processos com propriedades 
+especiais
+–quaisquer doisquórunsdevemterintersecção
+nãovazia
+–Depende do modelo de falha a ser suportado
+•Crash –majority quorum
+•Quorum bizantino
+===== PAGE 35 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Majority Quorum –falha crash
+–N: total de processos no sistema
+–maioria é um subconjunto com mais de N/2 processos
+–quaisquer duas maiorias tem intersecção não nula
+–processos progridem com respostas de uma maioria
+–se até f < N/2processos falham, há uma marioria para 
+progredir.  se f>=N/2 o sistema nao pode progredir.
+–ex:  N=3, f < 3/2 entao f=1 
+•um processo pode falhar
+ 1
+2
+3
+===== PAGE 36 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Majority Quorum
+1
+2
+3
+ 1
+2
+3
+->
+1
+2
+3
+->
+->
+1
+2
+3
+ 1
+2
+3
+...
+1
+2
+3
+===== PAGE 37 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Majority Quorum
+–quantos quoruns ? 
+•combinação simples
+–𝐶!,#= !!
+#!!%#!
+–𝐶&,’=&!
+’!(!=&’!
+’!(!=3
+1
+2
+3
+===== PAGE 38 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Quoruns –crash
+–ex:  N=5, f < 5/2 entao f=2 : 
+•dois processos podem falhar
+–na figura ... quoruns de vizinhos
+–... cont
+1
+2
+3
+5
+ 4
+===== PAGE 39 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Quoruns –crash, N=5, quorum tamanho3
+–𝐶),&=)!
+&!’!=)∗+∗&!
+&!’! =’,
+’=10
+1
+2
+3
+5
+ 4
+N1 N2 N3 N4 N5
+Q1 x x x
+Q2 x x x
+Q3 x x x
+Q4 x x x
+Q5 x x x
+Q6 x x x
+Q7 x x x
+Q8 x x x
+Q9 x x x
+Q10 x x x
+===== PAGE 40 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Quorum para processos que podem crash
+–qualquer conjunto com mais de N/2 processos
+•Quoruns bizantinos
+–intersecção tem que ter ao menos um processo correto!
+–mas não se sabe diferenciar um processo bizantino ...
+•entao ?   como proceder ?
+===== PAGE 41 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Quoruns bizantinos:  
+–seja No número total de processos e f os que podem falhar (bizantinos)
+–como processos bizantinos podem nao responder, progresso deve ser 
+possível com  N –f respostas.  
+Quorum de tamanho: N –f 
+Significa que processos seguem adiante, em alguma fase,
+com N –f respostas 
+–Entretanto, se entre as N –frespostas temos f respostas de nodos falhos,
+ainda assim devemos ter uma maioria de mensagens vindas de corretos,
+então:  (N –f) –f   > f
+–ou seja:   N –2f > f   ...  N > 3f
+o menor  N  é  3f + 1 
+–quaisquer dois quoruns se intersectam em no mínimo f+1 processos
+•no mínimo um correto existe entre quaisquer dois quóruns
+===== PAGE 42 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Quoruns bizantinos
+–ex:  f=1, N=4, quorum tam 3
+–𝐶+,&= +!
+&!(+%&)!=+∗&!
+&!∗(!=4
+1
+2
+ 3
+4
+N1N2N3N4
+Q1 x x x
+Q2 x x x
+Q3 x x x
+Q4 x x x
+===== PAGE 43 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Modelosde SistemasDistribuídos
+•Quoruns bizantinos
+–f=2, N=7, quorum tam = 5
+–𝐶/,)=/!
+)!’!=/∗0∗)!
+)!’! =+’
+’=21
+–21 quoruns diferentes, 
+todos, avaliados 2 a 2, 
+tem sobreposicao 
+de f+1=3 processos
+N1 N2 N3 N4 N5 N6 N7
+Q1 x x x x x
+Q2 x x x x x
+Q3 x x x x x
+Q4 x x x x x
+Q5 x x x x x
+Q6 x x x x x
+Q7 x x x x x
+Q8 x x x x x
+Q9 x x x x x
+Q10 x x x x x
+Q11 x x x x x
+Q12 x x x x x
+Q13 x x x x x
+Q14 x x x x x
+x x x x x
+etc ...
+etc ...
+===== PAGE 44 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Broadcast
+B
+A
+C
+m
+m
+deliver
+broadcast
+deliver
+--- textos extraidos de imagens (OCR) ---
+Broadcast
+A
+deliver
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+m
+B
+m
+broadcast
+deliver
+'C
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques

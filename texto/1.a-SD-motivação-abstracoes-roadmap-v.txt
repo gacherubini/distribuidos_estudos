@@ -1,0 +1,1327 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+Introdução  
+Motivação
+Necessidade de Abstrações
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Introdução
+Motivação
+Necessidade de Abstrações
+Fernando Luís Dotti - PUCRS
+===== PAGE 2 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Professor:  Fernando Dotti
+DoutoradonaTU-Berlin  1997
+Professor DE naPUCRS desdemarçode 1998, membrodo PPGCC desdeentão, hojetitular
+•De 2005 a 2017, alto envolvimentoem
+Comissões, Coordenaçãodo PPGCC (2+1.5 anos) e depois6 anosDireçãoda Faculdade(seusúltimos6 anos)
+•Diretamenteenvolvido:
+•naremodelagemdos cursosde graduaçãoe
+•naqualificaçãodo PPGCC desdenota 4 atéa nota 6 naCAPES
+•2018 –hoje: tempo integral emensino e pesquisa
+Atuação-Ensino e Pesquisa
+•Sistemas Distribuídos (CC)
+•Fundamentos de Proc. Paralelo e Distribuído 
+•Sistemas Operacionais
+•Sistemas Distribuídos (PPGCC)
+•Plataformasde Distribuição(PPGCC)
+•ConcorrênciaemSistemasMulticore (PPGCC)
+Coordenadordo Grupo de Pesquisa: Dependable DistribudedComputing
+•Sistemasconfiáveise escaláveis, consensodistribuído,  replicaçãomáquinade estados, concorrênciaemmulticore
+fldotti.github.io
+Fernando.Dotti@pucrs.br
+•ProgramaçãoOrientadaa Objetos
+•ProgramaçãoConcorrente
+•Redesde Computadores
+•Avaliaçãode Desempenhode Sistemas
+•VerificaçãoFormal Aplicadaa AlgoritmosDistribuídose Protocolos(PPGCC)
+===== PAGE 3 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+?
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+?
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 4 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Computação moderna
+•um sistema utiliza múltiplos processos
+•processo:  abstração que representa um 
+computador físico, ou virtual
+•cada processo:  individualmente é um 
+algoritmo centralizado 
+•processos são distribuídos em ambientes 
+diversos, nuvens, ao redor do globo
+•comunicação por troca de mensagens
+===== PAGE 5 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+•AspectosFundamentais
+–Tempo
+•Inexistência de relógio global
+•Coexistência de computações 
+com atrasos arbitrários
+–Estados Locais
+•Processoscom visõesdiferentes
+•Necessidadede decisõeshomogêneas
+–Ambientes
+•Falhasparciais, benignas ou não
+===== PAGE 6 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmos Distribuídos
+•devem ser confiáveis, seguros, 
+ter comportamento determinístico 
+mesmo sob a influência destes aspectos
+===== PAGE 7 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•sistemas distribuídos
+–distribuição é inerente ao sistema
+–distribuição é um artefato para alacançar outro 
+objetivo:
+•alta disponibilidade
+•balanceamento de carga
+•acesso rápido
+===== PAGE 8 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Distribuição inerente à aplicação (faz parte)
+–compartilhamento, disseminação de informação 
+entre vários processos participantes
+–engines de disseminação
+–sistemas cooperativos multiusuários
+–espaços compartilhados distribuídos
+–sistemas de controle de processos
+–editores cooperativos
+–bases de dados distribuídas
+–sistemas de armazenamento distribuídos
+–...
+===== PAGE 9 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•engines de disseminação
+–processos produtores (publicadores –publish)
+•produzem informação
+–processos consumidores (inscritos –subscribe)
+•interessados em receber mesmas notificações
+–como garantir que todos inscritos recebem o 
+mesmo conjunto de mensagens ?
+•mesmo em caso de falhas parciais
+•se a plataforma não provê esta funcionalidade, os 
+processos de aplicação devem se coordenar
+===== PAGE 10 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•disseminação de áudio:
+–processos querem receber maior parte da 
+informação, toleram algumas perdas.
+–best-effort broadcast
+•disseminação de dados da bolsa de valores:
+–deve ser reliable broadcast : todos processos 
+ativos devem receber a mesma informação
+–pode-se ainda querer esta informação na mesma 
+ordem
+===== PAGE 11 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Controle de Processos
+–Aplicações que controlam a execução de uma 
+atividade física –localização de um avião, trem, 
+controle de temperatura de reator nuclear. ...
+–Um processo está conectado a um sensor . Um 
+sensor pode falhar, não estar disponível.
+–Dados são trocados entre processos, cada 
+processo calcula o valor resultante (redundância)
+–Para chegar a mesmos resultados, processos 
+devem entrar em acordo sobre o conjunto de 
+valores de entrada.
+===== PAGE 12 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Trabalho Cooperativo
+–Desenvolvimento de texto, software, etc, 
+colaborativo, distribuído
+–Um espaço distribuído compartilhado de dados
+–Diversos usuários fazem leituras e escritas sobre 
+objetos compartilhados
+–Como manter ordem consistente do espaço 
+compartilhado ?
+–Necessidade de concordar na ordem relativa das 
+operações no espaço compartilhado
+===== PAGE 13 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Bases de dados distribuídas
+–diversas bases de dados. Cada uma executa transações.  
+–quando uma transação distribuída envolve diferentes 
+bases de dados, os gerentes de transações das bases 
+envolvidas deve se coordenar
+•transação distribuída deve ser abortada ou efetivada em 
+todas as bases
+•se uma bases nao pode efetivar uma transação (integridade 
+local, ou falha da base) toda transação distribuída deve ser 
+abortada
+–Algoritmos de efetivação atômica (atomic commit)
+===== PAGE 14 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Distribuição como artefato
+–aplicações que não são necessariamente 
+distribuídas utilizam distribuição para alcançar 
+outros objetivos
+•tolerância a falhas
+•balanceamento de carga
+•compartilhamento rápido
+===== PAGE 15 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Replicação Máquina de Estados
+–State Machine Replication
+–torna um serviço centralizado altamente 
+disponível usando replicação
+–diferentes cópias do serviço são executadas em 
+diferentes máquinas com padrão de falha 
+independente
+–se uma cópia (réplica) falhar, outras continuam
+===== PAGE 16 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Alta disponibilidade
+–tolerancia a falhas
+•Considere um serviço S que tem
+–MTBF (tempo entre falhas) = 900 horas e MTTR (tempo para reparo) =  100 horas
+–P(ativo) = 0,9     e       P(falho) = 0,1
+–P(ativo) é a diponibilidade, 90% do tempo disponível
+•Suponha que você replica S usando SMR, e suas réplicas exibem falhas 
+independentes.   Como fica a disponibilidade do sistema replicado
+–P_r(falho) = probabilidade de ambos servidores estarem falhos ao mesmo tempo
+–P_r(falho) = P(falho)2  = 0,01
+–P_r(ativo) = 1 –P_r(falho) = 0,99,   99% do tempo disponível
+===== PAGE 17 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Replicação Máquina de Estados
+–Como manter estado consistente entre réplicas
+•réplicas partem do mesmo estado inicial;
+•répicas processam mesma ordem de entradas;
+•determinismo do serviço:
+mesmas entrada, mesmo estado -> 
+prox. estado e saídas determinadas
+•por indução:  réplicas mantém-se consistentes
+–como garantir que réplicas recebem exatamente a 
+mesma ordem?
+•difusão confiável em ordem total
+===== PAGE 18 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exemplos
+•Replicação Máquina de Estados
+–difusão confiável em ordem total
+–ou difusão atômica
+–equivalente ao problema do consenso
+===== PAGE 19 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Importância
+Sistemasdistribuídospermeiamquasetodas
+nossasatividades, diariamente
+–browser acessando servidores
+–estrutura de servidores de nomes (DNS)
+–jogos distribuídos
+–redes peer-to-peer
+–mineradores de uma blockchain
+–sistemas de arquivos distribuídos
+–bases de dados distribuídas
+–computação nas nuvens
+–computação voluntária
+–sistemas de controle
+–...
+===== PAGE 20 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Importância
+•Funcionalidadesdo núcleode plataformas
+modernassãoconstruídascomosistemas
+distribuídos
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Importância
+• Funcionalidades do núcleo de plataformas
+modernas são construídas como sistemas
+distribuídos
+The Google Stack
+Source: Malte Schwarzkopf. "Operating system support for warehouse-scale computing". PhD
+thesis. University of Cambridge Computer Laboratory (to appear), 2015, Chapter 2.
+data processing
+FlumeJava [CRP* 10]
+Tenzing [CLL*11]|
+MillWheel [ABB*13]| Pregel [MAB*10]
+* parallel programming
+SQL-on-MapReduce
+stream processing
+graph processing
+7
+MapReduce [DG08]
+Percolator [PD10]
+parallel batch processing
+incremental processing
+......
+data storage
+MegaStore [BBC* 11]
+Spanner [CDE*13]
+ACrOss-DC ACID database
+cross-DC multi-version DB
+Big Table [CDG*06]
+row-consistent multi-dimensional sparse mapA
+GFS/Colossus [GGL03] *
+distributed block store and file system
+PowerDrill [HBB+12]
+* query Ul & columnar store
+Dremel [MGL+10]
+4 4 columnar database
+Dapper [SBB*10]
+pervasive tracing
+CPI- [ZTH*13]
+interference mitigation 4
+coordination & cluster management
+Chubby [Bur06] +
+locking and coordination
+Borg [VPK* 15] and Omega [SKA* 13]
+cluster manager and job scheduler
+7
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 21 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+•O que difere um sistema distribuído dos 
+demais tipos de sistemas ?
+•?
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+• O que difere um sistema distribuído dos
+demais tipos de sistemas ?
+?
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 22 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+•Usode trocade mensagens
+–Cenárioscom atrasosnãonegligenciáveis
+–Rede (internet) suscetívela atrasose falhas
+•Interaçãoentre processosemdiferentes
+condiçõesde execução
+–Velocidade
+–Indisponibilidade-falhas
+===== PAGE 23 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+•AspectosFundamentais
+–Tempo
+•Inexistência de relógio global
+•Coexistência de computações 
+com atrasos arbitrários
+–Estados Locais
+•Processoscom visõesdiferentes
+•Necessidadede decisõeshomogêneas
+–Ambientes
+•Falhasparciais
+===== PAGE 24 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+•AspectosFundamentais
+–Tempo
+•Inexistência de relógio global
+•Coexistência de computações 
+com atrasos arbitrários
+–Estados Locais
+•Processoscom visõesdiferentes
+•Necessidadede decisõeshomogêneas
+–Ambientes
+•Falhasparciais
+muito 
+interessante!!!
+mas um pouco 
+complexo ...
+===== PAGE 25 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+–Estes elementos devem ser considerados no 
+projeto de um sistema distribuído desde sua 
+concepção inicial
+===== PAGE 26 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+•Algumas contribuições ...
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+• Algumas contribuições ...
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 27 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Operating R. Stockton Gaines 
+Systems Editor 
+Time, Clocks, and the 
+Ordering of Events in 
+a Distributed System 
+Leslie Lamport 
+Massachusetts Computer Associates, Inc. 
+The concept of one event happening before another 
+in a distributed system is examined, and is shown to 
+define a partial ordering of the events. A distributed 
+algorithm is given for synchronizing a system of logical 
+clocks which can be used to totally order the events. 
+The use of the total ordering is illustrated with a 
+method for solving synchronization problems. The 
+algorithm is then specialized for synchronizing physical 
+clocks, and a bound is derived on how far out of 
+synchrony the clocks can become. 
+Key Words and Phrases: distributed systems, 
+computer networks, clock synchronization, multiprocess 
+systems 
+CR Categories: 4.32, 5.29 
+Introduction 
+The concept of time is fundamental to our way of 
+thinking. It is derived from the more basic concept of 
+the order in which events occur. We say that something 
+happened at 3:15 if it occurred after our clock read 3:15 
+and before it read 3:16. The concept of the temporal 
+ordering of events pervades our thinking about systems. 
+For example, in an airline reservation system we specify 
+that a request for a reservation should be granted if it is 
+made before the flight is filled. However, we will see that 
+this concept must be carefully reexamined when consid- 
+ering events in a distributed system. 
+General permission to make fair use in teaching or research of all 
+or part of this material is granted to individual readers and to nonprofit 
+libraries acting for them provided that ACM's copyright notice is given 
+and that reference is made to the publication, to its date of issue, and 
+to the fact that reprinting privileges were granted by permission of the 
+Association for Computing Machinery. To otherwise reprint a figure, 
+table, other substantial excerpt, or the entire work requires specific 
+permission as does republication, or systematic or multiple reproduc- 
+tion. 
+This work was supported by the Advanced Research Projects 
+Agency of the Department of Defense and Rome Air Development 
+Center. It was monitored by Rome Air Development Center under 
+contract number F 30602-76-C-0094. 
+Author's address: Computer Science Laboratory, SRI Interna- 
+tional, 333 Ravenswood Ave., Menlo Park CA 94025. 
+© 1978 ACM 0001-0782/78/0700-0558 $00.75 
+558 
+A distributed system consists of a collection of distinct 
+processes which are spatially separated, and which com- 
+municate with one another by exchanging messages. A 
+network of interconnected computers, such as the ARPA 
+net, is a distributed system. A single computer can also 
+be viewed as a distributed system in which the central 
+control unit, the memory units, and the input-output 
+channels are separate processes. A system is distributed 
+if the message transmission delay is not negligible com- 
+pared to the time between events in a single process. 
+We will concern ourselves primarily with systems of 
+spatially separated computers. However, many of our 
+remarks will apply more generally. In particular, a mul- 
+tiprocessing system on a single computer involves prob- 
+lems similar to those of a distributed system because of 
+the unpredictable order in which certain events can 
+occur. 
+In a distributed system, it is sometimes impossible to 
+say that one of two events occurred first. The relation 
+"happened before" is therefore only a partial ordering 
+of the events in the system. We have found that problems 
+often arise because people are not fully aware of this fact 
+and its implications. 
+In this paper, we discuss the partial ordering defined 
+by the "happened before" relation, and give a distributed 
+algorithm for extending it to a consistent total ordering 
+of all the events. This algorithm can provide a useful 
+mechanism for implementing a distributed system. We 
+illustrate its use with a simple method for solving syn- 
+chronization problems. Unexpected, anomalous behav- 
+ior can occur if the ordering obtained by this algorithm 
+differs from that perceived by the user. This can be 
+avoided by introducing real, physical clocks. We describe 
+a simple method for synchronizing these clocks, and 
+derive an upper bound on how far out of synchrony they 
+can drift. 
+The Partial Ordering 
+Most people would probably say that an event a 
+happened before an event b if a happened at an earlier 
+time than b. They might justify this definition in terms 
+of physical theories of time. However, if a system is to 
+meet a specification correctly, then that specification 
+must be given in terms of events observable within the 
+system. If the specification is in terms of physical time, 
+then the system must contain real clocks. Even if it does 
+contain real clocks, there is still the problem that such 
+clocks are not perfectly accurate and do not keep precise 
+physical time. We will therefore define the "happened 
+before" relation without using physical clocks. 
+We begin by defining our system more precisely. We 
+assume that the system is composed of a collection of 
+processes. Each process consists of a sequence of events. 
+Depending upon the application, the execution of a 
+subprogram on a computer could be one event, or the 
+execution of a single machine instruction could be one 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+1978
+tempo
+relógios físicos
+relógios lógicos
+eventos em sistemas distribuídos
+===== PAGE 28 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Operating R. Stockton Gaines 
+Systems Editor 
+Time, Clocks, and the 
+Ordering of Events in 
+a Distributed System 
+Leslie Lamport 
+Massachusetts Computer Associates, Inc. 
+The concept of one event happening before another 
+in a distributed system is examined, and is shown to 
+define a partial ordering of the events. A distributed 
+algorithm is given for synchronizing a system of logical 
+clocks which can be used to totally order the events. 
+The use of the total ordering is illustrated with a 
+method for solving synchronization problems. The 
+algorithm is then specialized for synchronizing physical 
+clocks, and a bound is derived on how far out of 
+synchrony the clocks can become. 
+Key Words and Phrases: distributed systems, 
+computer networks, clock synchronization, multiprocess 
+systems 
+CR Categories: 4.32, 5.29 
+Introduction 
+The concept of time is fundamental to our way of 
+thinking. It is derived from the more basic concept of 
+the order in which events occur. We say that something 
+happened at 3:15 if it occurred after our clock read 3:15 
+and before it read 3:16. The concept of the temporal 
+ordering of events pervades our thinking about systems. 
+For example, in an airline reservation system we specify 
+that a request for a reservation should be granted if it is 
+made before the flight is filled. However, we will see that 
+this concept must be carefully reexamined when consid- 
+ering events in a distributed system. 
+General permission to make fair use in teaching or research of all 
+or part of this material is granted to individual readers and to nonprofit 
+libraries acting for them provided that ACM's copyright notice is given 
+and that reference is made to the publication, to its date of issue, and 
+to the fact that reprinting privileges were granted by permission of the 
+Association for Computing Machinery. To otherwise reprint a figure, 
+table, other substantial excerpt, or the entire work requires specific 
+permission as does republication, or systematic or multiple reproduc- 
+tion. 
+This work was supported by the Advanced Research Projects 
+Agency of the Department of Defense and Rome Air Development 
+Center. It was monitored by Rome Air Development Center under 
+contract number F 30602-76-C-0094. 
+Author's address: Computer Science Laboratory, SRI Interna- 
+tional, 333 Ravenswood Ave., Menlo Park CA 94025. 
+© 1978 ACM 0001-0782/78/0700-0558 $00.75 
+558 
+A distributed system consists of a collection of distinct 
+processes which are spatially separated, and which com- 
+municate with one another by exchanging messages. A 
+network of interconnected computers, such as the ARPA 
+net, is a distributed system. A single computer can also 
+be viewed as a distributed system in which the central 
+control unit, the memory units, and the input-output 
+channels are separate processes. A system is distributed 
+if the message transmission delay is not negligible com- 
+pared to the time between events in a single process. 
+We will concern ourselves primarily with systems of 
+spatially separated computers. However, many of our 
+remarks will apply more generally. In particular, a mul- 
+tiprocessing system on a single computer involves prob- 
+lems similar to those of a distributed system because of 
+the unpredictable order in which certain events can 
+occur. 
+In a distributed system, it is sometimes impossible to 
+say that one of two events occurred first. The relation 
+"happened before" is therefore only a partial ordering 
+of the events in the system. We have found that problems 
+often arise because people are not fully aware of this fact 
+and its implications. 
+In this paper, we discuss the partial ordering defined 
+by the "happened before" relation, and give a distributed 
+algorithm for extending it to a consistent total ordering 
+of all the events. This algorithm can provide a useful 
+mechanism for implementing a distributed system. We 
+illustrate its use with a simple method for solving syn- 
+chronization problems. Unexpected, anomalous behav- 
+ior can occur if the ordering obtained by this algorithm 
+differs from that perceived by the user. This can be 
+avoided by introducing real, physical clocks. We describe 
+a simple method for synchronizing these clocks, and 
+derive an upper bound on how far out of synchrony they 
+can drift. 
+The Partial Ordering 
+Most people would probably say that an event a 
+happened before an event b if a happened at an earlier 
+time than b. They might justify this definition in terms 
+of physical theories of time. However, if a system is to 
+meet a specification correctly, then that specification 
+must be given in terms of events observable within the 
+system. If the specification is in terms of physical time, 
+then the system must contain real clocks. Even if it does 
+contain real clocks, there is still the problem that such 
+clocks are not perfectly accurate and do not keep precise 
+physical time. We will therefore define the "happened 
+before" relation without using physical clocks. 
+We begin by defining our system more precisely. We 
+assume that the system is composed of a collection of 
+processes. Each process consists of a sequence of events. 
+Depending upon the application, the execution of a 
+subprogram on a computer could be one event, or the 
+execution of a single machine instruction could be one 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+Impossibility of Distributed Consensus with One Faulty 
+Process 
+MICHAEL J. FISCHER 
+Yale University, New Haven, Connecticut 
+NANCY A. LYNCH 
+Massachusetts Institute of Technology, Cambridge, Massachusetts 
+AND 
+MICHAEL S. PATERSON 
+University of Warwick, Coventry, England 
+Abstract. The consensus problem involves an asynchronous system of processes, some of which may be 
+unreliable. The problem is for the reliable processes to agree on a binary value. In this paper, it is shown 
+that every protocol for this problem has the possibility of nontermination, even with only one faulty 
+process. By way of contrast, solutions are known for the synchronous case, the “Byzantine Generals” 
+problem. 
+Categories and Subject Descriptors: C.2.2 [Computer-Communication Networks]: Network Protocols- 
+protocol architecture; C.2.4 [Computer-Communication Networks]: Distributed Systems-distributed 
+applications; distributed databases; network operating systems; C.4 [Performance of Systems]: Reliabil- 
+ity, Availability, and Serviceability; F. 1.2 [Computation by Abstract Devices]: Modes of Computation- 
+parallelism; H.2.4 [Database Management]: Systems-distributed systems; transaction processing 
+General Terms: Algorithms, Reliability, Theory 
+Additional Key Words and Phrases: Agreement problem, asynchronous system, Byzantine Generals 
+problem, commit problem, consensus problem, distributed computing, fault tolerance, impossibility 
+proof, reliability 
+I. Introduction 
+The problem of reaching agreement among remote processes is one of the most 
+fundamental problems in distributed computing and is at the core of many 
+Editing of this paper was performed by guest editor S. L. Graham. The Editor-in-Chief of JACM did 
+not participate in the processing of the paper. 
+This work was supported in part by the OBice of Naval Research under Contract NO00 14-82-K-O 154, 
+by the Office of Army Research under Contract DAAG29-79-C-0155, and by the National Science 
+Foundation under Grants MCS-7924370 and MCS-8 116678. 
+This work was originally presented at the 2nd ACM Symposium on Principles of Database Systems, 
+March 1983. 
+Authors’ present addresses: M. J. Fischer, Department of Computer Science, Yale University, P.O. Box 
+2 158, Yale Station, New Haven, CT 06520; N. A. Lynch, Laboratory for Computer Science, Massachu- 
+setts Institute of Technology, 545 Technology Square, Cambridge, MA 02 139; M. S. Paterson, Depart- 
+ment of Computer Science, University of Warwick, Coventry CV4 7AL, England 
+Permission to copy without fee all or part of this material is granted provided that the copies are not 
+made or distributed for direct commercial advantage, the ACM copyright notice and the title of the 
+publication and its date appear, and notice is given that copying is by permission of the Association for 
+Computing Machinery. To copy otherwise, or to republish, requires a fee and/or specific permission. 
+0 1985 ACM 0004-541 l/85/0400-0374 $00.75 
+Journal of the Assccktion for Computing Machinery, Vol. 32, No. 2, April 1985, pp. 374-382. 
+1978
+1985
+resultado fundamental
+mudou a área
+===== PAGE 29 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Operating R. Stockton Gaines 
+Systems Editor 
+Time, Clocks, and the 
+Ordering of Events in 
+a Distributed System 
+Leslie Lamport 
+Massachusetts Computer Associates, Inc. 
+The concept of one event happening before another 
+in a distributed system is examined, and is shown to 
+define a partial ordering of the events. A distributed 
+algorithm is given for synchronizing a system of logical 
+clocks which can be used to totally order the events. 
+The use of the total ordering is illustrated with a 
+method for solving synchronization problems. The 
+algorithm is then specialized for synchronizing physical 
+clocks, and a bound is derived on how far out of 
+synchrony the clocks can become. 
+Key Words and Phrases: distributed systems, 
+computer networks, clock synchronization, multiprocess 
+systems 
+CR Categories: 4.32, 5.29 
+Introduction 
+The concept of time is fundamental to our way of 
+thinking. It is derived from the more basic concept of 
+the order in which events occur. We say that something 
+happened at 3:15 if it occurred after our clock read 3:15 
+and before it read 3:16. The concept of the temporal 
+ordering of events pervades our thinking about systems. 
+For example, in an airline reservation system we specify 
+that a request for a reservation should be granted if it is 
+made before the flight is filled. However, we will see that 
+this concept must be carefully reexamined when consid- 
+ering events in a distributed system. 
+General permission to make fair use in teaching or research of all 
+or part of this material is granted to individual readers and to nonprofit 
+libraries acting for them provided that ACM's copyright notice is given 
+and that reference is made to the publication, to its date of issue, and 
+to the fact that reprinting privileges were granted by permission of the 
+Association for Computing Machinery. To otherwise reprint a figure, 
+table, other substantial excerpt, or the entire work requires specific 
+permission as does republication, or systematic or multiple reproduc- 
+tion. 
+This work was supported by the Advanced Research Projects 
+Agency of the Department of Defense and Rome Air Development 
+Center. It was monitored by Rome Air Development Center under 
+contract number F 30602-76-C-0094. 
+Author's address: Computer Science Laboratory, SRI Interna- 
+tional, 333 Ravenswood Ave., Menlo Park CA 94025. 
+© 1978 ACM 0001-0782/78/0700-0558 $00.75 
+558 
+A distributed system consists of a collection of distinct 
+processes which are spatially separated, and which com- 
+municate with one another by exchanging messages. A 
+network of interconnected computers, such as the ARPA 
+net, is a distributed system. A single computer can also 
+be viewed as a distributed system in which the central 
+control unit, the memory units, and the input-output 
+channels are separate processes. A system is distributed 
+if the message transmission delay is not negligible com- 
+pared to the time between events in a single process. 
+We will concern ourselves primarily with systems of 
+spatially separated computers. However, many of our 
+remarks will apply more generally. In particular, a mul- 
+tiprocessing system on a single computer involves prob- 
+lems similar to those of a distributed system because of 
+the unpredictable order in which certain events can 
+occur. 
+In a distributed system, it is sometimes impossible to 
+say that one of two events occurred first. The relation 
+"happened before" is therefore only a partial ordering 
+of the events in the system. We have found that problems 
+often arise because people are not fully aware of this fact 
+and its implications. 
+In this paper, we discuss the partial ordering defined 
+by the "happened before" relation, and give a distributed 
+algorithm for extending it to a consistent total ordering 
+of all the events. This algorithm can provide a useful 
+mechanism for implementing a distributed system. We 
+illustrate its use with a simple method for solving syn- 
+chronization problems. Unexpected, anomalous behav- 
+ior can occur if the ordering obtained by this algorithm 
+differs from that perceived by the user. This can be 
+avoided by introducing real, physical clocks. We describe 
+a simple method for synchronizing these clocks, and 
+derive an upper bound on how far out of synchrony they 
+can drift. 
+The Partial Ordering 
+Most people would probably say that an event a 
+happened before an event b if a happened at an earlier 
+time than b. They might justify this definition in terms 
+of physical theories of time. However, if a system is to 
+meet a specification correctly, then that specification 
+must be given in terms of events observable within the 
+system. If the specification is in terms of physical time, 
+then the system must contain real clocks. Even if it does 
+contain real clocks, there is still the problem that such 
+clocks are not perfectly accurate and do not keep precise 
+physical time. We will therefore define the "happened 
+before" relation without using physical clocks. 
+We begin by defining our system more precisely. We 
+assume that the system is composed of a collection of 
+processes. Each process consists of a sequence of events. 
+Depending upon the application, the execution of a 
+subprogram on a computer could be one event, or the 
+execution of a single machine instruction could be one 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+Impossibility of Distributed Consensus with One Faulty 
+Process 
+MICHAEL J. FISCHER 
+Yale University, New Haven, Connecticut 
+NANCY A. LYNCH 
+Massachusetts Institute of Technology, Cambridge, Massachusetts 
+AND 
+MICHAEL S. PATERSON 
+University of Warwick, Coventry, England 
+Abstract. The consensus problem involves an asynchronous system of processes, some of which may be 
+unreliable. The problem is for the reliable processes to agree on a binary value. In this paper, it is shown 
+that every protocol for this problem has the possibility of nontermination, even with only one faulty 
+process. By way of contrast, solutions are known for the synchronous case, the “Byzantine Generals” 
+problem. 
+Categories and Subject Descriptors: C.2.2 [Computer-Communication Networks]: Network Protocols- 
+protocol architecture; C.2.4 [Computer-Communication Networks]: Distributed Systems-distributed 
+applications; distributed databases; network operating systems; C.4 [Performance of Systems]: Reliabil- 
+ity, Availability, and Serviceability; F. 1.2 [Computation by Abstract Devices]: Modes of Computation- 
+parallelism; H.2.4 [Database Management]: Systems-distributed systems; transaction processing 
+General Terms: Algorithms, Reliability, Theory 
+Additional Key Words and Phrases: Agreement problem, asynchronous system, Byzantine Generals 
+problem, commit problem, consensus problem, distributed computing, fault tolerance, impossibility 
+proof, reliability 
+I. Introduction 
+The problem of reaching agreement among remote processes is one of the most 
+fundamental problems in distributed computing and is at the core of many 
+Editing of this paper was performed by guest editor S. L. Graham. The Editor-in-Chief of JACM did 
+not participate in the processing of the paper. 
+This work was supported in part by the OBice of Naval Research under Contract NO00 14-82-K-O 154, 
+by the Office of Army Research under Contract DAAG29-79-C-0155, and by the National Science 
+Foundation under Grants MCS-7924370 and MCS-8 116678. 
+This work was originally presented at the 2nd ACM Symposium on Principles of Database Systems, 
+March 1983. 
+Authors’ present addresses: M. J. Fischer, Department of Computer Science, Yale University, P.O. Box 
+2 158, Yale Station, New Haven, CT 06520; N. A. Lynch, Laboratory for Computer Science, Massachu- 
+setts Institute of Technology, 545 Technology Square, Cambridge, MA 02 139; M. S. Paterson, Depart- 
+ment of Computer Science, University of Warwick, Coventry CV4 7AL, England 
+Permission to copy without fee all or part of this material is granted provided that the copies are not 
+made or distributed for direct commercial advantage, the ACM copyright notice and the title of the 
+publication and its date appear, and notice is given that copying is by permission of the Association for 
+Computing Machinery. To copy otherwise, or to republish, requires a fee and/or specific permission. 
+0 1985 ACM 0004-541 l/85/0400-0374 $00.75 
+Journal of the Assccktion for Computing Machinery, Vol. 32, No. 2, April 1985, pp. 374-382. 
+UnreliableFailureDetectorsforReliable
+Distributed Systems
+TUSHAR DEEPAKCHANDRA
+1.11..tf.ThomasJ.WarsonResearchCenter,Hawthorne, NewYork
+AND
+SAMTOUEG
+CornellUniversity,Ithaca,NewYork
+Weintroducetheconceptofunreliablefailuredetectorsandstudyhowtheycanbeusedtosolve
+Consensusinasynchronoussystemswithcrashfailures.Wecharacteriseunreliablefailuredetectors
+intermsoftwoproperties—completeness andaccuracy.WeshowthatConsensuscanbesolvedeven
+withunreliablefailuredetectorsthatmakeaninfinitenumberofmistakes,anddeterminewhichones
+canbeusedtosolveConsensusdespiteanynumberofcrashes,andwhichonesrequireamajorityof
+correctprocesses.WeprovethatConsensusandAtomicBroadcastareredueibletoeachotherin
+asynchronoussystemswithcrashfailures;thus,theaboveresultsalsoapplytoAtomicBroadcast.A
+companionpapershowsthatoneofthefailuredetectorsintroducedhereistheweakestfailure
+detectorforsolvingConsensus[Chandraetal,1992].
+CategoriesandSubjectDescriptors:C.2.4[Computer-Communication Networks]: DistributedSys-
+tems—disoifsured applications; distributed databases; networkoperating~s(ems; C,4[Performance of
+Systems]: reliability, availability, andserviceability; D.1,3[Programming Techniques]: Concurrent
+programming—disrrik. utedprogrammirr&D.4.5[Operating Systems]:Reliability+auft-folerance;F.1.l
+[Computation byAbstract Devices]: Models ofComputation—automata; rekzrionsamongmodels;
+F.1.2[Computation byAbstractDevices]:ModesofComputation—purallefism andconcurrency;H.2,4
+IDatabaseManagement]: Systems—concurrency; distributedsystems;transactionprocessing
+GeneralTerms:Algorithms,Reliability,Theory
+AdditionalKeyWordsandPhrases:Agreementproblem,asynchronoussystems,atomicbroadcast,
+ByzantineGenerals’problem,commitproblem,consensusproblem,crashfailures,failuredetection,
+fault-tolerance,messagepassing,partialsynchrony,processorfailures
+ApreliminaryversionofthispaperappearedinProceedingsof(heIOthACMSymposiumonPrinciples
+ofDistributed Computing (ACM,NewYork,pp.325-340).
+ResearchsupportedbyanIBMgraduatefellowship,NSFgrantsCCR-8901780,CCR-9102231,and
+CCR-940286,andDARPMNASA AmesGrantNAG-2-593.
+Authors’presentaddresses:TusharDeepakChandra,1.B.M.T.J,WatsonResearchCenter,30Saw
+MillRoad,Hawthorne,NY10532;SamToueg,Department ofComputerScience,UpsonHall,
+CornellUniversity,Ithaca,NY148S3.
+Permissiontomakedigital/hard copyofpartorallofthisworkforpersonalorclassroomuseis
+grantedwithoutfeeprovidedthatthecopiesarenotmadeordistributedforprofitorcommercial
+advantage,thecopyrightnotice,thetitleofthepublication,anditsdateappear,andnoticeisgiven
+thatcopyingisbypermissionoftheAssociationforComputingMachinery(ACM),Inc.Tocopy
+otherwise,torepublish,topostonservers,ortoredistributetolists,requirespriorspecificpermission
+and/orafee.
+01996ACM0004-5411/96/0300-0225 $03.50
+JournaloftheACM,V,,l43.No2,March{996,pp225-267
+1978
+1985
+1996
+===== PAGE 30 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Operating R. Stockton Gaines 
+Systems Editor 
+Time, Clocks, and the 
+Ordering of Events in 
+a Distributed System 
+Leslie Lamport 
+Massachusetts Computer Associates, Inc. 
+The concept of one event happening before another 
+in a distributed system is examined, and is shown to 
+define a partial ordering of the events. A distributed 
+algorithm is given for synchronizing a system of logical 
+clocks which can be used to totally order the events. 
+The use of the total ordering is illustrated with a 
+method for solving synchronization problems. The 
+algorithm is then specialized for synchronizing physical 
+clocks, and a bound is derived on how far out of 
+synchrony the clocks can become. 
+Key Words and Phrases: distributed systems, 
+computer networks, clock synchronization, multiprocess 
+systems 
+CR Categories: 4.32, 5.29 
+Introduction 
+The concept of time is fundamental to our way of 
+thinking. It is derived from the more basic concept of 
+the order in which events occur. We say that something 
+happened at 3:15 if it occurred after our clock read 3:15 
+and before it read 3:16. The concept of the temporal 
+ordering of events pervades our thinking about systems. 
+For example, in an airline reservation system we specify 
+that a request for a reservation should be granted if it is 
+made before the flight is filled. However, we will see that 
+this concept must be carefully reexamined when consid- 
+ering events in a distributed system. 
+General permission to make fair use in teaching or research of all 
+or part of this material is granted to individual readers and to nonprofit 
+libraries acting for them provided that ACM's copyright notice is given 
+and that reference is made to the publication, to its date of issue, and 
+to the fact that reprinting privileges were granted by permission of the 
+Association for Computing Machinery. To otherwise reprint a figure, 
+table, other substantial excerpt, or the entire work requires specific 
+permission as does republication, or systematic or multiple reproduc- 
+tion. 
+This work was supported by the Advanced Research Projects 
+Agency of the Department of Defense and Rome Air Development 
+Center. It was monitored by Rome Air Development Center under 
+contract number F 30602-76-C-0094. 
+Author's address: Computer Science Laboratory, SRI Interna- 
+tional, 333 Ravenswood Ave., Menlo Park CA 94025. 
+© 1978 ACM 0001-0782/78/0700-0558 $00.75 
+558 
+A distributed system consists of a collection of distinct 
+processes which are spatially separated, and which com- 
+municate with one another by exchanging messages. A 
+network of interconnected computers, such as the ARPA 
+net, is a distributed system. A single computer can also 
+be viewed as a distributed system in which the central 
+control unit, the memory units, and the input-output 
+channels are separate processes. A system is distributed 
+if the message transmission delay is not negligible com- 
+pared to the time between events in a single process. 
+We will concern ourselves primarily with systems of 
+spatially separated computers. However, many of our 
+remarks will apply more generally. In particular, a mul- 
+tiprocessing system on a single computer involves prob- 
+lems similar to those of a distributed system because of 
+the unpredictable order in which certain events can 
+occur. 
+In a distributed system, it is sometimes impossible to 
+say that one of two events occurred first. The relation 
+"happened before" is therefore only a partial ordering 
+of the events in the system. We have found that problems 
+often arise because people are not fully aware of this fact 
+and its implications. 
+In this paper, we discuss the partial ordering defined 
+by the "happened before" relation, and give a distributed 
+algorithm for extending it to a consistent total ordering 
+of all the events. This algorithm can provide a useful 
+mechanism for implementing a distributed system. We 
+illustrate its use with a simple method for solving syn- 
+chronization problems. Unexpected, anomalous behav- 
+ior can occur if the ordering obtained by this algorithm 
+differs from that perceived by the user. This can be 
+avoided by introducing real, physical clocks. We describe 
+a simple method for synchronizing these clocks, and 
+derive an upper bound on how far out of synchrony they 
+can drift. 
+The Partial Ordering 
+Most people would probably say that an event a 
+happened before an event b if a happened at an earlier 
+time than b. They might justify this definition in terms 
+of physical theories of time. However, if a system is to 
+meet a specification correctly, then that specification 
+must be given in terms of events observable within the 
+system. If the specification is in terms of physical time, 
+then the system must contain real clocks. Even if it does 
+contain real clocks, there is still the problem that such 
+clocks are not perfectly accurate and do not keep precise 
+physical time. We will therefore define the "happened 
+before" relation without using physical clocks. 
+We begin by defining our system more precisely. We 
+assume that the system is composed of a collection of 
+processes. Each process consists of a sequence of events. 
+Depending upon the application, the execution of a 
+subprogram on a computer could be one event, or the 
+execution of a single machine instruction could be one 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+Impossibility of Distributed Consensus with One Faulty 
+Process 
+MICHAEL J. FISCHER 
+Yale University, New Haven, Connecticut 
+NANCY A. LYNCH 
+Massachusetts Institute of Technology, Cambridge, Massachusetts 
+AND 
+MICHAEL S. PATERSON 
+University of Warwick, Coventry, England 
+Abstract. The consensus problem involves an asynchronous system of processes, some of which may be 
+unreliable. The problem is for the reliable processes to agree on a binary value. In this paper, it is shown 
+that every protocol for this problem has the possibility of nontermination, even with only one faulty 
+process. By way of contrast, solutions are known for the synchronous case, the “Byzantine Generals” 
+problem. 
+Categories and Subject Descriptors: C.2.2 [Computer-Communication Networks]: Network Protocols- 
+protocol architecture; C.2.4 [Computer-Communication Networks]: Distributed Systems-distributed 
+applications; distributed databases; network operating systems; C.4 [Performance of Systems]: Reliabil- 
+ity, Availability, and Serviceability; F. 1.2 [Computation by Abstract Devices]: Modes of Computation- 
+parallelism; H.2.4 [Database Management]: Systems-distributed systems; transaction processing 
+General Terms: Algorithms, Reliability, Theory 
+Additional Key Words and Phrases: Agreement problem, asynchronous system, Byzantine Generals 
+problem, commit problem, consensus problem, distributed computing, fault tolerance, impossibility 
+proof, reliability 
+I. Introduction 
+The problem of reaching agreement among remote processes is one of the most 
+fundamental problems in distributed computing and is at the core of many 
+Editing of this paper was performed by guest editor S. L. Graham. The Editor-in-Chief of JACM did 
+not participate in the processing of the paper. 
+This work was supported in part by the OBice of Naval Research under Contract NO00 14-82-K-O 154, 
+by the Office of Army Research under Contract DAAG29-79-C-0155, and by the National Science 
+Foundation under Grants MCS-7924370 and MCS-8 116678. 
+This work was originally presented at the 2nd ACM Symposium on Principles of Database Systems, 
+March 1983. 
+Authors’ present addresses: M. J. Fischer, Department of Computer Science, Yale University, P.O. Box 
+2 158, Yale Station, New Haven, CT 06520; N. A. Lynch, Laboratory for Computer Science, Massachu- 
+setts Institute of Technology, 545 Technology Square, Cambridge, MA 02 139; M. S. Paterson, Depart- 
+ment of Computer Science, University of Warwick, Coventry CV4 7AL, England 
+Permission to copy without fee all or part of this material is granted provided that the copies are not 
+made or distributed for direct commercial advantage, the ACM copyright notice and the title of the 
+publication and its date appear, and notice is given that copying is by permission of the Association for 
+Computing Machinery. To copy otherwise, or to republish, requires a fee and/or specific permission. 
+0 1985 ACM 0004-541 l/85/0400-0374 $00.75 
+Journal of the Assccktion for Computing Machinery, Vol. 32, No. 2, April 1985, pp. 374-382. 
+UnreliableFailureDetectorsforReliable
+Distributed Systems
+TUSHAR DEEPAKCHANDRA
+1.11..tf.ThomasJ.WarsonResearchCenter,Hawthorne, NewYork
+AND
+SAMTOUEG
+CornellUniversity,Ithaca,NewYork
+Weintroducetheconceptofunreliablefailuredetectorsandstudyhowtheycanbeusedtosolve
+Consensusinasynchronoussystemswithcrashfailures.Wecharacteriseunreliablefailuredetectors
+intermsoftwoproperties—completeness andaccuracy.WeshowthatConsensuscanbesolvedeven
+withunreliablefailuredetectorsthatmakeaninfinitenumberofmistakes,anddeterminewhichones
+canbeusedtosolveConsensusdespiteanynumberofcrashes,andwhichonesrequireamajorityof
+correctprocesses.WeprovethatConsensusandAtomicBroadcastareredueibletoeachotherin
+asynchronoussystemswithcrashfailures;thus,theaboveresultsalsoapplytoAtomicBroadcast.A
+companionpapershowsthatoneofthefailuredetectorsintroducedhereistheweakestfailure
+detectorforsolvingConsensus[Chandraetal,1992].
+CategoriesandSubjectDescriptors:C.2.4[Computer-Communication Networks]: DistributedSys-
+tems—disoifsured applications; distributed databases; networkoperating~s(ems; C,4[Performance of
+Systems]: reliability, availability, andserviceability; D.1,3[Programming Techniques]: Concurrent
+programming—disrrik. utedprogrammirr&D.4.5[Operating Systems]:Reliability+auft-folerance;F.1.l
+[Computation byAbstract Devices]: Models ofComputation—automata; rekzrionsamongmodels;
+F.1.2[Computation byAbstractDevices]:ModesofComputation—purallefism andconcurrency;H.2,4
+IDatabaseManagement]: Systems—concurrency; distributedsystems;transactionprocessing
+GeneralTerms:Algorithms,Reliability,Theory
+AdditionalKeyWordsandPhrases:Agreementproblem,asynchronoussystems,atomicbroadcast,
+ByzantineGenerals’problem,commitproblem,consensusproblem,crashfailures,failuredetection,
+fault-tolerance,messagepassing,partialsynchrony,processorfailures
+ApreliminaryversionofthispaperappearedinProceedingsof(heIOthACMSymposiumonPrinciples
+ofDistributed Computing (ACM,NewYork,pp.325-340).
+ResearchsupportedbyanIBMgraduatefellowship,NSFgrantsCCR-8901780,CCR-9102231,and
+CCR-940286,andDARPMNASA AmesGrantNAG-2-593.
+Authors’presentaddresses:TusharDeepakChandra,1.B.M.T.J,WatsonResearchCenter,30Saw
+MillRoad,Hawthorne,NY10532;SamToueg,Department ofComputerScience,UpsonHall,
+CornellUniversity,Ithaca,NY148S3.
+Permissiontomakedigital/hard copyofpartorallofthisworkforpersonalorclassroomuseis
+grantedwithoutfeeprovidedthatthecopiesarenotmadeordistributedforprofitorcommercial
+advantage,thecopyrightnotice,thetitleofthepublication,anditsdateappear,andnoticeisgiven
+thatcopyingisbypermissionoftheAssociationforComputingMachinery(ACM),Inc.Tocopy
+otherwise,torepublish,topostonservers,ortoredistributetolists,requirespriorspecificpermission
+and/orafee.
+01996ACM0004-5411/96/0300-0225 $03.50
+JournaloftheACM,V,,l43.No2,March{996,pp225-267
+The Weakest Failure Detector for Solving Consensus
+TUSHAR DEEPAK CHANDRA
+IBM T.J. Watson Research Center, Hawthorne, New York
+VASSOS HADZILACOS
+University of Toronto, Toronto, Ontario, Canada
+AND
+SAM TOUEG
+Cornell University, Ithaca, New York
+Abstract. We determine what information about failures is necessary and sufficient to solve
+Consensus in asynchronous distributed systems subject to crash failures. In Chandra and Toueg
+[1996], it is shown that {0,af a i l u r ed e t e c t o rt h a tp r o v i d e ss u r p r i s i n g l yl i t t l ei n f o r m a t i o na b o u t
+which processes have crashed, is sufficient to solve Consensus in asynchronous systems with a
+majority of correct processes. In this paper, we prove that to solve Consensus, any failure detector has
+to provide at least as much information as {0.T h u s ,{0is indeed the weakest failure detector for
+solving Consensus in asynchronous systems with a majority of correct processes.
+Categories and Subject Descriptors: C.2.4 [ Computer-Communication Networks]: Distributed Sys-
+tems—distributed applications; distributed databases; network operating systems; C.4 [Performance of
+Systems]: —reliability, availability, and serviceability; D.1.3 [Programming Techniques]: Concurrent
+programming—distributed programming;D.4.5 [Operating Systems]: Reliability—fault-tolerance;F.1.1
+[Computation by Abstract Devices ]: Models of Computation— automata; relations among models;
+F.1.2 [Computation by Abstract Devices]: Modes of Computation—parallelism and concurrency;H.2.4
+[Database Management]: Systems—concurrency; distributed systems; transaction processing
+General Terms: Algorithms, Reliability, Theory
+Additional Key Words and Phrases: agreement problem, asynchronous systems, atomic broadcast,
+Byzantine Generals’problem, commit problem, consensus problem, crash failures, failure detection,
+fault-tolerance, message passing, partial synchrony, processor failures
+The research of the authors was supported by National Science Foundation (NSF) grants CCR
+89-01780, CCR 91-02231, and CCR 94-02896, DARPA/NASA Ames grant NAG-2-593, grants from
+the IBM Endicott Programming Laboratory, and Siemens Corp, and a grant from the Natural
+Sciences and Engineering Research Council of Canada.
+Ap r e l i m i n a r yv e r s i o no ft h i sp a p e ra p p e a r e di nProceedings of the 11th ACM Symposium on Principles of
+Distributed Computing(Vancouver, B.C., Canada, Aug. 10 –12). ACM, New York, 1992, pp. 147–158.
+Authors’ present addresses: T. D. Chandra, H2-L10, IBM T. J. Watson Research Center, 30 Saw Mill
+Road, Hawthorne, NY 10532; V. Hadzilacos, Computer Systems Research Institute, University of
+Toronto, 6 King’s College Road, Toronto, Ont., Canada M5S 1A1; S. Toueg, Computer Science
+Department, Upson Hall, Cornell University, Ithaca, NY 14853.
+Permission to make digital / hard copy of part or all of this work for personal or classroom use is
+granted without fee provided that the copies are not made or distributed for profit or commercial
+advantage, the copyright notice, the title of the publication, and its date appear, and notice is given
+that copying is by permission of the Association for Computing Machinery (ACM), Inc. To copy
+otherwise, to republish, to post on servers, or to redistribute to lists, requires prior specific permission
+and / or a fee.
+q1995 ACM 0004-5411/95/0700-0685 $03.50
+Journal of the ACM, Vol. 43, No. 4, July 1996, pp. 685–722.
+1978
+1985
+19961985
+1996
+===== PAGE 31 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+1998
+consenso!!
+--- textos extraidos de imagens (OCR) ---
+The Part-Time Parliament
+LESLIE LAMPORT
+Digital Equipment Corporation
+14p
+1.1.
+Recent archaeological discoveries on the island of Paxos reveal thi
+despite the peripatetic propensity of its part-time legislators.
+consistent copies of the parlamentary record, despite their frequent forays from the cham 1998
+and the forgetfulness of their messengers. The Paxon parliament's protocol provides a new
+way of implementing the state machine approach to the design of distributed systems.
+Categories and Subject Descriptors: C.2.4 |Computer-Communication Networks]: Distrib-
+uted Systems-network operating systems; D.4.5 [Operating Systems]: Reliability-fault-
+tolerance; J.1 [Computer Applications): Administrative Data Processing-government
+General Terms: Design, Reliability
+Additional Key Words and Phrases: State machines, three-phase commit, voting
+consenso!!
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 32 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+1998
+--- textos extraidos de imagens (OCR) ---
+The Part-Time Parliament
+Distrib. Comput. (2006) 19:79-103
+DOI 10.1007/s00446-006-0005-x
+ORIGINAL ARTICLE
+Fast Paxos
+Leslie Lamport
+.1*
+1998
+forays from the chamber
+protocol provides a new
+stributed systems.
+tion Networks]: Distrib-
+tems]: Reliability-fault-
+pessing-government
+mmit, voting
+Received: 20 August 2005 / Accepted: 5 April 2006 / Published online: 8 July 2006
+© Springer-Verlag 2006
+Abstract As used in practice, traditional consensus
+algorithms require three message delays before any pro-
+cess can learn the chosen value. Fast Paxos is an exten-
+sion of the classic Paxos algorithm that allows the value
+to be learned in two message delays. How and why the
+algorithm works are explained informally, and a TLA+
+specification of the algorithm appears as an appendix.
+Keywords Consensus • Fault tolerance • Distributed
+algorithms • Paxos
+achieves th
+in practical
+The app
+required by
+an artifact d
+values are
+them. In m
+he same p
+ple, in a c
+next comm
+PUCRS - Escola
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 33 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+1998
+--- textos extraidos de imagens (OCR) ---
+The Part-Time Parliament
+Distrib. Comput. (2006) 19:79-103
+DOI 10.1007/s00446-006-0005-x
+ORIGINAL ARTICLE
+Fast Paxos
+Leslie Lamport
+*2.
+.1*
+1998
+forays from the chamber
+protocol provides a new
+stributed systems.
+tion Networks]: Distrib-
+temsl: Reliability-fault-
+government
+Generalized Consensus and Paxos
+oting
+Red
+© S
+Leslie Lamport
+3 March 2004
+revised 15 March 2005
+corrected 28 April 2005
+Ab
+alg
+ces
+SiO!
+to l
+alg
+Microsoft Research Technical Report MSR-TR-2005-33
+specification of the algorithm appears as an appendix.
+Keywords
+Consensus • Fault tolerance • Distributed
+algorithms • Paxos
+them. In m
+he same p
+ple, in a c
+next comm
+TU
+PUCRS - Escol
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 34 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+...
+muitosexcelentesautorespesquisarame 
+pesquisamsobre
+sistemasdistribuídosconfiáveis
+tantoemfundamentos
+comoemtécnicas
+para melhoriade desempenhoe
+generalizaçãode soluçõespara maisambientes.
+===== PAGE 35 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+...
+novas abstrações surgiram
+para lidar com esta realidade 
+...
+--- textos extraidos de imagens (OCR) ---
+...
+novas abstrações surgiram
+para lidar com esta realidade
+••.
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 36 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstrações
+•Programaçãosequencial
+–Vetores, registros, listas, …
+•Programação concorrente
+–…
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Abstrações
+• Programação sequencial
+- Vetores, registros, listas,...
+• Programação concorrente
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 37 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstrações
+•Programaçãosequencial
+–Vetores, registros, listas, …
+•Programação concorrente
+–Threads, semáforos, monitores, canais
+•Programaçãodistribuída…
+===== PAGE 38 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstrações
+•Programaçãodistribuída
+–Estados locais e globais
+–Relógios Lógicos 
+–Detecçãode defeitos
+–Eleição
+–Quóruns
+–Difusões confiáveis
+–Difusão atômica 
+–Consenso
+–Variantes do consenso
+–...
+===== PAGE 39 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+não é “só” tecnologia
+--- textos extraidos de imagens (OCR) ---
+não é "só" tecnologia
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 40 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+não é “só” tecnologia
+novasabstrações, novasformasde raciocínio
+--- textos extraidos de imagens (OCR) ---
+não é "só" tecnologia
+novas abstrações, novas formas de raciocínio
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 41 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Estadisciplinaésobreosresultadossólidos
+atuaispermitindo-noscontruir
+sistemasdistribuídosconfiáveise de 
+altafuncionalidadea partirde 
+ambientesde baixasgarantias.
+Tambémésobrecomoesteassuntose 
+desenvolveunasúltimas3 décadas.
+===== PAGE 42 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Livro
+Excelente
+--- textos extraidos de imagens (OCR) ---
+Livro
+Christian Cachin
+Rachid Guerraoui
+Luís Rodrigues
+Excelente
+Introduction to
+Reliable and
+Secure Distributed
+Programming
+Second Edition
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+2 Springer
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues

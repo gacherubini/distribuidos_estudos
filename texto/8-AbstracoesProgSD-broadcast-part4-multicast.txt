@@ -1,0 +1,606 @@
+===== PAGE 1 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+SistemasDistribuídos
+Multicast
+Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Sistemas Distribuídos
+Multicast
+Fernando Luís Dotti
+PUCRS
+ESCOLA
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Multicast
+•fonte principal
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Multicast
+• fonte principal
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+Total Order Broadcast and Multicast Algorithms:
+Taxonomy and Survey
+XAVIER DÉFAGO
+Japan Advanced Institute of Science and Technology and
+PRESTO, Japan Science and Technology Agency
+ANDRÉ SCHIPER
+Ecole Palytechnique Fédérale de Lausanne, Switzerland
+AND
+PÉTER URBÁN
+Japan Adcanced Institute of Science and Technology
+Total order broadeast and multicast (also called atomic broadeast/multicast) present an
+important problem in distributed systems, especially with respect to fault-tolerance. In
+ahort, the primitive ensures that measages sent to a set of processes are, in turn,
+delivered by all thoae proceases in the same total order.
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Tópicos
+•Multicast
+–relação com broadcast
+–minimalidade, genuinidade
+--- textos extraidos de imagens (OCR) ---
+Tópicos
+• Multicast
+- relação com broadcast
+- minimalidade, genuinidade
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Broadcast
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Propriedades do Broadcast
+(VALIDITY) If a
+correct
+process
+TO-
+broadcasts a message
+m,
+then
+it
+eventually TO-delivers m.
+(UNIFORM AGREEMENT) If a process
+TO-
+delivers a message m, then all correct
+processes eventually TO-deliver m.
+(UNIFORM INTEGRITY) For any message m,
+every process TO-delivers m at most
+once, and only if m was previously TO-
+broadcast by sender(m).
+(UnIFORM ToTAL ORDEr) If processes p and
+q both TO-deliver messages m and m'.
+then p TO-delivers m before m',
+, if and
+only if q TO-delivers m before m'.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Broadcast
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Broadcast
+(AGREEMENT) If a correct process TO-
+delivers a message m, then all correct
+processes eventually TO-deliver m.
+Para uso exclusivo do aluno.
+(TOTAL ORDEr) If two correct processes p
+and q both TO-deliver messages m and
+m', then p TO-delivers m before m', if
+and only if q TO-delivers m before m'.
+(VALIDITY) If a correct process TO-
+broadcasts a message
+m, then it
+eventually TO-delivers m.
+(UNIFORM AGREEMENT) If a process TO-
+delivers a message m, then all correct
+processes eventually TO-deliver m.
+(UNIFORM INTEGrITY) For any message m,
+every process TO-delivers m at most
+once, and only if m was previously TO-
+broadcast by sender(m).
+(UNIFORM TOTAL ORDEr) If processes p and
+q both TO-deliver messages m and m',
+then p TO-delivers m before m',
+!, if and
+only if q TO-delivers m before m'.
+ICRS
+Escola
+Politécni
+Fernando
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Broadcast
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Broadcast
+or hist(q) is a prefix of hist(p), where
+hist(p) and hist(q) are the sequences of
+messages delivered by p and q, respec-
+tively.
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+CM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Multicast
+•Multicast
+–mais genérico que broadcast pois permite envio a 
+um subconjunto dos processos
+–mensagens diferentes podem ter conjuntos 
+diferentes de destinatários,  com possíveis 
+sobreposições
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Multicast
+•ordem com múltiplos grupos
+--- textos extraidos de imagens (OCR) ---
+Dotti
+ara uso exclusivo do aluno
+Propriedades do Multicast
+• ordem com múltiplos grupos
+(LOCAL TOTAL ORDER) If correct processes
+p and q both TO-deliver messages m
+and m' and Dest(m) = Dest(m'), then p
+TO-delivers m before m', if and only if q
+TO-delivers m before m'.
+(PAIRWISE TOTAL ORDER) If two correct pro-
+cesses p and q both TO-deliver mes-
+sages m and m', then p TO-delivers m
+before m', if and only if q TO-delivers m
+before m'.
+ICRS
+Escola
+Politécni
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Multicast
+•ordem com 
+múltiplos grupos
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Propriedades do Multicast
+• ordem com
+múltiplos grupos
+Consider three processes Pi, Pi, Pk,
+and three messages m1, M2, m3 that are
+respectively sent to three different over-
+lapping groups G1 = (pi, Pi), G2
+(p;, Pk), and G3 = {Pk, Pi). Pairwise To-
+tal Order allows the following histories on
+Pi, Pj, Pk:
+Pi :...TO-deliver(m3) →...
+→ TO-deliver(m1) ...
+Pj:...1O-deliver(m1)→.
+→ TO-deliver(m2) ...
+ph:...TO-deliver(m2)→...
+→ TO-deliver(m3) ...
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Multicast
+•ordem com 
+múltiplos grupos
+--- textos extraidos de imagens (OCR) ---
+ICRS
+Escola
+Politécni
+•Fern
+indo
+Dotti
+iso exclusivo
+Propriedades do Multicast
+• ordem com
+múltiplos grupos
+Consider three processes Pi, Pi, Pk,
+and three messages m1, m2, mz that are
+respectively sent to three different over-
+lapping groups G1 = (pi, Pi), Gz
+(p;, Pk), and G3 = {Pk, Pi). Pairwise To-
+tal Order allows the following histories on
+Pi, Pj, Ph:
+Pi:...TO-deliver(m3) →...
+→ TO-deliver(m1)...
+Pj :...TO-deliver(m1)→...
+→ TO-deliver(m2)...
+pr:..TO-deliver(m2)→...
+→ TO-deliver(m3)...
+(GLOBAL TOTAL ORDER) The relation < is
+acyclic, where < is defined as follows:
+m < m' if and only if any correct pro-
+cess delivers m and m', in that order.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Propriedades do Multicast
+•genuinidade
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Multicast
+• genuinidade
+Para uso exclusivo do aluno.
+(STRONG MINIMALITY) The execution of the
+algorithm implementing total order
+multicast for a message m involves
+only sender(m), and the processes in
+Dest(m).
+This property is often too strong: it disal-
+lows many interesting algorithms that use
+a small number of external processes for
+message-ordering (e.g., algorithms which
+isseminate messages along some propa-
+gation tree). A weaker property would al-
+ow an algorithm to involve a small set of
+external processes.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+•Fixed sequencer algorithms
+--- textos extraidos de imagens (OCR) ---
+Mecanismos de Ordenação
+• Fixed sequencer algorithms
+Sequencer
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Senders
+Fig. 4. Fixed sequencer algorithms.
+Sequencer
+Destinations
+Sequencer
+Sequencer
+O
+Sender
+seg(m)
+seg(m)
+m,sec(m))
+Sender
+Sender
+(a) variant UB
+(b) variant BB
+Fig. 6. Common variants of fixed sequencer algorithms.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+(c) variant UUB
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+•Moving sequencer algorithms
+--- textos extraidos de imagens (OCR) ---
+Mecanismos de Ordenação
+• Moving sequencer algorithms
+Sequencers
+CRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Senders
+Fig. 7. Moving sequencer algorithms.
+Destinations
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+•Priviledge Based algorithms
+--- textos extraidos de imagens (OCR) ---
+Mecanismos de Ordenação
+• Priviledge Based algorithms
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+CM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+•Communication history algorithms
+--- textos extraidos de imagens (OCR) ---
+Mecanismos de Ordenação
+• Communication history algorithms
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+•Destination Agreement algorithms
+–agreement on a message sequence number
+–agreement on a message set
+–agreement on the acceptance of a proposed 
+message order
+--- textos extraidos de imagens (OCR) ---
+Mecanismos de Ordenação
+• Destination Agreement algorithms
+Para uso exclusivo do aluno.
+=- -
+Senders
+Destinations
+Fig. 13. Destinations agreement algorithms.
+- agreement on a message sequence number
+- agreement on a message set
+— agreement on the acceptance of a proposed
+message order
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 17 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+•Destination Agreement algorithms
+–agreement  on a message sequence number
+•for each message, the destination processes reach an 
+agreement on a unique (yet not consecutive) se-
+quence number .  Ex.: Skeen 
+–agreement o a message set
+•each instance  of the consensus decides on a set of 
+messages to deliver
+–agreement on the acceptance of a proposed 
+message order
+•tentative message delivery order is proposed, agreed or 
+rejected (?)
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Mecanismos de Ordenação
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Algoritmo de Skeen
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Algoritmo de Skeen
+Algorithm 1 Skeen's protocol at process Px-
+1: clock + 0
+2: local|] <Ø
+3: final[] -Ø
+4: del -Ø
+• p's logical clock
+• map from message to local timestamp at p
+• map from message to decided final timestamp
+• set of delivered messages
+5: To multicast(m):
+6:
+send (START, m) to m.dst • send me to all destinations in m.dst
+7: Each process Px behaves as follows:
+8: when receive (START, m):
+9:
+clock + clock + 1
+10:
+local [m] = (clock, Px)
+11:
+send (LOCAI-TS, m, local [m]) to m.dst
+12: when receive (LOCAI-TS, m, ts) from all partitions m.dst:
+13:
+final[m] - maximum ts received for m
+14:
+clock + max (clock, final[m])
+15:
+tryDeliver()
+16: tryDeliverO:
+17:
+for each m € final \ del in final [m] order
+18:
+if Vm' e local \ del :
+19:
+(m' € final 1 final[m] < final[m']) V
+20:
+(final[m] < local[m' ]) then
+21:
+del + del U {m}
+22:
+deliver (m)
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Partition Px
+[ START, m ]
+local[m]=++clock
+final[m]=max...
+final[m]=max...
+final[m]=max...
+final[m]=max...
+local[m]=++clock
+local[m]=++clock
+local[m]=++clock
+[ LOCAL-TS, m,  local[m] ]
+[ LOCAL-TS, m,  local[m] ]
+[ LOCAL-TS, m,  local[m] ]
+[ LOCAL-TS, m,  local[m] ]
+multicast() deliver()
+Skeen’s atomic multicast
+client
+Partition Py
+Partition Pz
+Partition Pw
+m
+m
+m
+m
+m
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Skeen’s atomic multicast
+local[ma]=++clock
+final[ma]=1
+local[ma]=++clock
+local[mb]=++clock
+local[ma]=++clock
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, mb,  1 ]
+[ LOCAL-TS, mb,  2 ]
+final[ma]=1
+final[ma]=1
+final[mb]=2local[mb]=
+++clock
+[ START, mb ]
+partition Px
+[ START, ma ]
+client  a
+partition Py
+partition Pz
+partition Pw
+client  b
+multicast() deliver()
+mb
+ma
+ma
+ma
+m
+mb
+final[mb]=2
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Skeen’s atomic multicast
+p1
+p2
+p3
+p4
+ma
+[ START, ma ]
+local[ma]=++clock
+final[ma]=1
+local[ma]=++clock
+local[mb]=++clock
+local[ma]=++clock
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+mb
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, mb,  1 ]
+[ LOCAL-TS, mb,  2 ]
+final[ma]=1
+final[ma]=1
+final[mb]=2
+final[mb]=2local[mb]=
+++clock
+[ START, mb ]
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Algoritmo
+de Skeen
+p
+1
+p
+2
+p
+3
+p
+4
+m
+[ START , m ]
+local[m]=++clock
+final[m]=max...
+final[m]=max...
+final[m]=max...
+final[m]=max...
+local[m]=++clock
+local[m]=++clock
+local[m]=++clock
+[ LOCAL-TS, m,  local[m] 
+]
+[ LOCAL-TS, m,  local[m] 
+]
+[ LOCAL-TS, m,  local[m] 
+]
+[ LOCAL-TS, m,  local[m] 
+]
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Algoritmo de Skeen
+p1
+p2
+p3
+p4
+ma
+[ START , m ]
+local[ma]=++clock
+final[ma]=2
+local[mb]=++clock
+local[ma]=++clock
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+mb
+[ LOCAL-TS, ma,  2 ]
+[ LOCAL-TS, mb,  1 ]
+[ LOCAL-TS, mb,  1 ]
+final[ma]=2
+final[ma]=2
+final[mb]=1
+local[mb]=1
+local[ma]=2 
+final[mb]=1
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Algoritmo de Skeen
+p1
+p2
+p3
+ma
+[ START , ma ]
+final[ma]=2,p2
+final[mc]=2,p1
+[ LOCAL-TS, 
+ma,  1 ]
+[ LOCAL-TS, 
+ma,  2 ]
+mb
+[ START , mb ] [ LOCAL-TS, 
+mb,  1 ]
+[ LOCAL-TS, 
+mb,  2 ]
+mc
+[ START , mc ]
+[ LOCAL-TS, 
+mc,  2 ]
+[ LOCAL-TS, 
+mc,  1 ]
+final[ma]=2,p2
+final[mb]=2,p3
+final[mb]=2,p2
+final[mc]=2,p1
+mc, ma
+ma, mb
+mc, mb
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Algoritmo de Skeen
+p
+1
+p
+2
+p
+3
+ma
+[ START, ma ]
+final[ma]=2,p2
+final[mc]=2,p1
+[ LOCAL-TS, 
+ma,  1 ]
+[ LOCAL-TS, 
+ma,  2 ]
+mb
+[ START, mb ] [ LOCAL-TS, 
+mb,  1 ]
+[ LOCAL-TS, 
+mb,  2 ]
+mc
+[ START, mc ]
+[ LOCAL-TS, 
+mc,  2 ]
+[ LOCAL-TS, 
+mc,  1 ]
+final[ma]=2,p2
+final[mb]=2,p3
+final[mb]=2,p2
+final[mc]=2,p1
+mc, ma
+ma, mb
+mc, mb

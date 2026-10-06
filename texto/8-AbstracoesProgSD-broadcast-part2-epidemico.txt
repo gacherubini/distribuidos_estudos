@@ -1,0 +1,402 @@
+===== PAGE 1 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+SistemasDistribuídos
+Broadcast-Difusão
+Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti Para uso exclusivo do aluno.
+Sistemas Distribuídos
+Broadcast - Difusão
+Fernando Luís Dotti
+PUCRS
+ESCOLA
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Tópicos
+•Broadcast
+–Confiabilidade
+•Best effort
+•Reliable
+–Regular
+–Uniforme
+–Ordem
+•FIFO
+•Causal
+•(total –consenso)
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Tópicos
+•Broadcast
+–probabilístico
+–bizantino
+--- textos extraidos de imagens (OCR) ---
+Tópicos
+• Broadcast
+- probabilístico
+- bizantino
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•algoritmos randomizados
+–comportamento parcialmente determinado por 
+experimento randômico controlado
+–não provê garantias determinísticas, mas 
+probabilísticas
+–para aplicações que não precisam de garantias 
+determiníticas ("full reliability")
+–confiabilidade total é muito custosa (nro msgs), 
+especialmente com muitos nodos
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•considerando grupos de processos com 
+milhares ou milhões de nodos, a gerência da 
+comunicação com os protocolos anteriores 
+não escala
+•protocolos com difusão e acks sofrem do 
+problema da implosão de acks
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•pode-se construir sistemas que 
+escalamcom número de nodos e
+apresentam boas garantias
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Disseminação Epidêmica
+•inspirado em como epidemias se disseminam 
+em uma população
+–inicialmente algum indivíduo infectado
+–cada indivíduo infectado irá infectar algunsoutros
+–após um período, toda população está infectada
+•diversos algoritmos
+–também chamados: emidêmicos, rumor 
+mongering (espalhamento de rumor), gossip 
+(fofoca), ou probabilistic broadcast (difusão 
+probabilística)
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+--- textos extraidos de imagens (OCR) ---
+Difusão Probabilística
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Para uso exclusivo do aluno.
+Module 3.7: Interface and properties of probabilistic broadcast
+Module:
+Name: ProbabilisticBroadcast, instance pb.
+Events:
+Request: (pb, Broadcast | m): Broadcasts a message m to all processes.
+Indication: (pb, Deliver | p, m ): Delivers a message m broadcast by process p.
+Properties:
+PB1: Probabilistic validity: There is a positive value e such that when a correct pro-
+cess broadcasts a message m, the probability that every correct process eventually
+delivers m is at least 1 - €.
+VPB2: No duplication: No message is delivered more than once.
+VPB3: No creation: If a process delivers a messagem with sender s, then m was
+previously broadcast by process s.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Eager Probabilistic Broadcast
+•processo seleciona k outros processos 
+aleatoriamente e manda a mensagem
+•cada um destes repete o comportamento
+•k chamado fanout  (fan : ventilador)
+•cada passo de recebimento e reenvio da 
+mensagem é chamado round of gossiping 
+(rodada de fofofca)
+•o algoritmo faz até R rodadas para cada 
+mensagem (profundidade)
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Eager 
+Probabilistic 
+Broadcast
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Algorithm 3.9: Eager Probabilistic Broadcast
+Implements:
+ProbabilisticBroadcast, instance pb.
+Eager
+Probabilistic
+Uses:
+FairLossPointToPointLinks, instance fll.
+Broadcast
+upon event (pb, Init ) do
+delivered := D;
+procedure gossip(msg) is
+forall t € picktargets(k) do trigger (All, Send | t, msg);
+upon event (pb, Broadcast | m ) do
+delivered := delivered U {m};
+trigger (pb, Deliver | self, m);
+gossip([GossIP, self, m, RI);
+upon event (All, Deliver | p, [GossIP, s, m, r] ) do
+if m f delivered then
+delivered := delivered U {m};
+trigger (pb, Deliver | s, m);
+if r > 1 then gossip([GOSSIP, s, m, r - 1]);
+function picktargets (k) returns set of processes is
+targets :=Ø;
+while #(targets) < k do
+candidate := random(II \ {self});
+if candidate f targets then
+targets := targets U {candidate};
+return targets;
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Eager Probabilistic Broadcast
+•k chamado fanout  (fan : ventilador)
+–escolha de k impacta desempenho
+–impacta na propriedade de validade probabilistica
+–k alto: aumenta a probabilidade de atingir toda 
+população e diminui número de rounds 
+necessários
+–custo: aumento de informação redundante na 
+rede
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Eager Probabilistic Broadcast
+•entrega
+–pode existir algum processo nunca escolhido para 
+ser infectado pelos demais
+–escolha de k e R podem reduzir esta 
+probabilidade, mas nunca zerada
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Eager Probabilistic Broadcast
+•comportamento probabilístico –Estimativa  E1
+–tempo passa em Rounds.  Infecção ao longo do tempo.
+–em um Round, um processo infectado infecta uma fração de 
+processos inf  = k / N
+–infé a "probabilidade de infecção em um round", chamamos:       
+𝑝𝐼𝑛𝑓1𝑅
+–a probabilidade de um processo permanecer não infectadoem 
+um round é                         (1−𝑝𝐼𝑛𝑓1𝑅)
+–a probabilidade de um processo não estar infectado apór R
+rounds é                              (1−𝑝𝐼𝑛𝑓1𝑅)!
+–a probabilidade de um processo estar infectado após Rrounds é 
+ao menos:        𝐸"=1−(1−𝑝𝐼𝑛𝑓1𝑅)!
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Eager Probabilistic Broadcast
+•... aproximação 2
+–considere agora a população de infectados em cada  round:
+seja IRo número esperado de processos infectados no round R
+•I0= 1
+–em cada round, cada processo não infectado pode se infectar
+–suponha uma fração de processos corretos   d = (N-f)/N
+–o proximo valor de  IRacrescenta processos infectados a IR-1 
+•em cada round R,    N-IR-1é o conjunto de processos ainda não infectados   
+(e assim podem somar-se aos infectados no round R)
+•destes N-IR-1,  uma fração correta d de processos torna-se infectada 
+com a probabilidade de infecção em um Round pInf1R
+IR =IR-1+ (( N -IR-1)  x  dxpInf1R) 
+cada processo não infectado, 
+operante,  
+pode ser infectado por umoutro processo infectado
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Eager Probabilistic Broadcast
+•... aproximação 3   ... Estimativa E2
+–consideramos agora que: em cada round, cada processo 
+infectado é agente de infecção
+–Em cada round R, IR-1processos estão infectados e
+cada um representa uma ocasião de infecção 
+–assim, até o round Racontecem∑#$%
+!&"𝐼#ocasiões de infecção
+(somatório de infectados em cada round anterior a R)
+–a probabilidade de um processo não estar infectado no round R 
+é a probabilidade  de ele não ter se infectado em cada ocasião    
+(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#$%&(!
+–a estimativa de um processo estar infectado no round R é
+𝐸)=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#$%&(!
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•exemplo com N=100, R = 20, k=10, f = 25
+probabilidade de entrega em um processo correto, 
+conforme estimativas E1 e E2, com Eager Probabilistic Broadcast
+𝐸!=1−(1−𝑝𝐼𝑛𝑓1𝑅)"
+𝐸#=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#
+$%&%! IR =IR-1+ (( N -IR-1)  x  dxpInf1R)
+===== PAGE 17 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•exemplo com N=100, R = 20, k=10, f = 25
+probabilidade de entrega em um processo correto, 
+conforme estimativas E1 e E2, com Eager Probabilistic Broadcast
+𝐸!=1−(1−𝑝𝐼𝑛𝑓1𝑅)"
+𝐸#=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#
+$%&%!
+IR =IR-1+ (( N -IR-1)  x  dxpInf1R) 
+pInf1R = k/ N  = 10/100 = 0.1
+d = (N-f)/N = (100-25)/100 = 0.75
+IR =IR-1+ (( 100 -IR-1)  x  0.075)
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•exemplo com N=100, R = 20, k=10, f = 25
+probabilidade de entrega em um processo correto, 
+conforme estimativas E1 e E2, com Eager Probabilistic Broadcast
+𝐸!=1−(1−𝑝𝐼𝑛𝑓1𝑅)"
+𝐸#=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#
+$%&%!
+IR =IR-1+ (( N -IR-1)  x  dxpInf1R) 
+pInf1R = k/ N  = 10/100 = 0.1
+d = (N-f)/N = (100-25)/100 = 0.75
+IR =IR-1+ (( 100 -IR-1)  x  0.075) 
+I1 =1         + (( 99)  x  0.075) =  8,425
+I2 =8,425 + (( 91,575)  x  0.075) =  15,25
+I3 =15,25 + (( 84,75)  x  0.075) =  21,606
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•exemplo com N=100, R = 20, k=10, f = 25
+probabilidade de entrega em um processo correto, 
+conforme estimativas E1 e E2, com Eager Probabilistic Broadcast
+𝐸!=1−(1−𝑝𝐼𝑛𝑓1𝑅)"
+𝐸#=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#
+$%&%!
+IR =IR-1+ (( N -IR-1)  x  dxpInf1R) 
+pInf1R = k/ N  = 10/100 = 0.1
+d = (N-f)/N = (100-25)/100 = 0.75
+IR =IR-1+ (( 100 -IR-1)  x  0.075) 
+I1 =1         + (( 99)  x  0.075) =  8,425
+I2 =8,425 + (( 91,575)  x  0.075) =  15,25
+I3 =15,25 + (( 84,75)  x  0.075) =  21,606
+𝐸#("’!)=1−(1−0.1)! = 0.1
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•exemplo com N=100, R = 20, k=10, f = 25
+probabilidade de entrega em um processo correto, 
+conforme estimativas E1 e E2, com Eager Probabilistic Broadcast
+𝐸!=1−(1−𝑝𝐼𝑛𝑓1𝑅)"
+𝐸#=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#
+$%&%!
+IR =IR-1+ (( N -IR-1)  x  dxpInf1R) 
+pInf1R = k/ N  = 10/100 = 0.1
+d = (N-f)/N = (100-25)/100 = 0.75
+IR =IR-1+ (( 100 -IR-1)  x  0.075) 
+I1 =1         + (( 99)  x  0.075) =  8,425
+I2 =8,425 + (( 91,575)  x  0.075) =  15,25
+I3 =15,25 + (( 84,75)  x  0.075) =  21,606
+𝐸#("’!)=1−(1−0.1)! = 0.1
+𝐸#("’#)=1−(1−0.1)),+#,= 0.63
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•exemplo com N=100, R = 20, k=10, f = 25
+probabilidade de entrega em um processo correto, 
+conforme estimativas E1 e E2, com Eager Probabilistic Broadcast
+𝐸!=1−(1−𝑝𝐼𝑛𝑓1𝑅)"
+𝐸#=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#
+$%&%!
+IR =IR-1+ (( N -IR-1)  x  dxpInf1R) 
+pInf1R = k/ N  = 10/100 = 0.1
+d = (N-f)/N = (100-25)/100 = 0.75
+IR =IR-1+ (( 100 -IR-1)  x  0.075) 
+I1 =1         + (( 99)  x  0.075) =  8,425
+I2 =8,425 + (( 91,575)  x  0.075) =  15,25
+I3 =15,25 + (( 84,75)  x  0.075) =  21,606
+𝐸#("’!)=1−(1−0.1)! = 0.1
+𝐸#("’#)=1−(1−0.1)),+#,= 0.63
+𝐸#("’-)=1−(1−0.1)#+,…=  0.9267
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Difusão Probabilística
+•exemplo com N=100, R = 20, k=10, f = 25
+probabilidade de entrega em um processo correto, 
+conforme estimativas E1 e E2, com Eager Probabilistic Broadcast
+𝐸!=1−(1−𝑝𝐼𝑛𝑓1𝑅)"
+𝐸#=1−(1−𝑝𝐼𝑛𝑓1𝑅)∑!"#
+$%&%!
+IR =IR-1+ (( N -IR-1)  x  dxpInf1R) 
+pInf1R = k/ N  = 10/100 = 0.1
+d = (N-f)/N = (100-25)/100 = 0.75
+IR =IR-1+ (( 100 -IR-1)  x  0.075) 
+I1 =1         + (( 99)  x  0.075) =  8,425
+I2 =8,425 + (( 91,575)  x  0.075) =  15,25
+I3 =15,25 + (( 84,75)  x  0.075) =  21,606
+𝐸#("’!)=1−(1−0.1)! = 0.1
+𝐸#("’#)=1−(1−0.1)),+#,= 0.63
+𝐸#("’-)=1−(1−0.1)#+,…=  0.9267
+𝐸#("’+)=1−(1−0.1)+/,…=  0.9921
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Lazy Probabilistic Broadcast
+•usa pushbroadcast em primeira fase
+–até ter uma população de infectados
+•chaveia para segunda fase com pull
+–usa gossip para requisitar mensagens que 
+processos ainda não têm
+•bom quando há difusão de várias mensagens 
+em sequencia pela mesma origem
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+// usa prob. broadcast, adiciona num. sequencia da fonte
+// alguns recebedores guardam cópia, divide carga
+// verifica se falta mensagem antes, vinda de s
+// se ok, entrega msg
+// se falta msg de s antes de sn
+// armazena m
+// para todas que faltam, da fonte s
+// caso nao esteja em pendentes
+// solicita envio de mensagem faltante
+// inicia timeout de espera
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+// pedido de mensagem
+// tenho ?
+// então mando
+// senão passa a requisiçao adiante em gossip
+// ao receber adiciona em pending e ...
+// ... sempre que pending tiver a proxima msg de s
+// entrega msg
+// se tempo de espera por mensagens requisitadas expira
+// então "aceita" a perda ... ou seja, pula o gap de msgs
+// atualiza seq number da fonte s para o próximo valor que tem msgs,
+// permitindo a recepção a partir dali
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti  Para uso exclusivo do aluno.
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Considerações
+•estima-se que mensagem de pedido de 
+retransmissão seja bem menor que msg de 
+dados
+–considerável economia de recursos de rede
+•otimizações focam em reduzir número de 
+cópias das mensagens
+•considerar redes
+–interessante a mensagem chegar em cada LAN na 
+primeira fase
+–daí processos podem requisitar localmente

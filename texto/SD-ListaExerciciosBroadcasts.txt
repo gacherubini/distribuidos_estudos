@@ -1,0 +1,35 @@
+===== PAGE 1 =====
+Sistemas	Distribuídos			
+Prof.	Dotti	-	Escola	Politécnica	-	PUCRS	
+	
+Exercícios	sobre	Difusão	(Broadcast)	
+	
+1. Descreva	de	forma	sucinta	e	exata	as	diferenças	de	propriedades	entre	as	difusões	(broadcast):	a)	melhor	esforço	(BEB),	b)	
+confiável	regular	e	c)	uniforme.	
+	
+2. Qual	a	diferença	de	estratégia	entre	o	lazy	e	o	eager	reliable	broadcast	?					E	qual	a	diferença	de	custo	entre	eles	?	
+	
+3. Argumente	que	o	Algoritmo	Lazy	Reliable	Broadcast	satisfaz	o	acordo	regular.	
+	
+4. Em	relação	ao	reliable	broadcast,	qual	a	estratégia	ou	cuidado	adicional	dos	algoritmos	para	garantir	o	broadcast	uniforme	?	
+	
+5. Argumente	que	o	algoritmo	URB	com	maioria	de	acks	satisfaz	a	propriedade	de	acordo	uniforme.	
+	
+6. O	algoritmo	3.14	apresenta	uma	estratégia	para	“garbage	collect”	o	passado	causal.				
+Qual	é	a	estratégia	para		desalocar	a	memória		referente	a	uma	mensagem	?				Que	custo	esta	apresenta	?	
+	
+7. Pode-se	dizer	que	broadcast	Causal	sempre	obedece	ordem	FIFO	?				E	o	contrário	?						
+Monte	um	argumento	estruturado	para	cada	resposta.	
+	
+8. Compare	as	duas	estratégias	de	construção	do	broadcast	causalmente	ordenado.		Os	aspectos	de	comparação	fazem	parte	da	
+pergunta.	
+	
+9. O	broadcast	atômico	é	um	broadcast	confiável	em	que	os	processos	entregam	(deliver)	as	mensagens	na	mesma	ordem	total.				
+Discuta	sobre	a	dificuldade	para	construir	um	broadcast	atômico	em	um	ambiente	assíncrono	onde	um	processo	pode	falhar.	
+	
+10. Cite	vantagens	e	desvantagens	de	algoritmos	gossip	em	relação	à	difusão	confiável.	
+	
+11. Exemplifique	comportamentos	possíveis	de	um	originador	(sender)	faltoso	(faulty)	bizantino	na	difusão	consistente	bizantina	
+(byzantine	consistent	broadcast).	
+	
+12. Qual	a	diferença	de	garantias	da	difusão	consistente	bizantina	para	a	difusão	confiável	bizantina?

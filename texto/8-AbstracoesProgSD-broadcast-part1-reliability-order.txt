@@ -1,0 +1,2725 @@
+===== PAGE 1 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+SistemasDistribuídos
+Broadcast-Difusão
+Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Sistemas Distribuídos
+Broadcast - Difusão
+Fernando Luís Dotti
+PUCRS
+ESCOLA
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Intuição
+Broadcast é util em diversas aplicações, e.g.:
+onde processos (subscribers) desejam 
+receber eventos de outros processos
+em que processos colaboram para manter 
+estado replicado consistente
+em que processos representam diferentes 
+partes em um diálogo único (e.g. jogos)
+Etc.
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+network
+Broadcast
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+...
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Tópicos
+•Broadcast
+–Confiabilidade
+•Best effort
+•Reliable
+–Regular
+–Uniforme
+–Ordem
+•FIFO
+•Causal
+•(total –consenso)
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+difusãodifusão
+ difusão
+...
+difusão
+?...
+Difusões
+broadcast
+deliver
+Propriedades do
+algoritmo distribuído
+rede
+como é o 
+comportamento 
+distribuído destes eventos  ?
+•Propriedades
+•confiabilidade
+•ordem 
+• confiabilidade
+• melhor esforço
+• confiável regular
+• confiável uniforme 
+• ordem
+• sem  ordem
+• ordem fifo
+• ordem causal
+• ordem total
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Confiabilidade
+Três formas da primitiva de broadcast
+(1)Best-effort broadcast
+(2)(Regular) reliable broadcast
+(3)Uniform (reliable) broadcast
+Primeiro especificações, depois 
+algoritmos
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Módulos de um Processo
+request (deliver)
+indication
+(deliver)
+indication
+request(deliver)
+indication(deliver)
+request(deliver)
+indication
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+network
+Broadcast
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+...
+76 3 Reliable Broadcast
+Algorithm 3.1:Basic Broadcast
+Implements:
+BestEffortBroadcast,instancebeb.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨beb,Broadcast|m⟩do
+forallq∈Πdo
+trigger⟨pl,Send|q, m⟩;
+upon event⟨pl,Deliver|p,m⟩do
+trigger⟨beb,Deliver|p,m⟩;
+3.2.2 Fail-Silent Algorithm: Basic Broadcast
+We p rov id e h ere alg o rith m “Basic Bro ad cast” (Alg o rith m3.1)t h a ti m p l e m e n t sb e s t -
+effort broadcast using perfect links. This algorithm does not make any assumption
+on failure detection: it is a fail-silent algorithm. The algorithm is straightforward.
+Broadcasting a message simply consists of sending the message to every process in
+the system using perfect point-to-point links, as illustrated by Fig.3.1(in the ﬁgure,
+white arrowheads represent request/indication events at the module interface and
+black arrowheads represent message exchanges). The algorithm works because the
+properties of perfect links ensure that all correct processes eventually deliver the
+message, as long as the sender of a message does not crash.
+Correctness.The properties of best-effort broadcast are trivially derived from the
+properties of the underlying perfect point-to-point links. Theno creationproperty
+follows directly from the corresponding property of perfect links. The same applies
+tono duplication,w h i c hr e l i e si na d d i t i o no nt h ea s s u m p t i o nt h a tm e s s a g e sb r o a d -
+cast by different processes are unique.Va l i d i t yis derived from thereliable delivery
+property and the fact that the sender sends the message to every other process in the
+system.
+p
+q
+r
+s
+beb−deliver
+beb−deliver
+beb−deliver
+beb−deliver
+beb−broadcast
+Figure 3.1:Sample execution of basic broadcast
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Best-effort broadcast (beb)
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+Best-effort broadcast (beb)
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+Best-effort broadcast (beb)
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+difusãodifusão
+ difusão
+...
+difusão
+...
+broadcast
+deliver
+rede
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Best-effort broadcast
+p1
+p2
+p3
+m
+m
+delivery
+delivery
+delivery
+correct process: um processo que permanece correto na execução.
+não se sabe em que momento um processo falha
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Best-effort broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2 m2
+delivery
+delivery
+delivery
+delivery
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+difusãodifusão
+ difusão
+...
+difusão
+...
+broadcast
+deliver
+rede
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+difusãodifusão
+ difusão
+difusão
+rede
+broadcast
+deliver
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+...
+...
+===== PAGE 17 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Best-effort broadcast (beb)
+... Falha no processo origem, durante o envio ...
+Alguns processos entregam, outros não, uma 
+mesma mensagem
+Eles nao estão em «acordo» com relação à 
+entrega da mensagem
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Reliable broadcast (rb)
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Reliable broadcast (rb)
+3.3 Regular Reliable Broadcast 77
+Performance.For every message that is broadcast, the algorithm requires a single
+communication step and exchangesO(N)messages.
+3.3 Regular Reliable Broadcast
+Best-effort broadcast ensures the delivery of messages as long as the sender does not
+fail. If the sender fails, some processes might deliver the message and others might
+not deliver it. In other words, they do not agreeon the delivery of the message.
+Actually, even if the process sends a message to all processes before crashing, the
+delivery is not ensured because perfect links do not enforce the delivery when the
+sender fails. Ensuring agreement even when the sender fails is an important property
+for many practical applications thatrely on broadcast. The abstraction of(regular)
+reliable broadcastprovides exactly this stronger notion of reliability.
+3.3.1 Speciﬁcation
+Intuitively, the semantics of a reliable broadcast algorithm ensure that the correct
+processes agree on the set of messages they deliver, even when the senders of
+these messages crash during the transmission. It should be noted that a sender may
+crash before being able totransmit the message, in which case no process will del-
+iver it. The speciﬁcation of reliable broadcast in Module3.2extends the properties
+of the best-effort broadcast abstraction (Module3.1)w i t han e wl i v e n e s sp r o p e r t y
+calledagreement.T h eo t h e rp r o p e r t i e sr e m a i nu n c h a n g e d( b u ta r er e p e a t e dh e r e
+for completeness). The very fact thatagreementis a liveness property might seem
+Module 3.2:Interface and properties of (regular) reliable broadcast
+Module:
+Name:ReliableBroadcast,instancerb.
+Events:
+Request:⟨rb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨rb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+RB1:Va l i d i t y :If a correct processpbroadcasts a messagem,t h e npeventually
+deliversm.
+RB2:No duplication:No message is delivered more than once.
+RB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+RB4:Agreement:If a messagemis delivered by some correct process, thenmis
+eventually delivered by every correct process.
+=beb-
+broadcast
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Reliable broadcast (rb)
+Propriedadeas
+RB1 = BEB1. 
+RB2 = BEB2. 
+RB3 = BEB3.
+RB4. Agreement (Acordo):Para qualquer 
+mensagem m, se um processo correto 
+entrega m, então todo processo correto 
+entrega m
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+m2
+delivery
+delivery
+delivery
+delivery
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão Confiável
+broadcast
+deliver
+rede
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery
+delivery
+delivery
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Regular Reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery delivery m2
+crash
+delivery
+deliverydelivery
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão Confiável
+broadcast
+deliver
+rede
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Reliable broadcast (rb)
+Dependendo da aplicação:
+Processo que rb-deliver uma mensagem e 
+posteriormente falha pode deixar aplicação 
+em estado inconsistente
+===== PAGE 27 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Uniform broadcast (urb)
+===== PAGE 28 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Uniform broadcast (urb)82 3 Reliable Broadcast
+Module 3.3:Interface and properties of uniform reliable broadcast
+Module:
+Name:UniformReliableBroadcast,instanceurb.
+Events:
+Request:⟨urb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨urb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+URB1–URB3:Same as properties RB1–RB3 in (regular) reliable broadcast (Mod-
+ule3.2).
+URB4:Uniform agreement:If a messagemis delivered by some process (whether
+correct or faulty), thenmis eventually delivered by every correct process.
+rb−deliverrb−broadcast
+p
+q
+r
+s
+rb−deliver
+Figure 3.3:Nonuniform reliable broadcast
+it, but crash before they are able to relay the message to the remaining processes.
+Still, processesrandsare consistent among themselves (neither hasrb-delivered
+the message).
+3.4.2 Fail-Stop Algorithm: All-Ack Uniform Reliable Broadcast
+Basically, our “Lazy Reliable Broadcast” and “Eager Reliable Broadcast” algo-
+rithms do not ensureuniform agreementbecause a process mayrb-deliver a message
+and then crash. Even if this process has relayed its message to all processes (through
+ab e s t - e f f o r tb r o a d c a s tp r i m i t i v e ) ,t h em e s s a g em i g h tn o tr e a c ha n yo ft h er e m a i n i n g
+processes. Note that even if we considered the same algorithms and replaced the
+best-effort broadcast abstraction with a reliable broadcast one, we would still not
+implement a uniform broadcast abstraction. This is because a process may deliver a
+message before relaying it to all processes.
+Algorithm3.4, named “All-Ack Uniform Reliable Broadcast,” implements uni-
+form reliable broadcast in the fail-stop model. Basically, in this algorithm, a process
+===== PAGE 29 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Uniform reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery delivery
+m2
+crash
+deliverydelivery
+deliverydelivery
+===== PAGE 30 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Uniform reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery
+crash
+delivery
+delivery
+===== PAGE 31 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+difusãodifusão
+ difusão
+difusão
+Difusão Confiável Uniforme
+broadcast
+deliver
+rede
+...
+...
+===== PAGE 32 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmos
+(1)Best-effort broadcast
+(2)(Regular) reliable broadcast
+(3)Uniform (reliable) broadcast
+===== PAGE 33 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (beb)
+===== PAGE 34 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+Best-effort broadcast (beb)
+===== PAGE 35 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (beb)
+Fail-silent:  Basic Broadcast
+76 3 Reliable Broadcast
+Algorithm 3.1:Basic Broadcast
+Implements:
+BestEffortBroadcast,instancebeb.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨beb,Broadcast|m⟩do
+forallq∈Πdo
+trigger⟨pl,Send|q, m⟩;
+upon event⟨pl,Deliver|p,m⟩do
+trigger⟨beb,Deliver|p,m⟩;
+3.2.2 Fail-Silent Algorithm: Basic Broadcast
+We p rov id e h ere alg o rith m “Basic Bro ad cast” (Alg o rith m3.1)t h a ti m p l e m e n t sb e s t -
+effort broadcast using perfect links. This algorithm does not make any assumption
+on failure detection: it is a fail-silent algorithm. The algorithm is straightforward.
+Broadcasting a message simply consists of sending the message to every process in
+the system using perfect point-to-point links, as illustrated by Fig.3.1(in the ﬁgure,
+white arrowheads represent request/indication events at the module interface and
+black arrowheads represent message exchanges). The algorithm works because the
+properties of perfect links ensure that all correct processes eventually deliver the
+message, as long as the sender of a message does not crash.
+Correctness.The properties of best-effort broadcast are trivially derived from the
+properties of the underlying perfect point-to-point links. Theno creationproperty
+follows directly from the corresponding property of perfect links. The same applies
+tono duplication,w h i c hr e l i e si na d d i t i o no nt h ea s s u m p t i o nt h a tm e s s a g e sb r o a d -
+cast by different processes are unique.Va l i d i t yis derived from thereliable delivery
+property and the fact that the sender sends the message to every other process in the
+system.
+p
+q
+r
+s
+beb−deliver
+beb−deliver
+beb−deliver
+beb−deliver
+beb−broadcast
+Figure 3.1:Sample execution of basic broadcast
+76 3 Reliable Broadcast
+Algorithm 3.1:Basic Broadcast
+Implements:
+BestEffortBroadcast,instancebeb.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨beb,Broadcast|m⟩do
+forallq∈Πdo
+trigger⟨pl,Send|q, m⟩;
+upon event⟨pl,Deliver|p,m⟩do
+trigger⟨beb,Deliver|p,m⟩;
+3.2.2 Fail-Silent Algorithm: Basic Broadcast
+We p rov id e h ere alg o rith m “Basic Bro ad cast” (Alg o rith m3.1)t h a ti m p l e m e n t sb e s t -
+effort broadcast using perfect links. This algorithm does not make any assumption
+on failure detection: it is a fail-silent algorithm. The algorithm is straightforward.
+Broadcasting a message simply consists of sending the message to every process in
+the system using perfect point-to-point links, as illustrated by Fig.3.1(in the ﬁgure,
+white arrowheads represent request/indication events at the module interface and
+black arrowheads represent message exchanges). The algorithm works because the
+properties of perfect links ensure that all correct processes eventually deliver the
+message, as long as the sender of a message does not crash.
+Correctness.The properties of best-effort broadcast are trivially derived from the
+properties of the underlying perfect point-to-point links. Theno creationproperty
+follows directly from the corresponding property of perfect links. The same applies
+tono duplication,w h i c hr e l i e si na d d i t i o no nt h ea s s u m p t i o nt h a tm e s s a g e sb r o a d -
+cast by different processes are unique.Va l i d i t yis derived from thereliable delivery
+property and the fact that the sender sends the message to every other process in the
+system.
+p
+q
+r
+s
+beb−deliver
+beb−deliver
+beb−deliver
+beb−deliver
+beb−broadcast
+Figure 3.1:Sample execution of basic broadcast
+===== PAGE 36 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (beb)
+Algoritmo implementa as propriedades ?
+===== PAGE 37 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (beb)Algoritmo implementa as propriedades ?
+2.4 Abstracting Communication 37
+2.4.4 Perfect Links
+With the stubborn links abstraction, it is up to the target process to check whether
+ag i v e nm e s s a g eh a sa l r e a d yb e e nd e l i v e r edo rn o t .A d d i n gm e c h a n i s m sf o rd e t e c t -
+ing and suppressing message duplicates, in addition to mechanisms for message
+retransmission, allows us to build an even higher-level primitive: the perfect links
+abstraction, sometimes also called thereliable linksabstraction. The perfect links
+abstraction speciﬁcation is captured by Module2.3.T h ei n t e r f a c eo ft h i sm o d u l e
+also consists of the same two events as the link abstractions introduced before:
+ar e q u e s te v e n t( f o rs e n d i n gm e s s a g e s )a n da ni n d i c a t i o ne v e n t( f o rd e l i v e r i n g
+messages).
+Perfect links are characterized by three properties. Thereliable deliveryproperty
+together with theno duplicationproperty ensures that every message sent by a cor-
+rect process is delivered by the receiver exactly once, if the receiver is also correct.
+The third property,no creation,i st h es a m ea si nt h eo t h e rl i n ka b s t r a c t i o n s .
+Module 2.3:Interface and properties of perfect point-to-point links
+Module:
+Name:PerfectPointToPointLinks,instancepl.
+Events:
+Request:⟨pl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨pl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+PL1:Reliable delivery:If a correct processpsends a messagemto a correct
+processq,t h e nqeventually deliversm.
+PL2:No duplication:No message is delivered by a process more than once.
+PL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Eliminate Duplicates.Algorithm2.2(“Eliminate Duplicates”) con-
+veys a very simple implementation of perfect links over stubborn ones. It simply
+keeps a record of all messages that have been delivered in the past; when a message
+is received, it is delivered only if it is not a duplicate. In the following, we discuss
+the correctness of the algorithm for a perfect point-to-point links instancepl,a sw e l l
+as its performance.
+Correctness.Consider thereliable deliveryproperty of perfect links. Let mbe
+any messagepl-sent by some processpto some processq,a n da s s u m et h a tt h e s e
+two processes are correct. According to the algorithm, processpsl-sendsmtoq
+76 3 Reliable Broadcast
+Algorithm 3.1:Basic Broadcast
+Implements:
+BestEffortBroadcast,instancebeb.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨beb,Broadcast|m⟩do
+forallq∈Πdo
+trigger⟨pl,Send|q, m⟩;
+upon event⟨pl,Deliver|p,m⟩do
+trigger⟨beb,Deliver|p,m⟩;
+3.2.2 Fail-Silent Algorithm: Basic Broadcast
+We p rov id e h ere alg o rith m “Basic Bro ad cast” (Alg o rith m3.1)t h a ti m p l e m e n t sb e s t -
+effort broadcast using perfect links. This algorithm does not make any assumption
+on failure detection: it is a fail-silent algorithm. The algorithm is straightforward.
+Broadcasting a message simply consists of sending the message to every process in
+the system using perfect point-to-point links, as illustrated by Fig.3.1(in the ﬁgure,
+white arrowheads represent request/indication events at the module interface and
+black arrowheads represent message exchanges). The algorithm works because the
+properties of perfect links ensure that all correct processes eventually deliver the
+message, as long as the sender of a message does not crash.
+Correctness.The properties of best-effort broadcast are trivially derived from the
+properties of the underlying perfect point-to-point links. Theno creationproperty
+follows directly from the corresponding property of perfect links. The same applies
+tono duplication,w h i c hr e l i e si na d d i t i o no nt h ea s s u m p t i o nt h a tm e s s a g e sb r o a d -
+cast by different processes are unique.Va l i d i t yis derived from thereliable delivery
+property and the fact that the sender sends the message to every other process in the
+system.
+p
+q
+r
+s
+beb−deliver
+beb−deliver
+beb−deliver
+beb−deliver
+beb−broadcast
+Figure 3.1:Sample execution of basic broadcast
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+Argumentação
+(prova)
+===== PAGE 38 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Links perfeitospontoa ponto
+(lembrando)
+2.4 Abstracting Communication 37
+2.4.4 Perfect Links
+With the stubborn links abstraction, it is up to the target process to check whether
+ag i v e nm e s s a g eh a sa l r e a d yb e e nd e l i v e r edo rn o t .A d d i n gm e c h a n i s m sf o rd e t e c t -
+ing and suppressing message duplicates, in addition to mechanisms for message
+retransmission, allows us to build an even higher-level primitive: the perfect links
+abstraction, sometimes also called thereliable linksabstraction. The perfect links
+abstraction speciﬁcation is captured by Module2.3.T h ei n t e r f a c eo ft h i sm o d u l e
+also consists of the same two events as the link abstractions introduced before:
+ar e q u e s te v e n t( f o rs e n d i n gm e s s a g e s )a n da ni n d i c a t i o ne v e n t( f o rd e l i v e r i n g
+messages).
+Perfect links are characterized by three properties. Thereliable deliveryproperty
+together with theno duplicationproperty ensures that every message sent by a cor-
+rect process is delivered by the receiver exactly once, if the receiver is also correct.
+The third property,no creation,i st h es a m ea si nt h eo t h e rl i n ka b s t r a c t i o n s .
+Module 2.3:Interface and properties of perfect point-to-point links
+Module:
+Name:PerfectPointToPointLinks,instancepl.
+Events:
+Request:⟨pl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨pl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+PL1:Reliable delivery:If a correct processpsends a messagemto a correct
+processq,t h e nqeventually deliversm.
+PL2:No duplication:No message is delivered by a process more than once.
+PL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Eliminate Duplicates.Algorithm2.2(“Eliminate Duplicates”) con-
+veys a very simple implementation of perfect links over stubborn ones. It simply
+keeps a record of all messages that have been delivered in the past; when a message
+is received, it is delivered only if it is not a duplicate. In the following, we discuss
+the correctness of the algorithm for a perfect point-to-point links instancepl,a sw e l l
+as its performance.
+Correctness.Consider thereliable deliveryproperty of perfect links. Let mbe
+any messagepl-sent by some processpto some processq,a n da s s u m et h a tt h e s e
+two processes are correct. According to the algorithm, processpsl-sendsmtoq
+===== PAGE 39 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (beb)
+p1
+p2
+p3
+m
+m
+delivery
+delivery
+delivery
+===== PAGE 40 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+(beb) Algoritmo x Especificações
+===== PAGE 41 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 42 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (beb)
+Prova (estrutura)
+BEB1. Validade: Pela propriedade de validade de 
+links perfeitos e os fatos que
+(1) o originador manda a mensagem para 
+todos (algoritmo)
+(2) todo processo correto que plDeliver m 
+também bebDeliver m (algoritmo)
+BEB2. Não duplicação:  pela propriedade de não 
+duplicação de links perfeitos
+BEB3. Não criação:pela propriedade de não 
+criação de links perfeitos
+===== PAGE 43 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo  (beb)
+m1
+m1
+crashp1
+p2
+p3
+m2 m2
+delivery
+delivery
+delivery
+delivery
+===== PAGE 44 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (beb)
+Custo
+cada difusão: N mensagens PP2Plink
+O(N)
+N: número de processos
+===== PAGE 45 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (rb)
+===== PAGE 46 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+(rb) Algoritmo x Especificação
+3.3 Regular Reliable Broadcast 77
+Performance.For every message that is broadcast, the algorithm requires a single
+communication step and exchangesO(N)messages.
+3.3 Regular Reliable Broadcast
+Best-effort broadcast ensures the delivery of messages as long as the sender does not
+fail. If the sender fails, some processes might deliver the message and others might
+not deliver it. In other words, they do not agreeon the delivery of the message.
+Actually, even if the process sends a message to all processes before crashing, the
+delivery is not ensured because perfect links do not enforce the delivery when the
+sender fails. Ensuring agreement even when the sender fails is an important property
+for many practical applications thatrely on broadcast. The abstraction of(regular)
+reliable broadcastprovides exactly this stronger notion of reliability.
+3.3.1 Speciﬁcation
+Intuitively, the semantics of a reliable broadcast algorithm ensure that the correct
+processes agree on the set of messages they deliver, even when the senders of
+these messages crash during the transmission. It should be noted that a sender may
+crash before being able totransmit the message, in which case no process will del-
+iver it. The speciﬁcation of reliable broadcast in Module3.2extends the properties
+of the best-effort broadcast abstraction (Module3.1)w i t han e wl i v e n e s sp r o p e r t y
+calledagreement.T h eo t h e rp r o p e r t i e sr e m a i nu n c h a n g e d( b u ta r er e p e a t e dh e r e
+for completeness). The very fact thatagreementis a liveness property might seem
+Module 3.2:Interface and properties of (regular) reliable broadcast
+Module:
+Name:ReliableBroadcast,instancerb.
+Events:
+Request:⟨rb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨rb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+RB1:Va l i d i t y :If a correct processpbroadcasts a messagem,t h e npeventually
+deliversm.
+RB2:No duplication:No message is delivered more than once.
+RB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+RB4:Agreement:If a messagemis delivered by some correct process, thenmis
+eventually delivered by every correct process.
+=beb-
+broadcast
+===== PAGE 47 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (rb)
+78 3 Reliable Broadcast
+counterintuitive, as the property can be achieved by not having any process ever
+deliver any message. Strictly speaking, it is, however, a liveness property as it can
+always be ensured in extensions of ﬁnite executions. We will see other forms of
+agreementthat are safety properties later in the book.
+3.3.2 Fail-Stop Algorithm: Lazy Reliable Broadcast
+We now show h ow to implement regular reliable b roadcast in a fail-stop model.
+In our algorithm, depicted in Algorithm3.2,w h i c hw eh a v ec a l l e d“ L a z yR e l i a b l e
+Broadcast,” we make use of the best-effortbroadcast abstraction described in the
+previous section, as well as the perfect failure detector abstraction Pintroduced
+earlier.
+Algorithm 3.2:Lazy Reliable Broadcast
+Implements:
+ReliableBroadcast,instancerb.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨rb,Init⟩do
+correct:=Π;
+from[p]:=[∅]N;
+upon event⟨rb,Broadcast|m⟩do
+trigger⟨beb,Broadcast|[DATA,self,m]⟩;
+upon event⟨beb,Deliver|p,[DATA,s, m]⟩do
+ifm̸∈from[s]then
+trigger⟨rb,Deliver|s,m⟩;
+from[s]:=from[s]∪{m};
+ifs̸∈correctthen
+trigger⟨beb,Broadcast|[DATA,s, m]⟩;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+forallm∈from[p]do
+trigger⟨beb,Broadcast|[DATA,p, m]⟩;
+Torb-broadcast a message, a process uses thebest-effort broadcast primitive to
+disseminate the message to all. The algorithm adds some implementation-speciﬁc
+parameters to the exchanged messages. In particular, its adds a message descriptor
+(DATA)a n dt h eo r i g i n a ls o u r c eo ft h em e s s a g e( p r o c e s ss)i nt h emessage header.
+The result is denoted by[DATA,s,m]in the algorithm. A process that receives
+the message (when itbeb-delivers the message) strips off the message header and
+rb-delivers it immediately. If the sender does not crash, then the message will be
+Fail-stop alg: lazyreliable
+Retransmite somente se 
+detecta falho
+[ Data, s, m ]  :  
+Data = descritor da mensagem 
+s= fonte
+m = mensagem
+===== PAGE 48 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (rb)
+78 3 Reliable Broadcast
+counterintuitive, as the property can be achieved by not having any process ever
+deliver any message. Strictly speaking, it is, however, a liveness property as it can
+always be ensured in extensions of ﬁnite executions. We will see other forms of
+agreementthat are safety properties later in the book.
+3.3.2 Fail-Stop Algorithm: Lazy Reliable Broadcast
+We now show h ow to implement regular reliable b roadcast in a fail-stop model.
+In our algorithm, depicted in Algorithm3.2,w h i c hw eh a v ec a l l e d“ L a z yR e l i a b l e
+Broadcast,” we make use of the best-effortbroadcast abstraction described in the
+previous section, as well as the perfect failure detector abstraction Pintroduced
+earlier.
+Algorithm 3.2:Lazy Reliable Broadcast
+Implements:
+ReliableBroadcast,instancerb.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨rb,Init⟩do
+correct:=Π;
+from[p]:=[∅]N;
+upon event⟨rb,Broadcast|m⟩do
+trigger⟨beb,Broadcast|[DATA,self,m]⟩;
+upon event⟨beb,Deliver|p,[DATA,s, m]⟩do
+ifm̸∈from[s]then
+trigger⟨rb,Deliver|s,m⟩;
+from[s]:=from[s]∪{m};
+ifs̸∈correctthen
+trigger⟨beb,Broadcast|[DATA,s, m]⟩;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+forallm∈from[p]do
+trigger⟨beb,Broadcast|[DATA,p, m]⟩;
+Torb-broadcast a message, a process uses thebest-effort broadcast primitive to
+disseminate the message to all. The algorithm adds some implementation-speciﬁc
+parameters to the exchanged messages. In particular, its adds a message descriptor
+(DATA)a n dt h eo r i g i n a ls o u r c eo ft h em e s s a g e( p r o c e s ss)i nt h emessage header.
+The result is denoted by[DATA,s,m]in the algorithm. A process that receives
+the message (when itbeb-delivers the message) strips off the message header and
+rb-delivers it immediately. If the sender does not crash, then the message will be
+Fail-stop alg: lazyreliable
+Retransmite somente se 
+detecta falho
+[ Data, s, m ]  :  
+Data = descritor da mensagem 
+s= fonte
+m = mensagem
+===== PAGE 49 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo  (rb)
+Exercício:
+Argumente que o algoritmo lazy satisfaz as 
+propriedades de rb-broadcast
+===== PAGE 50 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo  (rb)
+Exercício: argumente que o algoritmo lazy
+satisfaz as propriedades de rb-broadcast
+Não criação:  deriva da propriedade de não 
+criação do beb-broadcast
+Não duplicação: variável fromregistra mensagens 
+já entregues
+Acordo:
+De validade do beb-broadcast
+To d o  p r o c e s s o  r e p a s s a  a  m e n s a g e m  s e  
+detecta originador
+De detector de defeitos perfeito
+===== PAGE 51 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo –lazy rb
+Custo
+cada difusão: N mensagens
+em caso de detecção de defeito, mais N 
+msgs
+em funcionamento sem falhas: O(N)
+em funcionamento com f falhas detectadas 
+por M processos: N+ f*M*N
+certo ?
+===== PAGE 52 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (rb)
+Fail-silent alg: eager reliable
+Retransmite sempre
+80 3 Reliable Broadcast
+Algorithm 3.3:Eager Reliable Broadcast
+Implements:
+ReliableBroadcast,instancerb.
+Uses:
+BestEffortBroadcast,instancebeb.
+upon event⟨rb,Init⟩do
+delivered:=∅;
+upon event⟨rb,Broadcast|m⟩do
+trigger⟨beb,Broadcast|[DATA,self,m]⟩;
+upon event⟨beb,Deliver|p,[DATA,s, m]⟩do
+ifm̸∈deliveredthen
+delivered:=delivered∪{m};
+trigger⟨rb,Deliver|s,m⟩;
+trigger⟨beb,Broadcast|[DATA,s, m]⟩;
+In fact, we can circumvent the need for a failure detector (i.e., the need for its
+completenessproperty) by adopting aneagerscheme: every process that gets a mes-
+sage relays it immediately. That is, we consider the worst case, where the sender
+process might have crashed, and we relay every message. This relaying phase is
+exactly what guarantees theagreementproperty of reliable broadcast. The resulting
+algorithm (Algorithm3.3)i sc a l l e d“ E a g e rR e l i a b l eB r o a d c a s t . ”
+The algorithm assumes a fail-silent model and does not use any failure detec-
+tor: it relies only on the best-effort broadcast primitive described in Sect. 3.2.I n
+Fig.3.2,w ei l l u s t r a t eh o wt h ea l g o r i t h me n s u r e sagreementeven if the sender
+crashes: processpcrashes and its message is notbeb-delivered by processesrand
+bys.H o w e v e r ,a sp r o c e s sqretransmits the message, i.e.,beb-broadcasts it, the
+remaining processes alsobeb-deliver it and subsequentlyrb-deliver it. In our “Lazy
+rb−deliver
+rb−deliver
+rb−broadcast
+p
+q
+r
+s
+rb−deliver
+rb−deliver
+Figure 3.2:Sample execution of reliable broadcast with faulty sender
+===== PAGE 53 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (rb)
+chat
+rb
+beb
+beb
+so
+===== PAGE 54 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+network
+Broadcast
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+request (deliver)
+indication
+(deliver)
+indication
+req
+uest
+(deliver)
+indication
+(deliver)
+request(deliver)
+indication
+...
+76 3 Reliable Broadcast
+Algorithm 3.1:Basic Broadcast
+Implements:
+BestEffortBroadcast,instancebeb.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨beb,Broadcast|m⟩do
+forallq∈Πdo
+trigger⟨pl,Send|q, m⟩;
+upon event⟨pl,Deliver|p,m⟩do
+trigger⟨beb,Deliver|p,m⟩;
+3.2.2 Fail-Silent Algorithm: Basic Broadcast
+We p rov id e h ere alg o rith m “Basic Bro ad cast” (Alg o rith m3.1)t h a ti m p l e m e n t sb e s t -
+effort broadcast using perfect links. This algorithm does not make any assumption
+on failure detection: it is a fail-silent algorithm. The algorithm is straightforward.
+Broadcasting a message simply consists of sending the message to every process in
+the system using perfect point-to-point links, as illustrated by Fig.3.1(in the ﬁgure,
+white arrowheads represent request/indication events at the module interface and
+black arrowheads represent message exchanges). The algorithm works because the
+properties of perfect links ensure that all correct processes eventually deliver the
+message, as long as the sender of a message does not crash.
+Correctness.The properties of best-effort broadcast are trivially derived from the
+properties of the underlying perfect point-to-point links. Theno creationproperty
+follows directly from the corresponding property of perfect links. The same applies
+tono duplication,w h i c hr e l i e si na d d i t i o no nt h ea s s u m p t i o nt h a tm e s s a g e sb r o a d -
+cast by different processes are unique.Va l i d i t yis derived from thereliable delivery
+property and the fact that the sender sends the message to every other process in the
+system.
+p
+q
+r
+s
+beb−deliver
+beb−deliver
+beb−deliver
+beb−deliver
+beb−broadcast
+Figure 3.1:Sample execution of basic broadcast
+===== PAGE 55 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo  (rb)
+Garantia de acordo mesmo quando sender 
+falha:
+80 3 Reliable Broadcast
+Algorithm 3.3:Eager Reliable Broadcast
+Implements:
+ReliableBroadcast,instancerb.
+Uses:
+BestEffortBroadcast,instancebeb.
+upon event⟨rb,Init⟩do
+delivered:=∅;
+upon event⟨rb,Broadcast|m⟩do
+trigger⟨beb,Broadcast|[DATA,self,m]⟩;
+upon event⟨beb,Deliver|p,[DATA,s, m]⟩do
+ifm̸∈deliveredthen
+delivered:=delivered∪{m};
+trigger⟨rb,Deliver|s,m⟩;
+trigger⟨beb,Broadcast|[DATA,s, m]⟩;
+In fact, we can circumvent the need for a failure detector (i.e., the need for its
+completenessproperty) by adopting aneagerscheme: every process that gets a mes-
+sage relays it immediately. That is, we consider the worst case, where the sender
+process might have crashed, and we relay every message. This relaying phase is
+exactly what guarantees theagreementproperty of reliable broadcast. The resulting
+algorithm (Algorithm3.3)i sc a l l e d“ E a g e rR e l i a b l eB r o a d c a s t . ”
+The algorithm assumes a fail-silent model and does not use any failure detec-
+tor: it relies only on the best-effort broadcast primitive described in Sect. 3.2.I n
+Fig.3.2,w ei l l u s t r a t eh o wt h ea l g o r i t h me n s u r e sagreementeven if the sender
+crashes: processpcrashes and its message is notbeb-delivered by processesrand
+bys.H o w e v e r ,a sp r o c e s sqretransmits the message, i.e.,beb-broadcasts it, the
+remaining processes alsobeb-deliver it and subsequentlyrb-deliver it. In our “Lazy
+rb−deliver
+rb−deliver
+rb−broadcast
+p
+q
+r
+s
+rb−deliver
+rb−deliver
+Figure 3.2:Sample execution of reliable broadcast with faulty sender
+===== PAGE 56 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo  (rb)
+Exercício:
+Argumente que os algoritmo eagersatisfaz 
+as propriedades de rb-broadcast
+===== PAGE 57 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo  (rb)
+Exercício: argumente que os algoritmo eager 
+satisfaz as propriedades de rb-broadcast
+Não criação, não duplicação: como lazy
+Acordo:
+De validade do beb-broadcast
+To d o  p r o c e s s o  c o r r e t o  i m e d i a t a m e n t e  r e p a s s a  
+a mensagem que rb-deliver (independente do 
+originador ser detectado ou nao)
+===== PAGE 58 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo –eager rb
+Custo
+cada difusão: N mensagens, cada entrega 
+N mensagens
+O(N^2)
+===== PAGE 59 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm (urb)
+===== PAGE 60 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Uniform broadcast (urb)
+82 3 Reliable Broadcast
+Module 3.3:Interface and properties of uniform reliable broadcast
+Module:
+Name:UniformReliableBroadcast,instanceurb.
+Events:
+Request:⟨urb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨urb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+URB1–URB3:Same as properties RB1–RB3 in (regular) reliable broadcast (Mod-
+ule3.2).
+URB4:Uniform agreement:If a messagemis delivered by some process (whether
+correct or faulty), thenmis eventually delivered by every correct process.
+rb−deliverrb−broadcast
+p
+q
+r
+s
+rb−deliver
+Figure 3.3:Nonuniform reliable broadcast
+it, but crash before they are able to relay the message to the remaining processes.
+Still, processesrandsare consistent among themselves (neither hasrb-delivered
+the message).
+3.4.2 Fail-Stop Algorithm: All-Ack Uniform Reliable Broadcast
+Basically, our “Lazy Reliable Broadcast” and “Eager Reliable Broadcast” algo-
+rithms do not ensureuniform agreementbecause a process mayrb-deliver a message
+and then crash. Even if this process has relayed its message to all processes (through
+ab e s t - e f f o r tb r o a d c a s tp r i m i t i v e ) ,t h em e s s a g em i g h tn o tr e a c ha n yo ft h er e m a i n i n g
+processes. Note that even if we considered the same algorithms and replaced the
+best-effort broadcast abstraction with a reliable broadcast one, we would still not
+implement a uniform broadcast abstraction. This is because a process may deliver a
+message before relaying it to all processes.
+Algorithm3.4, named “All-Ack Uniform Reliable Broadcast,” implements uni-
+form reliable broadcast in the fail-stop model. Basically, in this algorithm, a process
+===== PAGE 61 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Uniform broadcast (urb)
+Observações:
+Processos falhos entregam sempre um 
+subconjunto das mensagens entregues por 
+processos corretos
+Importancia: entre outros considere sistemas que 
+interagem com mundo externo (lançamento de 
+um foguete):  se uma mensagem é enviada por 
+um processo que depois tem um crash, ela tem 
+que ser considerada pelos demais processos do 
+sistema
+===== PAGE 62 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+URB
+82 3 Reliable Broadcast
+Module 3.3:Interface and properties of uniform reliable broadcast
+Module:
+Name:UniformReliableBroadcast,instanceurb.
+Events:
+Request:⟨urb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨urb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+URB1–URB3:Same as properties RB1–RB3 in (regular) reliable broadcast (Mod-
+ule3.2).
+URB4:Uniform agreement:If a messagemis delivered by some process (whether
+correct or faulty), thenmis eventually delivered by every correct process.
+rb−deliverrb−broadcast
+p
+q
+r
+s
+rb−deliver
+Figure 3.3:Nonuniform reliable broadcast
+it, but crash before they are able to relay the message to the remaining processes.
+Still, processesrandsare consistent among themselves (neither hasrb-delivered
+the message).
+3.4.2 Fail-Stop Algorithm: All-Ack Uniform Reliable Broadcast
+Basically, our “Lazy Reliable Broadcast” and “Eager Reliable Broadcast” algo-
+rithms do not ensureuniform agreementbecause a process mayrb-deliver a message
+and then crash. Even if this process has relayed its message to all processes (through
+ab e s t - e f f o r tb r o a d c a s tp r i m i t i v e ) ,t h em e s s a g em i g h tn o tr e a c ha n yo ft h er e m a i n i n g
+processes. Note that even if we considered the same algorithms and replaced the
+best-effort broadcast abstraction with a reliable broadcast one, we would still not
+implement a uniform broadcast abstraction. This is because a process may deliver a
+message before relaying it to all processes.
+Algorithm3.4, named “All-Ack Uniform Reliable Broadcast,” implements uni-
+form reliable broadcast in the fail-stop model. Basically, in this algorithm, a process
+?
+===== PAGE 63 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (urb)
+3.4 Uniform Reliable Broadcast 83
+Algorithm 3.4:All-Ack Uniform Reliable Broadcast
+Implements:
+UniformReliableBroadcast,instanceurb.
+Uses:
+BestEffortBroadcast,instancebeb.
+PerfectFailureDetector,instanceP.
+upon event⟨urb,Init⟩do
+delivered:=∅;
+pending:=∅;
+correct:=Π;
+forallmdoack[m]:=∅;
+upon event⟨urb,Broadcast|m⟩do
+pending:=pending∪{(self,m)};
+trigger⟨beb,Broadcast|[DATA,self,m]⟩;
+upon event⟨beb,Deliver|p,[DATA,s, m]⟩do
+ack[m]:=ack[m]∪{p};
+if(s, m)̸∈pendingthen
+pending:=pending∪{(s, m)};
+trigger⟨beb,Broadcast|[DATA,s, m]⟩;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+functioncandeliver(m)returnsBooleanis
+return(correct⊆ack[m]);
+upon exists(s, m)∈pendingsuch thatcandeliver(m)∧m̸∈delivereddo
+delivered:=delivered∪{m};
+trigger⟨urb,Deliver|s,m⟩;
+delivers a message only when it knows that the message has been beb-delivered
+and therebyseenby all correct processes. All processes relay the message once,
+after they have seen it. Each process keeps arecord of processes from which it has
+already received a message (either becausethe process originally sent the message
+or because the process relayed it). When all correct processes have retransmitted the
+message, all correct processes are guaranteed to deliver the message, as illustrated
+in Fig.3.4.
+The algorithm uses a variabledeliveredfor ﬁltering out duplicate messages and
+av a r i a b l epending,u s e dt oc o l l e c tt h em e s s a g e st h a th a v eb e e nbeb-delivered and
+seen, but that still need to beurb-delivered.
+The algorithm also uses an arrayackwith sets of processes, indexed by all possi-
+ble messages. The entryack[m]gathers the set of processes that the process knows
+have seenm.O fc o u r s e ,t h ea r r a yc a nb ei m p l e m e n t e dw i t haﬁ n i t ea m o u n to f
+Fail-stop alg 76 3 Reliable Broadcast
+Algorithm 3.1:Basic Broadcast
+Implements:
+BestEffortBroadcast,instancebeb.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨beb,Broadcast|m⟩do
+forallq∈Πdo
+trigger⟨pl,Send|q, m⟩;
+upon event⟨pl,Deliver|p,m⟩do
+trigger⟨beb,Deliver|p,m⟩;
+3.2.2 Fail-Silent Algorithm: Basic Broadcast
+We p rov id e h ere alg o rith m “Basic Bro ad cast” (Alg o rith m3.1)t h a ti m p l e m e n t sb e s t -
+effort broadcast using perfect links. This algorithm does not make any assumption
+on failure detection: it is a fail-silent algorithm. The algorithm is straightforward.
+Broadcasting a message simply consists of sending the message to every process in
+the system using perfect point-to-point links, as illustrated by Fig.3.1(in the ﬁgure,
+white arrowheads represent request/indication events at the module interface and
+black arrowheads represent message exchanges). The algorithm works because the
+properties of perfect links ensure that all correct processes eventually deliver the
+message, as long as the sender of a message does not crash.
+Correctness.The properties of best-effort broadcast are trivially derived from the
+properties of the underlying perfect point-to-point links. Theno creationproperty
+follows directly from the corresponding property of perfect links. The same applies
+tono duplication,w h i c hr e l i e si na d d i t i o no nt h ea s s u m p t i o nt h a tm e s s a g e sb r o a d -
+cast by different processes are unique.Va l i d i t yis derived from thereliable delivery
+property and the fact that the sender sends the message to every other process in the
+system.
+p
+q
+r
+s
+beb−deliver
+beb−deliver
+beb−deliver
+beb−deliver
+beb−broadcast
+Figure 3.1:Sample execution of basic broadcast
+===== PAGE 64 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (urb)3.4 Uniform Reliable Broadcast 83
+Algorithm 3.4:All-Ack Uniform Reliable Broadcast
+Implements:
+UniformReliableBroadcast,instanceurb.
+Uses:
+BestEffortBroadcast,instancebeb.
+PerfectFailureDetector,instanceP.
+upon event⟨urb,Init⟩do
+delivered:=∅;
+pending:=∅;
+correct:=Π;
+forallmdoack[m]:=∅;
+upon event⟨urb,Broadcast|m⟩do
+pending:=pending∪{(self,m)};
+trigger⟨beb,Broadcast|[DATA,self,m]⟩;
+upon event⟨beb,Deliver|p,[DATA,s, m]⟩do
+ack[m]:=ack[m]∪{p};
+if(s, m)̸∈pendingthen
+pending:=pending∪{(s, m)};
+trigger⟨beb,Broadcast|[DATA,s, m]⟩;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+functioncandeliver(m)returnsBooleanis
+return(correct⊆ack[m]);
+upon exists(s, m)∈pendingsuch thatcandeliver(m)∧m̸∈delivereddo
+delivered:=delivered∪{m};
+trigger⟨urb,Deliver|s,m⟩;
+delivers a message only when it knows that the message has been beb-delivered
+and therebyseenby all correct processes. All processes relay the message once,
+after they have seen it. Each process keeps arecord of processes from which it has
+already received a message (either becausethe process originally sent the message
+or because the process relayed it). When all correct processes have retransmitted the
+message, all correct processes are guaranteed to deliver the message, as illustrated
+in Fig.3.4.
+The algorithm uses a variabledeliveredfor ﬁltering out duplicate messages and
+av a r i a b l epending,u s e dt oc o l l e c tt h em e s s a g e st h a th a v eb e e nbeb-delivered and
+seen, but that still need to beurb-delivered.
+The algorithm also uses an arrayackwith sets of processes, indexed by all possi-
+ble messages. The entryack[m]gathers the set of processes that the process knows
+have seenm.O fc o u r s e ,t h ea r r a yc a nb ei m p l e m e n t e dw i t haﬁ n i t ea m o u n to f
+Fail-stop alg 
+84 3 Reliable Broadcast
+urb−broadcast
+p
+q
+r
+s
+urb−deliver
+urb−deliver
+urb−deliver
+Figure 3.4:Sample execution of all-ack uniform reliable broadcast
+memory by using a sparse representation. Note that the last uponstatement of the
+algorithm is triggered by an internal event deﬁned on the state of the algorithm.
+Correctness.Thevalidityproperty follows from thecompletenessproperty of the
+failure detector and from thevalidityproperty of the underlying best-effort broad-
+cast. Theno duplicationproperty relies on the deliveredvariable to ﬁlter out
+duplicates.No creationis derived from theno creationproperty of the underlying
+best-effort broadcast.Uniform agreementis ensured by having each process wait to
+urb-deliver a message until all correct processes have seen and relayed the message.
+This mechanism relies on theaccuracyproperty of the perfect failure detector.
+Performance.When considering the number of communication steps, in the best
+case, the algorithm requires two communication steps tourb-deliver a message to
+all processes. In such scenario, in the ﬁrst step it sends Nmessages and in the
+second stepN(N−1)messages, for a total ofN2messages. In the worst case, if the
+processes crash in sequence,N+1steps are required. Therefore, uniform reliable
+broadcast requires one step more to deliver a message than its regular counterpart.
+3.4.3 Fail-Silent Algorithm: Majority-Ack Uniform Reliable Broadcast
+The “All-Ack Uniform Reliable Broadcast” algorithm of Sect.3.4.2(Algorithm3.4)
+is not correct if the failure detector is not perfect. Uniform agreementwould be
+violated ifaccuracyis not satisﬁed andvaliditywould be violated ifcompleteness
+is not satisﬁed.
+We now g ive a uniform reliable b roadcast algorith m that does not rely on a p er-
+fect failure detector but assumes a majority of correct processes, i.e.,N>2fif we
+assume that up tofprocesses may crash. We leave it as an exercise to show why the
+majority assumption is needed in the fail-silent model, without any failure detector.
+Algorithm3.5,c a l l e d“ M a j o r i t y - A c kU n i f o r mR e l i a b l eB r o a d c a s t , ”i ss i m i l a rt o
+Algorithm3.4(“All-Ack Uniform Reliable Broadcast”) in the fail-silent model,
+except that processes do not wait until all correct processes have seen a message,
+but only until a majority quorum has seen and retransmitted the message. Hence, the
+algorithm can be obtained by a small modiﬁcation from the previous one, affecting
+only the condition under which a message is delivered.
+Atençãoparasemânticadas linhas
+===== PAGE 65 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (urb)
+Fail-stop alg 
+84 3 Reliable Broadcast
+urb−broadcast
+p
+q
+r
+s
+urb−deliver
+urb−deliver
+urb−deliver
+Figure 3.4:Sample execution of all-ack uniform reliable broadcast
+memory by using a sparse representation. Note that the last uponstatement of the
+algorithm is triggered by an internal event deﬁned on the state of the algorithm.
+Correctness.Thevalidityproperty follows from thecompletenessproperty of the
+failure detector and from thevalidityproperty of the underlying best-effort broad-
+cast. Theno duplicationproperty relies on the deliveredvariable to ﬁlter out
+duplicates.No creationis derived from theno creationproperty of the underlying
+best-effort broadcast.Uniform agreementis ensured by having each process wait to
+urb-deliver a message until all correct processes have seen and relayed the message.
+This mechanism relies on theaccuracyproperty of the perfect failure detector.
+Performance.When considering the number of communication steps, in the best
+case, the algorithm requires two communication steps tourb-deliver a message to
+all processes. In such scenario, in the ﬁrst step it sends Nmessages and in the
+second stepN(N−1)messages, for a total ofN2messages. In the worst case, if the
+processes crash in sequence,N+1steps are required. Therefore, uniform reliable
+broadcast requires one step more to deliver a message than its regular counterpart.
+3.4.3 Fail-Silent Algorithm: Majority-Ack Uniform Reliable Broadcast
+The “All-Ack Uniform Reliable Broadcast” algorithm of Sect.3.4.2(Algorithm3.4)
+is not correct if the failure detector is not perfect. Uniform agreementwould be
+violated ifaccuracyis not satisﬁed andvaliditywould be violated ifcompleteness
+is not satisﬁed.
+We now g ive a uniform reliable b roadcast algorith m that does not rely on a p er-
+fect failure detector but assumes a majority of correct processes, i.e.,N>2fif we
+assume that up tofprocesses may crash. We leave it as an exercise to show why the
+majority assumption is needed in the fail-silent model, without any failure detector.
+Algorithm3.5,c a l l e d“ M a j o r i t y - A c kU n i f o r mR e l i a b l eB r o a d c a s t , ”i ss i m i l a rt o
+Algorithm3.4(“All-Ack Uniform Reliable Broadcast”) in the fail-silent model,
+except that processes do not wait until all correct processes have seen a message,
+but only until a majority quorum has seen and retransmitted the message. Hence, the
+algorithm can be obtained by a small modiﬁcation from the previous one, affecting
+only the condition under which a message is delivered.
+82 3 Reliable Broadcast
+Module 3.3:Interface and properties of uniform reliable broadcast
+Module:
+Name:UniformReliableBroadcast,instanceurb.
+Events:
+Request:⟨urb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨urb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+URB1–URB3:Same as properties RB1–RB3 in (regular) reliable broadcast (Mod-
+ule3.2).
+URB4:Uniform agreement:If a messagemis delivered by some process (whether
+correct or faulty), thenmis eventually delivered by every correct process.
+rb−deliverrb−broadcast
+p
+q
+r
+s
+rb−deliver
+Figure 3.3:Nonuniform reliable broadcast
+it, but crash before they are able to relay the message to the remaining processes.
+Still, processesrandsare consistent among themselves (neither hasrb-delivered
+the message).
+3.4.2 Fail-Stop Algorithm: All-Ack Uniform Reliable Broadcast
+Basically, our “Lazy Reliable Broadcast” and “Eager Reliable Broadcast” algo-
+rithms do not ensureuniform agreementbecause a process mayrb-deliver a message
+and then crash. Even if this process has relayed its message to all processes (through
+ab e s t - e f f o r tb r o a d c a s tp r i m i t i v e ) ,t h em e s s a g em i g h tn o tr e a c ha n yo ft h er e m a i n i n g
+processes. Note that even if we considered the same algorithms and replaced the
+best-effort broadcast abstraction with a reliable broadcast one, we would still not
+implement a uniform broadcast abstraction. This is because a process may deliver a
+message before relaying it to all processes.
+Algorithm3.4, named “All-Ack Uniform Reliable Broadcast,” implements uni-
+form reliable broadcast in the fail-stop model. Basically, in this algorithm, a process
+===== PAGE 66 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo (urb) -All-Ack
+Prova (estrutura)
+URB2. URB3:derivam de BEB2 e BEB3
+Lema: se um processo correto pibebDelivers uma 
+mensagem m entaopi urbDeliversm.
+Qualquer processo que bebDeliver m
+bebBroadcasts m.
+Pela completude do detector de falhas e de 
+BEB1, existe um momento em que pi
+bebDelivers mvindo de todo processo correto 
+e então piurbDelivers m.
+===== PAGE 67 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm (urb) -All-Ack
+Prova (estrutura)
+URB1. Validade:se um processo correto pi  
+urbBroadcasts m, então pi (eventually) 
+bebBroadcasts e bebDelivers m: dado o lema, pi 
+urbDelivers m.
+URB4. Acordo:assuma algum que algum processo 
+(qualquer) pi urbDelivers uma menssagem m. 
+Pelo algoritmo, e as propriedades de completude e 
+exatidão do detector , todo processo correto 
+bebDeliver m.  Pelo lema, todo processo correto 
+vai urbDeliver m.
+===== PAGE 68 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algoritmo –all ack urb
+Custo
+cada difusão: N mensagens
+cada entrega, gera N mensagens
+O(Nˆ2)
+===== PAGE 69 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm  (urb)3.4 Uniform Reliable Broadcast 83
+Algorithm 3.4:All-Ack Uniform Reliable Broadcast
+Implements:
+UniformReliableBroadcast,instanceurb.
+Uses:
+BestEffortBroadcast,instancebeb.
+PerfectFailureDetector,instanceP.
+upon event⟨urb,Init⟩do
+delivered:=∅;
+pending:=∅;
+correct:=Π;
+forallmdoack[m]:=∅;
+upon event⟨urb,Broadcast|m⟩do
+pending:=pending∪{(self,m)};
+trigger⟨beb,Broadcast|[DATA,self,m]⟩;
+upon event⟨beb,Deliver|p,[DATA,s, m]⟩do
+ack[m]:=ack[m]∪{p};
+if(s, m)̸∈pendingthen
+pending:=pending∪{(s, m)};
+trigger⟨beb,Broadcast|[DATA,s, m]⟩;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+functioncandeliver(m)returnsBooleanis
+return(correct⊆ack[m]);
+upon exists(s, m)∈pendingsuch thatcandeliver(m)∧m̸∈delivereddo
+delivered:=delivered∪{m};
+trigger⟨urb,Deliver|s,m⟩;
+delivers a message only when it knows that the message has been beb-delivered
+and therebyseenby all correct processes. All processes relay the message once,
+after they have seen it. Each process keeps arecord of processes from which it has
+already received a message (either becausethe process originally sent the message
+or because the process relayed it). When all correct processes have retransmitted the
+message, all correct processes are guaranteed to deliver the message, as illustrated
+in Fig.3.4.
+The algorithm uses a variabledeliveredfor ﬁltering out duplicate messages and
+av a r i a b l epending,u s e dt oc o l l e c tt h em e s s a g e st h a th a v eb e e nbeb-delivered and
+seen, but that still need to beurb-delivered.
+The algorithm also uses an arrayackwith sets of processes, indexed by all possi-
+ble messages. The entryack[m]gathers the set of processes that the process knows
+have seenm.O fc o u r s e ,t h ea r r a yc a nb ei m p l e m e n t e dw i t haﬁ n i t ea m o u n to f
+Fail-silent alg
+No detector
+Assumes majority 
+correct:  N > 2f 3.5 Stubborn Broadcast 85
+Algorithm 3.5:Majority-Ack Uniform Reliable Broadcast
+Implements:
+UniformReliableBroadcast,instanceurb.
+Uses:
+BestEffortBroadcast,instancebeb.
+// Except for the functioncandeliver(·)below and for the absence of⟨Crash⟩events
+// triggered by the perfect failure detector, it is the same as Algorithm3.4.
+functioncandeliver(m)returnsBooleanis
+return#(ack[m])>N /2;
+Correctness.The algorithm provides uniform reliable broadcast ifN>2f.T h eno
+duplicationproperty follows directly from the use of the variabledelivered.T h eno
+creationproperty follows from theno creationproperty of best-effort broadcast.
+To argue for theuniform agreementandvalidityproperties, we ﬁrst observe that if
+ac o r r e c tp r o c e s spbeb-delivers some messagemthenpeventuallyurb-deliversm.
+Indeed, ifpis correct, and given thatpbeb-broadcastsmaccording to the algorithm,
+then every correct processbeb-delivers and hencebeb-broadcastsm.A sw ea s s u m e
+am a j o r i t yo ft h ep r o c e s s e st ob ec o r r e c t ,peventuallybeb-deliversmfrom more
+thanN/2processes andurb-delivers it.
+Consider now thevalidityproperty. If a correct processpurb-broadcasts a mes-
+sagemthenpbeb-broadcastsm,a n dh e n c epbeb-deliversmeventually; according
+to the above observation,peventually alsourb-deliversm.C o n s i d e rn o wuniform
+agreement,a n dl e tqbe any process thaturb-deliversm.T od os o ,qmust havebeb-
+deliveredmfrom a majority of the processes. Because of the assumption of a correct
+majority, at least one correct process must havebeb-broadcastm.H e n c e ,a l lc o r r e c t
+processes eventuallybeb-delivermby thevalidityproperty of best-effort broadcast,
+which implies that all correct processes alsourb-delivermeventually according to
+the observation made earlier.
+Performance.The performance of the algorithm is similar to the performance of the
+“All-Ack Uniform Reliable Broadcast” algorithm.
+3.5 Stubborn Broadcast
+This section presents astubborn broadcastabstraction that works with crash-stop
+process abstractions in the fail-silent system model, as well as with crash-recovery
+process abstractions in the fail-recovery model.
+3.5.1 Speciﬁcation
+The stubborn broadcast abstraction hides a retransmission mechanism and delivers
+every message that is broadcast by a correct process an inﬁnite number of times,
+3.5 Stubborn Broadcast 85
+Algorithm 3.5:Majority-Ack Uniform Reliable Broadcast
+Implements:
+UniformReliableBroadcast,instanceurb.
+Uses:
+BestEffortBroadcast,instancebeb.
+// Except for the functioncandeliver(·)below and for the absence of⟨Crash⟩events
+// triggered by the perfect failure detector, it is the same as Algorithm3.4.
+functioncandeliver(m)returnsBooleanis
+return#(ack[m])>N /2;
+Correctness.The algorithm provides uniform reliable broadcast ifN>2f.T h eno
+duplicationproperty follows directly from the use of the variabledelivered.T h eno
+creationproperty follows from theno creationproperty of best-effort broadcast.
+To argue for theuniform agreementandvalidityproperties, we ﬁrst observe that if
+ac o r r e c tp r o c e s spbeb-delivers some messagemthenpeventuallyurb-deliversm.
+Indeed, ifpis correct, and given thatpbeb-broadcastsmaccording to the algorithm,
+then every correct processbeb-delivers and hencebeb-broadcastsm.A sw ea s s u m e
+am a j o r i t yo ft h ep r o c e s s e st ob ec o r r e c t ,peventuallybeb-deliversmfrom more
+thanN/2processes andurb-delivers it.
+Consider now thevalidityproperty. If a correct processpurb-broadcasts a mes-
+sagemthenpbeb-broadcastsm,a n dh e n c epbeb-deliversmeventually; according
+to the above observation,peventually alsourb-deliversm.C o n s i d e rn o wuniform
+agreement,a n dl e tqbe any process thaturb-deliversm.T od os o ,qmust havebeb-
+deliveredmfrom a majority of the processes. Because of the assumption of a correct
+majority, at least one correct process must havebeb-broadcastm.H e n c e ,a l lc o r r e c t
+processes eventuallybeb-delivermby thevalidityproperty of best-effort broadcast,
+which implies that all correct processes alsourb-delivermeventually according to
+the observation made earlier.
+Performance.The performance of the algorithm is similar to the performance of the
+“All-Ack Uniform Reliable Broadcast” algorithm.
+3.5 Stubborn Broadcast
+This section presents astubborn broadcastabstraction that works with crash-stop
+process abstractions in the fail-silent system model, as well as with crash-recovery
+process abstractions in the fail-recovery model.
+3.5.1 Speciﬁcation
+The stubborn broadcast abstraction hides a retransmission mechanism and delivers
+every message that is broadcast by a correct process an inﬁnite number of times,
+3.5 Stubborn Broadcast 85
+Algorithm 3.5:Majority-Ack Uniform Reliable Broadcast
+Implements:
+UniformReliableBroadcast,instanceurb.
+Uses:
+BestEffortBroadcast,instancebeb.
+// Except for the functioncandeliver(·)below and for the absence of⟨Crash⟩events
+// triggered by the perfect failure detector, it is the same as Algorithm3.4.
+functioncandeliver(m)returnsBooleanis
+return#(ack[m])>N /2;
+Correctness.The algorithm provides uniform reliable broadcast ifN>2f.T h eno
+duplicationproperty follows directly from the use of the variabledelivered.T h eno
+creationproperty follows from theno creationproperty of best-effort broadcast.
+To argue for theuniform agreementandvalidityproperties, we ﬁrst observe that if
+ac o r r e c tp r o c e s spbeb-delivers some messagemthenpeventuallyurb-deliversm.
+Indeed, ifpis correct, and given thatpbeb-broadcastsmaccording to the algorithm,
+then every correct processbeb-delivers and hencebeb-broadcastsm.A sw ea s s u m e
+am a j o r i t yo ft h ep r o c e s s e st ob ec o r r e c t ,peventuallybeb-deliversmfrom more
+thanN/2processes andurb-delivers it.
+Consider now thevalidityproperty. If a correct processpurb-broadcasts a mes-
+sagemthenpbeb-broadcastsm,a n dh e n c epbeb-deliversmeventually; according
+to the above observation,peventually alsourb-deliversm.C o n s i d e rn o wuniform
+agreement,a n dl e tqbe any process thaturb-deliversm.T od os o ,qmust havebeb-
+deliveredmfrom a majority of the processes. Because of the assumption of a correct
+majority, at least one correct process must havebeb-broadcastm.H e n c e ,a l lc o r r e c t
+processes eventuallybeb-delivermby thevalidityproperty of best-effort broadcast,
+which implies that all correct processes alsourb-delivermeventually according to
+the observation made earlier.
+Performance.The performance of the algorithm is similar to the performance of the
+“All-Ack Uniform Reliable Broadcast” algorithm.
+3.5 Stubborn Broadcast
+This section presents astubborn broadcastabstraction that works with crash-stop
+process abstractions in the fail-silent system model, as well as with crash-recovery
+process abstractions in the fail-recovery model.
+3.5.1 Speciﬁcation
+The stubborn broadcast abstraction hides a retransmission mechanism and delivers
+every message that is broadcast by a correct process an inﬁnite number of times,
+===== PAGE 70 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm (urb) -Majority-Ack
+Exercício: Prove as propriedades de URB broadcast
+===== PAGE 71 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm (urb) -Majority-Ack
+Prova(estrutura)
+O algoritmo prove urb se N > 2f
+No duplication:  uso da variável ‘delivered’
+No creation: de no creation de beb
+Obs.:
+Se p beb-deliver m p eventually urb-deliver m.
+Argumento:  se p é correto, e dado que p beb-broadcast m 
+(do algoritmo) então todo processo correto beb-deliver e 
+entao beb-broadcast m.  Como assume-se uma maioria de 
+processos corretos, p eventually beb-deliver m de mais de N/2 
+processos e urb-deliver m.
+===== PAGE 72 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Algorithm (urb) -Majority-Ack
+Prova(estrutura)
+(obs.: Se p beb-deliver m p eventually urb-deliver m.)
+Validade: 
+se processo correto p urb-broadcast m entao p beb-broadcast m, 
+entao p beb-deliver m.
+De acordo com a observação acima, p eventually urb-deliver m
+Uniform Agreement:
+seja q qualquer porcesso que urb-deliver m.
+Para tal, q tem que ter beb-delivered m de uma maioria de 
+processos.
+Devido à suposição de uma maioria correta, ao menos um 
+processo deve ter beb-broadcast m.
+Assim, todos processos corretos eventualmente beb-deliver m pela 
+propriodade de validade de beb-broadcast –o que implica que 
+todos processos corretos eventually urb-deliver m de acordo com a 
+observação anterior .
+===== PAGE 73 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Broadcast para Crash-recovery
+checkpoint_i
+checkpoint_i
+msgs
+msgs
+===== PAGE 74 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Comunicaçãopontoa ponto
+•Stubborn links: algoritmo36 2 Basic Abstractions
+Algorithm 2.1:Retransmit Forever
+Implements:
+StubbornPointToPointLinks,instancesl.
+Uses:
+FairLossPointToPointLinks,instanceﬂl.
+upon event⟨sl,Init⟩do
+sent:=∅;
+starttimer(∆);
+upon event⟨Timeout⟩do
+forall(q, m)∈sentdo
+trigger⟨ﬂl,Send|q,m⟩;
+starttimer(∆);
+upon event⟨sl,Send|q,m⟩do
+trigger⟨ﬂl,Send|q,m⟩;
+sent:=sent∪{(q, m)};
+upon event⟨ﬂl,Deliver|p,m⟩do
+trigger⟨sl,Deliver|p,m⟩;
+Correctness.Thefair-lossproperty of the underlying fair-loss links instance ﬂl
+guarantees that, if the target process is correct, then every message that is sl-sent
+by every correct process will indeed be ﬂl-delivered inﬁnitely often by the target
+process. This is becausethe algorithm makes sure the sender process keeps ﬂl-
+sending those messages inﬁnitely often, unless the sender process itself crashes.
+Theno creationproperty is simply preserved by the underlying links.
+Performance.The algorithm is clearly not efﬁcient and its purpose is primarily ped-
+agogical. It is pretty clear that, within a practical application, it does not make much
+sense for a process to keep on, and at every step, retransmitting previously sent
+messages inﬁnitely often. There are at least two complementary ways to prevent
+that effect and, hence, to make the algorithm more practical. First, it is important to
+remember that the very notions of inﬁnity and inﬁnitely often are context-dependent:
+they basically depend on the algorithm making use of stubborn links. After the
+algorithm making use of those links has ended its execution, there is no need to
+keep on sending messages. Second, an acknowledgment mechanism can be added to
+notify a sender that it does not need to keep on sending a given set of messages any
+more. This mechanism can be performed whenever a target process has delivered
+(i.e., properly consumed) those messages, or has delivered messages that seman-
+tically subsume the previous ones, e.g., in stock exchange applications when new
+values might subsume old ones. Such a mechanism should however be viewed as
+an external algorithm, and cannot be integrated within our algorithm implementing
+stubborn links. Otherwise, the algorithm might not be implementing the stubborn
+link abstraction anymore, for the subsume notion is not a part of the abstraction.
+===== PAGE 75 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Stubborn Broadcast
+===== PAGE 76 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Stubborn Broadcast
+===== PAGE 77 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged BEB
+===== PAGE 78 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged BEB
+===== PAGE 79 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged URB
+===== PAGE 80 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged 
+URB
+===== PAGE 81 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Broadcast
+(... PULAMOS TUDO ISSO ...)
+Stubborn
+Fail-recovery algorithm
+Logged best-effot broadcast
+Fail recovery algorithm
+Logged ur broadcast
+Probabilistic broadcast
+Não provêem garantias determinísticas, mas probabilísticas
+Para aplicações que não requerem confiabilidade total
+Disseminação epidemica
+===== PAGE 82 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+FIFO -Broadcast
+Propriedade FIFO 
+Mensagens do mesmo originador , na ordem de envio102 3 Reliable Broadcast
+Module 3.8:Interface and properties of FIFO-order (reliable) broadcast
+Module:
+Name:FIFOReliableBroadcast,instancefrb.
+Events:
+Request:⟨frb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨frb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+FRB1–FRB4:Same as properties RB1–RB4 in (regular) reliable broadcast (Mod-
+ule3.2).
+FRB5:FIFO delivery:If some process broadcasts messagem1before it broadcasts
+messagem2,t h e nn oc o r r e c tp r o c e s sd e l i v e r sm2unless it has already deliveredm1.
+Algorithm 3.12:Broadcast with Sequence Number
+Implements:
+FIFOReliableBroadcast,instancefrb.
+Uses:
+ReliableBroadcast,instancerb.
+upon event⟨frb,Init⟩do
+lsn:=0;
+pending:=∅;
+next:=[1]N;
+upon event⟨frb,Broadcast|m⟩do
+lsn:=lsn+1;
+trigger⟨rb,Broadcast|[DATA,self,m ,lsn]⟩;
+upon event⟨rb,Deliver|p,[DATA,s, m, sn]⟩do
+pending:=pending∪{(s, m, sn)};
+while exists(s, m′,s n′)∈pendingsuch thatsn′=next[s]do
+next[s]:=next[s]+1;
+pending:=pending∩{(s, m′,s n′)};
+trigger⟨frb,Deliver|s,m′⟩;
+also maintains an arraynext,w h i c hc o n t a i n sa ne n t r yf o re v e r yp r o c e s spwith the
+sequence number of the next message to befrb-delivered from senderp.T h ep r o c e s s
+buffers all messages received via the reliable broadcast primitive in a setpendingand
+frb-delivers them according to the sequence number assigned per the sender. (The
+same mechanism is also found in the “LazyProbabilistic Broadcast” algorithm.)
+Correctness.Because the FIFO-order broadcast abstraction is an extension of
+reliable broadcast, and because the algorithm uses a reliable broadcast primitive
+===== PAGE 83 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+FIFO -Broadcast
+ Propriedade FIFO 
+Mensagens do 
+mesmo originador , 
+na ordem de envio
+102 3 Reliable Broadcast
+Module 3.8:Interface and properties of FIFO-order (reliable) broadcast
+Module:
+Name:FIFOReliableBroadcast,instancefrb.
+Events:
+Request:⟨frb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨frb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+FRB1–FRB4:Same as properties RB1–RB4 in (regular) reliable broadcast (Mod-
+ule3.2).
+FRB5:FIFO delivery:If some process broadcasts messagem1before it broadcasts
+messagem2,t h e nn oc o r r e c tp r o c e s sd e l i v e r sm2unless it has already deliveredm1.
+Algorithm 3.12:Broadcast with Sequence Number
+Implements:
+FIFOReliableBroadcast,instancefrb.
+Uses:
+ReliableBroadcast,instancerb.
+upon event⟨frb,Init⟩do
+lsn:=0;
+pending:=∅;
+next:=[1]N;
+upon event⟨frb,Broadcast|m⟩do
+lsn:=lsn+1;
+trigger⟨rb,Broadcast|[DATA,self,m ,lsn]⟩;
+upon event⟨rb,Deliver|p,[DATA,s, m, sn]⟩do
+pending:=pending∪{(s, m, sn)};
+while exists(s, m′,s n′)∈pendingsuch thatsn′=next[s]do
+next[s]:=next[s]+1;
+pending:=pending∩{(s, m′,s n′)};
+trigger⟨frb,Deliver|s,m′⟩;
+also maintains an arraynext,w h i c hc o n t a i n sa ne n t r yf o re v e r yp r o c e s spwith the
+sequence number of the next message to befrb-delivered from senderp.T h ep r o c e s s
+buffers all messages received via the reliable broadcast primitive in a setpendingand
+frb-delivers them according to the sequence number assigned per the sender. (The
+same mechanism is also found in the “LazyProbabilistic Broadcast” algorithm.)
+Correctness.Because the FIFO-order broadcast abstraction is an extension of
+reliable broadcast, and because the algorithm uses a reliable broadcast primitive
+fifobcast
+Rel. bcast
+ confiabilidade
+ordem
+===== PAGE 84 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 85 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast
+Causal order
+Mensagens respeitam relação de causa e efeito, ou ordem causal
+Ordem causal aplicada a mensagens trocadas entre processos
+Expressão através de eventos de broadcast e deliver
+Uma mensagem m1 (potencialmente) causa m2, denotado 
+aqui m1-> m2 se qualquer de abaixo é verdade:
+Um processo p broadcast m1 antes de (o mesmo p) broadcast 
+m2
+Algum processo p deliver m1 e subsequentemente broadcast m2
+Existe alguma mensagem m’ tal que m1 -> m’  e m’->m2  
+(relação transitiva)
+===== PAGE 86 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast
+Causal order
+Um processo p broadcast m1 antes de (o mesmo p) broadcast m2
+Algum processo p deliver m1 e subsequentemente broadcast m2
+Existe alguma mensagem m’ tal que m1 -> m’  e m’->m2  (relação transitiva)
+3.9 FIFO and Causal Broadcast 103
+directly, the algorithm satisﬁes the four basic properties (FRB1–FRB4) that also
+deﬁne reliable broadcast.
+TheFIFO deliveryproperty follows directly from the assignment of sequence
+numbers to messages by every sender and from way that receivers buffer and frb-
+deliver messages according to the sequence number assigned by the sender.
+Performance.The algorithm does not add any messages to the reliable broadcast
+primitive and only increases the message size by a marginal amount.
+3.9.4 Causal-Order Speciﬁcation
+Thecausal orderproperty for a broadcast abstraction ensures that messages are
+delivered such that they respect all cause–effect relations. The happened-before
+relation described earlier in this book (Sect. 2.5.1)e x p r e s s e sa l ls u c hd e p e n d e n -
+cies. This relation is also called thecausal orderrelation, when applied to messages
+exchanged among processes and expressed by broadcast and delivery events. In this
+case, we say that a messagem1may havepotentially causedanother messagem2,
+denoted asm1→m2,i fa n yo ft h ef o l l o w i n gr e l a t i o n sa p p l y( s e eF i g .3.8):
+(a)some processpbroadcastsm1before it broadcastsm2;
+(b)some processpdeliversm1and subsequently broadcastsm2;o r
+(c)there exists some messagem′such thatm1→m′andm′→m2.
+Using the causal order relation, one can deﬁne a broadcast abstraction with a
+causal deliveryproperty, which states that all messages delivered by the broadcast
+abstraction are delivered according to the causal order relation. There must be no
+“holes” in the causal past, such that when a message is delivered, all messages that
+causally precede it have already been delivered.
+Thecausal-order (reliable) broadcastabstraction shown in Module 3.9is
+obtained from the (regular) reliable broadcast abstraction (Module3.2)b ye x t e n d -
+ing it with acausal deliveryproperty. A uniform variation of reliable broadcast with
+causal order can be stated analogously. Thecausal-order uniform (reliable) broad-
+castabstraction is shown in Module3.10and extends the uniform reliable broadcast
+abstraction (Module3.3)w i t ht h ecausal deliveryproperty. For brevity, we usually
+m2
+q
+r
+p
+m1 m1
+m’
+m2
+m1
+m2
+(a) (b) (c)
+Figure 3.8:Causal order of messages
+===== PAGE 87 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast
+3.9 FIFO and Causal Broadcast 103
+directly, the algorithm satisﬁes the four basic properties (FRB1–FRB4) that also
+deﬁne reliable broadcast.
+TheFIFO deliveryproperty follows directly from the assignment of sequence
+numbers to messages by every sender and from way that receivers buffer and frb-
+deliver messages according to the sequence number assigned by the sender.
+Performance.The algorithm does not add any messages to the reliable broadcast
+primitive and only increases the message size by a marginal amount.
+3.9.4 Causal-Order Speciﬁcation
+Thecausal orderproperty for a broadcast abstraction ensures that messages are
+delivered such that they respect all cause–effect relations. The happened-before
+relation described earlier in this book (Sect. 2.5.1)e x p r e s s e sa l ls u c hd e p e n d e n -
+cies. This relation is also called thecausal orderrelation, when applied to messages
+exchanged among processes and expressed by broadcast and delivery events. In this
+case, we say that a messagem1may havepotentially causedanother messagem2,
+denoted asm1→m2,i fa n yo ft h ef o l l o w i n gr e l a t i o n sa p p l y( s e eF i g .3.8):
+(a)some processpbroadcastsm1before it broadcastsm2;
+(b)some processpdeliversm1and subsequently broadcastsm2;o r
+(c)there exists some messagem′such thatm1→m′andm′→m2.
+Using the causal order relation, one can deﬁne a broadcast abstraction with a
+causal deliveryproperty, which states that all messages delivered by the broadcast
+abstraction are delivered according to the causal order relation. There must be no
+“holes” in the causal past, such that when a message is delivered, all messages that
+causally precede it have already been delivered.
+Thecausal-order (reliable) broadcastabstraction shown in Module 3.9is
+obtained from the (regular) reliable broadcast abstraction (Module3.2)b ye x t e n d -
+ing it with acausal deliveryproperty. A uniform variation of reliable broadcast with
+causal order can be stated analogously. Thecausal-order uniform (reliable) broad-
+castabstraction is shown in Module3.10and extends the uniform reliable broadcast
+abstraction (Module3.3)w i t ht h ecausal deliveryproperty. For brevity, we usually
+m2
+q
+r
+p
+m1 m1
+m’
+m2
+m1
+m2
+(a) (b) (c)
+Figure 3.8:Causal order of messages
+ta = 1 
+tb = 2
+===== PAGE 88 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast104 3 Reliable Broadcast
+Module 3.9:Interface and properties of causal-order (reliable) broadcast
+Module:
+Name:CausalOrderReliableBroadcast,instancecrb.
+Events:
+Request:⟨crb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨crb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+CRB1–CRB4:Same as properties RB1–RB4 in (regular) reliable broadcast (Mod-
+ule3.2).
+CRB5:Causal delivery:For any messagem1that potentially caused a messagem2,
+i.e.,m1→m2,n op r o c e s sd e l i v e r sm2unless it has already deliveredm1.
+Module 3.10:Interface and properties of causal-order uniform (reliable) broadcast
+Module:
+Name:CausalOrderUniformReliableBroadcast,instancecurb.
+Events:
+Request:⟨curb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨curb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+CURB1–CURB4:Same as properties URB1–URB4 in uniform reliable broadcast
+(Module3.3).
+CURB5:Same as property CRB5 in causal-order broadcast (Module3.9).
+skip the term “reliable” and call the ﬁrst onecausal-order broadcastand the second
+onecausal-order uniform broadcast.
+As is evident from the ﬁrst condition of causal order, thecausal deliveryproperty
+implies theFIFO orderproperty in Module3.8.H e n c e ,ac a u s a l - o r d e rb r o a d c a s t
+primitive provides also FIFO-order reliable broadcast.
+The reader might wonder at this point whether it also makes sense to consider
+acausal-order best-effort broadcastabstraction, combining the properties of best-
+effort broadcast with thecausal deliveryproperty. As we show through an exercise
+at the end of the chapter, this would inherently be also reliable.
+3.9.5 Fail-Silent Algorithm: No-Waiting Causal Broadcast
+Algorithm3.13,c a l l e d“ N o - W a i t i n gC a u s a lB r o a d c a s t , ”u s e sa nu n d e r l y i n gr e l i a b l e
+broadcast communication abstractionrb,a c c e s s e dt h r o u g ha nrb-broadcast request
+===== PAGE 89 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast
+104 3 Reliable Broadcast
+Module 3.9:Interface and properties of causal-order (reliable) broadcast
+Module:
+Name:CausalOrderReliableBroadcast,instancecrb.
+Events:
+Request:⟨crb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨crb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+CRB1–CRB4:Same as properties RB1–RB4 in (regular) reliable broadcast (Mod-
+ule3.2).
+CRB5:Causal delivery:For any messagem1that potentially caused a messagem2,
+i.e.,m1→m2,n op r o c e s sd e l i v e r sm2unless it has already deliveredm1.
+Module 3.10:Interface and properties of causal-order uniform (reliable) broadcast
+Module:
+Name:CausalOrderUniformReliableBroadcast,instancecurb.
+Events:
+Request:⟨curb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨curb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+CURB1–CURB4:Same as properties URB1–URB4 in uniform reliable broadcast
+(Module3.3).
+CURB5:Same as property CRB5 in causal-order broadcast (Module3.9).
+skip the term “reliable” and call the ﬁrst onecausal-order broadcastand the second
+onecausal-order uniform broadcast.
+As is evident from the ﬁrst condition of causal order, thecausal deliveryproperty
+implies theFIFO orderproperty in Module3.8.H e n c e ,ac a u s a l - o r d e rb r o a d c a s t
+primitive provides also FIFO-order reliable broadcast.
+The reader might wonder at this point whether it also makes sense to consider
+acausal-order best-effort broadcastabstraction, combining the properties of best-
+effort broadcast with thecausal deliveryproperty. As we show through an exercise
+at the end of the chapter, this would inherently be also reliable.
+3.9.5 Fail-Silent Algorithm: No-Waiting Causal Broadcast
+Algorithm3.13,c a l l e d“ N o - W a i t i n gC a u s a lB r o a d c a s t , ”u s e sa nu n d e r l y i n gr e l i a b l e
+broadcast communication abstractionrb,a c c e s s e dt h r o u g ha nrb-broadcast request
+===== PAGE 90 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast
+3.9 FIFO and Causal Broadcast 105
+Algorithm 3.13:No-Waiting Causal Broadcast
+Implements:
+CausalOrderReliableBroadcast,instancecrb.
+Uses:
+ReliableBroadcast,instancerb.
+upon event⟨crb,Init⟩do
+delivered:=∅;
+past:=[];
+upon event⟨crb,Broadcast|m⟩do
+trigger⟨rb,Broadcast|[DATA,past,m]⟩;
+append(past,(self,m));
+upon event⟨rb,Deliver|p,[DATA,mpast,m]⟩do
+ifm̸∈deliveredthen
+forall(s, n)∈mpastdo // by the order in the list
+ifn̸∈deliveredthen
+trigger⟨crb,Deliver|s, n⟩;
+delivered:=delivered∪{n};
+if(s, n)̸∈pastthen
+append(past,(s, n));
+trigger⟨crb,Deliver|p,m⟩;
+delivered:=delivered∪{m};
+if(p, m)̸∈pastthen
+append(past,(p, m));
+and anrb-deliver indication. The same algorithm could be used to implement a
+uniform causal broadcast abstraction, simply by replacing the underlying reliable
+broadcast module by a uniform reliable broadcast module.
+We call the algorithmno-waitingin the following sense: whenever a process
+rb-delivers a messagem,i tcrb-deliversmwithout waiting for further messages to
+berb-delivered. Each messagemarrives as part of a DATAmessage together with a
+control ﬁeldmpast,c o n t a i n i n gal i s to fa l lm e s s a g e st h a tc a u s a l l yp r e c e d emin the
+order these messages were delivered by the sender ofm.W h e nap a i r(mpast,m)is
+rb-delivered, the receiver ﬁrst inspectsmpastandcrb-delivers all messages inmpast
+that have not yet beencrb-delivered; only afterward itcrb-deliversm.I no r d e rt o
+disseminate its own causal past, each processpstores all the messages it hascrb-
+broadcast orcrb-delivered in a local variablepast,a n drb-broadcastspasttogether
+with everycrb-broadcast message.
+Va r i a b l e spastandmpastin the algorithm are lists of process/message tuples. An
+empty list is denoted by[],t h eo p e r a t i o nappend(L, x)adds an elementxat the end
+of listL,a n dt h eo p e r a t i o nremove(L, x)removes elementxfromL.T h eg u a r dt h a t
+appears before eachappendoperation after the processrb-delivers a DATAmessage
+prevents that a message occurs multiple times inpast.
+// seguindoa ordemda lista
+causal
+Rel. bcast
+ confiabilidade
+ordem
+===== PAGE 91 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast
+106 3 Reliable Broadcast
+p
+q
+r
+s
+crb−broadcast(m1)
+[m1]
+crb−broadcast(m2)
+crb−deliver(m2)
+crb−deliver(m1)
+Figure 3.9:Sample execution of no-waiting causal broadcast
+An important feature of Algorithm3.13is that thecrb-delivery of a message is
+never delayed in order to enforce causal order. Figure3.9illustrates this behavior.
+Consider, for instance, processsthatrb-delivers messagem2.A sm2carriesm1in
+its variablempast,m e s s a g e sm1andm2arecrb-delivered immediately, in causal
+order. Finally, whensrb-deliversm1fromp,t h e nm1is discarded.
+Correctness.The ﬁrst four properties (CRB1–CRB4), which are also properties of
+reliable broadcast, follow directly from the use of an underlying reliable broad-
+cast primitive in the implementation of the algorithm, whichcrb-delivers a message
+immediately uponrb-delivering it. Thecausal deliveryproperty is enforced by
+having every message carry its causal past and every process making sure that it
+crb-delivers the causal past of a message beforecrb-delivering the message itself.
+Performance.The algorithm does not add additional communication steps or send
+extra messages with respect to the underlying reliable broadcast algorithm. How-
+ever, the size of the messages grows linearly with time. In particular, the list past
+may become extremely large in long-running executions, because it includes the
+complete causal past of the process.
+In the next subsection, we present a simple scheme to reduce the size ofpast.I n
+the exercises, we describe an alternative implementation based on FIFO-broadcast
+with shorter causal past lists. We will later discuss an algorithm (“Waiting Causal
+Broadcast”) that completely eliminates the need for exchanging past messages.
+3.9.6 Fail-Stop Algorithm: Garbage-Collection of Causal Past
+We n ow p resen t a very simp le o p timizatio n o f th e “No -Waitin g Cau sal Bro ad cast”
+algorithm, depicted in Algorithm3.14,t od e l e t em e s s a g e sf r o mt h epastvariable.
+Algorithm3.14assumes a fail-stop model: it uses a perfect failure detector. The alg-
+orithm uses a distributed garbage-collection scheme and works as follows: when a
+processrb-delivers a messagem,t h ep r o c e s srb-broadcasts an ACKmessage to all
+processes; when an ACKmessage for messagemhas beenrb-delivered from all
+correct processes, thenmis purged frompast.
+===== PAGE 92 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+3.9 FIFO and Causal Broadcast 107
+Algorithm 3.14:Garbage-Collection of Causal Past (extends Algorithm3.13)
+Implements:
+CausalOrderReliableBroadcast,instancecrb.
+Uses:
+ReliableBroadcast,instancerb;
+PerfectFailureDetector,instanceP.
+// Except for its⟨Init⟩event handler, the pseudo code of Algorithm3.13is also
+// part of this algorithm.
+upon event⟨crb,Init⟩do
+delivered:=∅;
+past:=[];
+correct:=Π;
+forallmdoack[m]:=∅;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon existsm∈deliveredsuch thatself̸∈ack[m]do
+ack[m]:=ack[m]∪{self};
+trigger⟨rb,Broadcast|[ACK,m]⟩;
+upon event⟨rb,Deliver|p,[ACK,m]⟩do
+ack[m]:=ack[m]∪{p};
+uponcorrect⊆ack[m]do
+forall(s′,m′)∈pastsuch thatm′=mdo
+remove(past,(s′,m));
+This distributed garbage-collection scheme does not affect the correctness of the
+“No-Waiting Causal Broadcast” algorithm, provided thestrong accuracyproperty
+of the failure detector holds. The algorithm purges a message only if this message
+has beenrb-delivered by all correct processes. If thecompletenessproperty of the
+failure detector is violated then the only risk is to keep messages around that could
+have been purged, but correctness is not affected.
+In terms of performance, every acknowledgment message disseminated through
+reliable broadcast addsO(N2)point-to-point messages to the network trafﬁc. How-
+ever, such acknowledgments can be grouped and disseminated in batch mode; as
+they are not in main path ofcrb-delivering a message, the acknowledgments do not
+slow down the causal-order broadcast algorithm.
+Even with this optimization, the no-waiting approach might be considered too
+expensive in terms of bandwidth. In the following, we present an approach that
+tackles the problem at the expense of waiting.
+CO-
+Broadcast
+===== PAGE 93 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast108 3 Reliable Broadcast
+Algorithm 3.15:Waiting Causal Broadcast
+Implements:
+CausalOrderReliableBroadcast,instancecrb.
+Uses:
+ReliableBroadcast,instancerb.
+upon event⟨crb,Init⟩do
+V:=[0]N;
+lsn:=0;
+pending:=∅;
+upon event⟨crb,Broadcast|m⟩do
+W:=V;
+W[rank(self)]:=lsn;
+lsn:=lsn+1;
+trigger⟨rb,Broadcast|[DATA,W, m]⟩;
+upon event⟨rb,Deliver|p,[DATA,W, m]⟩do
+pending:=pending∪{(p, W, m)};
+while exists(p′,W′,m′)∈pendingsuch thatW′≤Vdo
+pending:=pending∩{(p′,W′,m′)};
+V[rank(p′)]:=V[rank(p′)] + 1;
+trigger⟨crb,Deliver|p′,m′⟩;
+3.9.7 Fail-Silent Algorithm: Waiting Causal Broadcast
+Algorithm3.15,c a l l e d“ W a i t i n gC a u s a lB r o a d c a s t , ”i m p l e m e n t sc a u s a l - o r d e rb r o a d -
+cast without storing and disseminating any extra, causally related messages. Like
+Algorithm3.13(“No-Waiting Causal Broadcast”), it relies on an underlying reliable
+broadcast abstractionrbfor communication, accessed through an rb-broadcast
+request and anrb-deliver indication.
+An instancecrbof Algorithm3.15does not keep a record of all past messages as
+in Algorithm3.13.I n s t e a d ,i tr e p r e s e n t st h ep a s tw i t hav e c t o ro fsequence numbers,
+more precisely, with an arrayVofNintegers called avector clock.T h ev e c t o r
+captures the causal precedence between messages. In particular, entry V[rank(q)]
+corresponds to processq,u s i n gt h erank()function from Sect.2.1that maps the
+processes to the integers between1andN.
+Every processpmaintains a vector clockVsuch that entryV[rank(q)]repre-
+sents the number of messages thatphascrb-delivered from processq;a d d i t i o n a l l y ,
+it maintains a local sequence numberlsn,d e n o t i n gt h en u m b e ro fm e s s a g e st h a tp
+has itselfcrb-broadcast. Processpthen addsV,w i t hV[rank(p)]replaced bylsn,
+to everycrb-broadcast messagem.W h e nap r o c e s sqrb-delivers some vectorW
+and messagem,w h e r emwas sent by processs,i tc o m p a r e sWto its own vec-
+tor clock. The difference at indexrank(s)between the vectors tells processphow
+3.9 FIFO and Causal Broadcast 109
+p
+q
+r
+s
+crb−deliver(m1)
+crb−deliver(m2)
+[0,0,0,0]
+crb−broadcast(m1)
+[1,0,0,0]
+crb−broadcast(m2)
+Figure 3.10:Sample execution of waiting causal broadcast
+many messages are missing from processs.P r o c e s spneeds tocrb-deliver all these
+messages before it cancrb-deliverm.
+As the name “Waiting Causal Broadcast” indicates a process may have to wait
+sometimes beforecrb-delivering a message that it has alreadyrb-delivered. This is
+the price to pay for limiting the size of the messages. Using the above description,
+it is indeed possible that processpcannot immediatelycrb-deliver messagemafter
+it isrb-delivered becauseW[rank(p′)]>V[rank(p′)]for some processp′(which
+might bes,i frb-delivered messages fromswere reordered). Hence, processpwaits
+until the messages fromp′that precedemin causal order have beenrb-delivered
+andcrb-delivered. On the other hand, it is possible that therb-delivery of a single
+message triggers thecrb-delivery of several messages that were already waiting to
+becrb-delivered.
+As before, we use the notation[x]Nfor any symbolxas an abbreviation for the
+N-vector[x, . . . , x].F o rc o m p a r i n gt w oN-vectors of integersvandw,w es a yt h a t
+v≤wwhenever it holds for everyi=1,...,Nthatv[i]≤w[i].
+Figure3.10shows an example of how a process has to wait. Processsrb-delivers
+messagem2before itrb-delivers messagem1.B u t ,i tc a n n o tcrb-deliverm2imme-
+diately and has to wait untilm1isrb-delivered. Messagesm1andm2are only then
+crb-delivered in causal order. The ﬁgure shows the vector clock values broadcast
+together with the message.
+Correctness.For thevalidityproperty, consider a messagemthat iscrb-broadcast
+by some correct process p.A c c o r d i n gt ot h ev a l i d i t yp r o p e r t yo ft h eu n d e r l y -
+ing reliable broadcast,pdirectlyrb-deliversm.C o n s i d e rt h ev e c t o rV′that is
+rb-delivered together withm,w h i c hi st a k e nf r o mt h ev e c t o rc l o c kVofpwhen it
+hasrb-broadcastm.S i n c eVmay only have increased meanwhile, it holdsV≥V′
+andmiscrb-delivered immediately.
+Theno duplicationandno creationproperties follow directly from the underlying
+reliable broadcast abstraction.
+To showagreement,c o n s i d e ram e s s a g emthat iscrb-delivered by some correct
+processp.B e c a u s eo ft h eagreementproperty of the underlying reliable broadcast,
+===== PAGE 94 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-Broadcast
+3.9 FIFO and Causal Broadcast 109
+p
+q
+r
+s
+crb−deliver(m1)
+crb−deliver(m2)
+[0,0,0,0]
+crb−broadcast(m1)
+[1,0,0,0]
+crb−broadcast(m2)
+Figure 3.10:Sample execution of waiting causal broadcast
+many messages are missing from processs.P r o c e s spneeds tocrb-deliver all these
+messages before it cancrb-deliverm.
+As the name “Waiting Causal Broadcast” indicates a process may have to wait
+sometimes beforecrb-delivering a message that it has alreadyrb-delivered. This is
+the price to pay for limiting the size of the messages. Using the above description,
+it is indeed possible that processpcannot immediatelycrb-deliver messagemafter
+it isrb-delivered becauseW[rank(p′)]>V[rank(p′)]for some processp′(which
+might bes,i frb-delivered messages fromswere reordered). Hence, processpwaits
+until the messages fromp′that precedemin causal order have beenrb-delivered
+andcrb-delivered. On the other hand, it is possible that therb-delivery of a single
+message triggers thecrb-delivery of several messages that were already waiting to
+becrb-delivered.
+As before, we use the notation[x]Nfor any symbolxas an abbreviation for the
+N-vector[x, . . . , x].F o rc o m p a r i n gt w oN-vectors of integersvandw,w es a yt h a t
+v≤wwhenever it holds for everyi=1,...,Nthatv[i]≤w[i].
+Figure3.10shows an example of how a process has to wait. Processsrb-delivers
+messagem2before itrb-delivers messagem1.B u t ,i tc a n n o tcrb-deliverm2imme-
+diately and has to wait untilm1isrb-delivered. Messagesm1andm2are only then
+crb-delivered in causal order. The ﬁgure shows the vector clock values broadcast
+together with the message.
+Correctness.For thevalidityproperty, consider a messagemthat iscrb-broadcast
+by some correct process p.A c c o r d i n gt ot h ev a l i d i t yp r o p e r t yo ft h eu n d e r l y -
+ing reliable broadcast,pdirectlyrb-deliversm.C o n s i d e rt h ev e c t o rV′that is
+rb-delivered together withm,w h i c hi st a k e nf r o mt h ev e c t o rc l o c kVofpwhen it
+hasrb-broadcastm.S i n c eVmay only have increased meanwhile, it holdsV≥V′
+andmiscrb-delivered immediately.
+Theno duplicationandno creationproperties follow directly from the underlying
+reliable broadcast abstraction.
+To showagreement,c o n s i d e ram e s s a g emthat iscrb-delivered by some correct
+processp.B e c a u s eo ft h eagreementproperty of the underlying reliable broadcast,
+[1,1,0,0]
+===== PAGE 95 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+to-broadcast
+to-deliver
+TO-Broadcast
+===== PAGE 96 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TO-broadcast
+TO-broadcast
+Consenso
+BE-broadcast
+Perfect p2p links
+Reliable-
+broadcast
+to-requestto-deliver
+ordena
+Cada msg do rb entregue
+tem id único.
+Consenso de sequencias de ids
+aplicação
+1
+2
+3
+4
+pending
+===== PAGE 97 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Round aquiéuma
+instânciade consenso
+===== PAGE 98 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Trabalho Prático I
+Síntese:
+•Implementar Reliable Broadcast   (1 grupo)
+•Implementar (waiting) Causal Order Broadcast  (1 grupo)
+•integrar CO-bcast sobre Reliable Broadcast   (todos)
+Detalhes:
+•Implementação deve permitir configurar o número de processos (N)
+•Reliable broadcast:
+–Montar cenários de falhas cobertas pelo reliable broadcast
+•Causal Order
+–Montar cenários de atrasos de mensagens, levando à ordenação causal
+•Demonstração deve também contemplar:
+–cenário com processos enviando continuamente
+cada processo loga recepções com relógios vetoriais
+posteriormente avalia diferenças dos logs entre os processos e 
+verifica diferenças –devem ser casos de mensagens concorrentes 
+entregues em diferentes ordens
+===== PAGE 99 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Trabalho Prático I
+Opções:
+•implementar algoritmo de skeen
+•implementar gossip
+–neste caso um desafio é o número de processos
+===== PAGE 100 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+CO-broadcast
+p
+q
+r
+s
+co-broadcast
+co-deliver
+co-deliver
+co-
+broadcast
+co-deliverco-deliver
+co-deliver
+co-deliver

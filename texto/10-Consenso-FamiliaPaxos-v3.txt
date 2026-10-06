@@ -1,0 +1,3503 @@
+===== PAGE 1 =====
+AbstraçõesparaProgramaçãode 
+SistemasDistribuídosConfiáveis
+-Consensus –
+Paxos
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Abstrações para Programação de
+Sistemas Distribuídos Confiáveis
+- Consensus -
+Paxos
+Fernando Luís Dotti - PUCRS
+===== PAGE 2 =====
+Referências
+•Paxosdecretoúnico
+–The Part-Time Parliament.  Lamport
+–PaxosMade Simple. Lamport
+•Extensões
+–Multi-Paxos
+–Fast-Paxos
+–Generalized-Paxos
+Lamport:  The Paxos Algorithm or  
+How to Win a Turing Award
+–https://www.youtube.com/watch?v=tw3gsBms-f8
+--- textos extraidos de imagens (OCR) ---
+Referências
+• Paxos decreto único
+- The Part-Time Parliament. Lamport
+— Paxos Made Simple. Lamport
+• Extensões
+- Multi-Paxos
+- Fast-Paxos
+- Generalized-Paxos
+Lamport: The Paxos Algorithm or
+How to Win a Turing Award
+- https://www.youtube.com/watch?v=tw3gsBms-f8
+===== PAGE 3 =====
+Referências
+•Paxos Made Moderately Complex
+–https://paxos.systems/how/
+--- textos extraidos de imagens (OCR) ---
+Referências
+• Paxos Made Moderately Complex
+-https://paxos.systems/how/
+===== PAGE 4 =====
+Tópicos
+•Consenso/ contexto
+–Definiçãodo problema
+•A Familiade protocolosPaxos
+–Modelode sistema(assumptions)
+–The Part Time Parliament
+–Paxos
+–Fast Paxos
+–Generalized Paxos
+--- textos extraidos de imagens (OCR) ---
+Tópicos
+• Consenso / contexto
+- Definição do problema
+• A Familia de protocolos Paxos
+- Modelo de sistema (assumptions)
+- The Part Time Parliament
+- Paxos
+- Fast Paxos
+- Generalized Paxos
+===== PAGE 5 =====
+Consenso
+•Um dos problemasmaisfundamentaisde sistemas
+distribuídos
+–Um conjuntode processosprecisamdecidirumentre 
+osvalorespropostosentre eles, e todosprocessos
+devemadotarestevalor
+•Resoverconsensoécentral pararesolver muitos
+problemasrelevantesemcomputaçãodistribuída
+•Apesarde problemaaparentementesimples, consenso
+podenãosertrivial (vide FLP)
+===== PAGE 6 =====
+Consenso
+Abstração:
+•Especificadaatravésde doiseventos
+–Propose
+–Decide
+•Cadaprocessotem um valorinicialvqueelepropõe
+atravésde um propose request
+•Consensoregular: valordecididoéo mesmopara
+todosprocessoscorretos
+•Consensouniforme: valordecididoéo mesmopara
+todosprocessosquedecidem
+===== PAGE 7 =====
+Consenso-algoritmosfail-stop
+–Assumem:
+•Detector perfeito
+•f < N
+–Variantes:
+•Regular
+•Uniforme
+Consenso-algoritmosfail-noisy
+–Assumem:
+•Detector enventuallyperfeitoou
+eventual lealderelection
+•N > 2f
+–Uniforme
+--- textos extraidos de imagens (OCR) ---
+Consenso - algoritmos fail-stop
+- Assumem:
+• Detector perfeito
+• f< N
+- Variantes:
+• Regular
+• Uniforme
+Consenso - algoritmos fail-noisy
+- Assumem:
+Detector enventually perfeito ou
+ventual lealder election
+• N> 2f
+- Uniforme
+===== PAGE 8 =====
+ProtocolosPaxos
+--- textos extraidos de imagens (OCR) ---
+Protocolos Paxos
+===== PAGE 9 =====
+Ilhade Paxos
+--- textos extraidos de imagens (OCR) ---
+Ilha de Paxos
+Paxos
+Pangs wiet
+Agios Nikolaos islet
+===== PAGE 10 =====
+•A história, "segundo Lamport":
+•No início do milênio Paxos era um centro mercantil
+•Riqueza e sofisticação política
+•Teocracia substituída por governo parlamentar
+•Poucos tinham interesse em participar do 
+parlamento (negócios vinham antes)
+•Parlamento tinha que funcionar mesmo com 
+parlamentares entrando e saindo do parlamento
+Ilha de Paxos
+===== PAGE 11 =====
+•Objetivo do parlamento:  determinar as leis 
+•definidas por uma sequencia de decretos que eram 
+aprovados
+•Em Paxosninguém queria ficar no parlamento 
+toda a sessão como secretário
+•Cada lesgisladormantinha um registro dos 
+númerossequenciais de decretos aprovados
+•Ex.: legislador L1 tinha em seu registro
+155:  a taxa da oliva é 3 dracmas por tonelada
+O parlamento de tempo parcial
+===== PAGE 12 =====
+•Nenhum outro legislador poderia ter o registro 
+155 com informação diferente
+•Poderia não ter o registro 155
+•Para manter a consistência dos registros não 
+pode ser possível que um conjunto de 
+legisladores decida um decreto, por exemplo:
+37: Pintar as paredes do templo é proibido, 
+em seguida saiam do parlamento 
+e outro grupo de legisladores adentre o 
+parlamento e decida
+37: liberdade artística é garantida
+O parlamento de tempo parcial
+===== PAGE 13 =====
+•Para progresso do parlamento, se fazia 
+necessário que uma maioria de legisladores 
+permanecesse no parlamento período 
+suficiente para aprovar decretos
+•Cada legislador tinha meios para guardar 
+registros não apagáveis
+O parlamento de tempo parcial
+--- textos extraidos de imagens (OCR) ---
+O parlamento de tempo parcial
+• Para progresso do parlamento, se fazia
+necessário que uma maioria de legisladores
+permanecesse no parlamento período
+suficiente para aprovar decretos
+• Cada legislador tinha meios para guardar
+registros não apagáveis
+===== PAGE 14 =====
+•Mensageiros entregavam mensagens entre os 
+parlamentares.
+•Mensageiros podiam deixar o parlamento e demorar a 
+retornar e entregar a mensagem, alguns esqueciam se 
+teriam entregue uma mensagem e entaoentregavam 
+novamente, outros nunca retornavam ao parlamento, 
+perdendo mensagens
+•Durante períodos em que mensageiros e legisladores estavam 
+no parlamento, mensagens eram entregues rapidamente e os 
+parlamentares reagiam rapidamente
+O parlamento de tempo parcial
+===== PAGE 15 =====
+•O problema do parlamento de tempo-parcial de 
+Paxostem correspondência com sistemas 
+distribuídos tolerantes a falhas
+•Modelo de sistema / assumptions:
+•Legisladores correspondem a processos
+•Deixar o parlamento corresponde a falhar
+•Mensageiros correspondem a um sistema de troca de 
+mensagens com perdas, atrasos, duplicações
+•Necessidade de maioria/quorumde legisladores no 
+parlamento, onde mensagens chegam e legisladores 
+respondem rapidamente àsupõe sincronia parcial
+O parlamento de tempo parcial
+===== PAGE 16 =====
+•Lamport, em The Part-Time Parliament
+continua com a metáfora explanando o 
+protocolo do parlamento e provando que este 
+protocolo mantém safetye faz progresso
+•Chega a um algoritmo ...
+O Parlamento de tempo parcial
+--- textos extraidos de imagens (OCR) ---
+O Parlamento de tempo parcial
+• Lamport, em The Part-Time Parliament
+continua com a metáfora explanando o
+protocolo do parlamento e provando que este
+protocolo mantém safety e faz progresso
+• Chega a um algoritmo ...
+===== PAGE 17 =====
+O Parlamentode tempo parcial-algoritmo
+--- textos extraidos de imagens (OCR) ---
+O Parlamento de tempo parcial - algoritmo
+outcome (p] The decree written in p's ledger, or BLANK if there is nothing written
+there yet.
+lastTried [p) The number of the last ballot that p tried to begin, or - ∞ if there was
+none.
+preuBal[p) The number of the last ballot in which p voted, or -oo if he never
+voted.
+prevDec[p] The decree for which p last voted, or BLANK if p never voted.
+netBalp] The number of the last ballot in which p agreed to participate, or - ∞
+if he has never agreed to participate in a ballot.
+Next come variables representing information that priest p could keep on a slip of
+paper:
+status p]
+One of the following values:
+Not conducting or trying to begin a ballot
+trying Trying to begin ballot number last Tried [p]
+polling Now conducting ballot number last]ried p]
+If p has lost his slip of paper, then status[p] is assumed to equal idle
+and the values of the following four variables are irrelevant.
+prev Votes[p] The set of votes received in LastVote messages for the current ballot
+(the one with ballot number lastTried pl).
+quorum [p]
+If statusp] = polling, then the set of priests forming the quorum of
+the current ballot; otherwise, meaningless.
+voters [p]
+If status[p] = polling, then the set of quorum members from whom p
+has received Voted messages in the current ballot; otherwise, mean-
+ingless.
+decreep] If statusip| = polling, then the decree of the current ballot; otherwise,
+meaningless.
+Try New Ballot
+Always enabled.
+- Set lastTried [p] to any ballot number 6, greater than its previous value, such
+that ouner(b) = p.
+- Set status[p] to trying.
+- Set preuVotes[p) to Ø.
+Send NextBallot Message
+Enabled whenever status[p]=trying.
+- Send a NextBallot (last Tried [p]) message to any priest.
+Receive NestBallot(b) Message
+If b ≥ nertBalp then
+- Set nestBallp] to b.
+Send LastVote Message
+Enabled whenever nextBallp] > prevBal[p].
+- Send a LastVote(neatBal[p], v) message to priest owner(neatBallp]), where
+Upst =p, bal = preuBal[p], and Udee = prevDec[p].
+Receive LastVote(b, v) Message
+If b = lastTried[p] and status[p] = trying, then
+- Set prev Votes [p] to the union of its original value and {v}.
+Start Polling Majority Set Q
+Enabled when status(p] = trying and Q S {Upst : 0 € prevVotes [p]), where Q is a
+majority set.
+- Set status p) to polling.
+Set voters p to D.
+- Set decree[p] to a decree d chosen as follows: Let v be the maximum element
+of prev Votes [p]. If Ubal # -∞ then d = Vdec, else d can equal any decree.
+- Set B to the union of its former value and {B), where Baec = d, Born = Q,
+Buot = D, and Bbal = lastTried [p].
+Send BeginBallot Message
+Enabled when status[p] = polling.
+- Send a Begin Ballot (lastTried p], decree (p]) message to any priest in quorum (p].
+Receive BeginBallot (b, d) Message
+If b = nextBal[p] > prevBal[p] then
+- Set preuBal[p] to b.
+- Set prevDec[p] to d.
+- If there is a ballot B in B with Bbal = b [there will be], then choose any such
+B [there will be only one] and let the new value of B be obtained from its old
+value by setting Buot equal to the union of its old value and {p}.
+Send Voted Message
+Enabled whenever prevBal[p] ‡ -∞.
+- Send a Voted (preuBal [p], p) message to owner(preuBal [p]).
+Receive Voted(b, q) Message
+If b = lastTried[p] and status[p] = polling, then
+- Set voters p) to the union of its old value and {q}
+Succeed
+Enabled whenever status[p] = polling, quorum[p] C voters[p], and outcome[p] =
+BLANK.
+- Set outcome [p] to decree [p].
+Send Success Message
+Enabled whenever outcome [p] ‡ BLANK.
+- Send a Success(outcome[p]) message to any priest.
+Receive Success(d) Message
+If outcome[p] = BLANK, then
+- Set outcome[p] to d.
+===== PAGE 18 =====
+O Parlamentode tempo parcial
+•“In fact, it is among the simplest and most 
+obvious of distributed algorithms.”
+-Leslie Lamport
+--- textos extraidos de imagens (OCR) ---
+O Parlamento de tempo parcial
+• "In fact, it is among the simplest and most
+obvious of distributed algorithms."
+- Leslie Lamport
+===== PAGE 19 =====
+•Abandonaremos a metáfora desde já e 
+usaremos termos como: 
+•processos, 
+•mensagens, 
+•falhas, 
+•sincronia eventual e outros
+O Parlamento de tempo parcial
+--- textos extraidos de imagens (OCR) ---
+O Parlamento de tempo parcial
+• Abandonaremos a metáfora desde já e
+usaremos termos como:
+• processos,
+• mensagens,
+• falhas,
+• sincronia eventual e outros
+===== PAGE 20 =====
+•ProtocoloBásico–oudecretoúnico
+•Protocolo“Multi-Decree”
+Protocolo Paxos
+--- textos extraidos de imagens (OCR) ---
+Protocolo Paxos
+• Protocolo Básico - ou decreto único
+• Protocolo "Multi-Decree"
+===== PAGE 21 =====
+•Protocolo para realizar uma única decisão
+•Referida também como instância de consenso
+•Se mais decisões são necessárias, outros protocolos são 
+iniciados, diz-se também uma nova instância é iniciada, 
+com seu próprio estado independente
+•A possibilidade de instâncias concorrentes do consenso é 
+analisada em outro momento 
+•Suposições:
+•Mensagens podem ser atrasadas, perdidas ou duplicadas –
+mas não corrompidas
+•Sincronia parcial
+•Processos podem persistir decisões
+Protocolo Paxos–decreto único
+===== PAGE 22 =====
+ProtocoloPaxos–papéis
+•Proposers: 
+–Propõemvaloresparadecisão
+–Coordenamprocessode decisão
+•Acceptors
+–Aceitamas propostasdos proposers, persistem
+valoresemquevotaram
+•Learners
+–Aprendem/recebemosvaloresdecididos
+--- textos extraidos de imagens (OCR) ---
+Protocolo Paxos - papéis
+• Proposers:
+- Propõem valores para decisão
+- Coordenam processo de decisão
+• Acceptors
+- Aceitam as propostas dos proposers, persistem
+valores em que votaram
+• Learners
+- Aprendem/recebem os valores decididos
+===== PAGE 23 =====
+ProtocoloPaxos–papéis
+•Instanciaçõesde papéis: 
+–Um processopodeterostrêspapéis–típicoem
+outros algoritmosde consenso
+–EmumaSMR, as réplicaspodemserosLearners e 
+um conjuntodiferentede processospodemser
+acceptors, responsáveispelaordenação(consenso).
+–…
+--- textos extraidos de imagens (OCR) ---
+Protocolo Paxos - papéis
+• Instanciações de papéis:
+— Um processo pode ter os três papéis — típico em
+outros algoritmos de consenso
+— Em uma SMR, as réplicas podem ser os Learners e
+um conjunto diferente de processos podem ser
+acceptors, responsáveis pela ordenação (consenso).
+= ...
+===== PAGE 24 =====
+ProtocoloPaxos–decretoúnico
+•Paxostem rodadas: cadarodadatem um ballot ID (cédula)
+•Rodadassãoassíncronas
+–Nãorequersincronizaçãoentre osprocessos
+–Se vocêestivernarodadaj e ouvirumamensagemda rodada
+j + 1, aborte“tudo” e váparaa rodadaj + 1
+•Cadarodada
+–Fase1: Inicianova votação(round / ballot)
+–Fase2: Líderpropõeum valor
+===== PAGE 25 =====
+ProtocoloPaxos–decretoúnico
+•Cadarodada
+–Fase1: Inicianova votação(round / ballot)
+•Fase1A: prepare
+•Fase1B: promise
+–Fase2: Líderpropõeum valor 
+•Fase2A: accept
+•Fase2B: accepted
+--- textos extraidos de imagens (OCR) ---
+Protocolo Paxos - decreto único
+• Cada rodada
+- Fase 1: Inicia nova votação (round / ballot)
+• Fase 1A: prepare
+• Fase 1B: promise
+- Fase 2: Líder propõe um valor
+• Fase 2A: accept
+• Fase 2B: accepted
+===== PAGE 26 =====
+Basic PaxosProtocol
+Phase 1a: “Prepare”
+Select proposal number* Nand send a prepare(N)request to a quorum of acceptors.
+Phase 1b: “Promise”
+If N > number of any previous promises or acceptances,
+* promise to never accept any future proposal less than N,
+-send a promise(N, U)response
+(where Uis the highest-numbered proposal accepted so far (if any))
+Phase 2a: “A c c e p t ! ”
+If proposer received promise responses from a quorum,
+-send an accept(N, W)request to those acceptors
+(where Wis the value of the highest-numbered proposal among the promise
+responses, or any value if no promisecontained a proposal)
+Phase 2b: “A c c e p t e d ”
+If N >= number of any previous promise,
+* accept the proposal
+-send an acceptednotification to the learner
+Acceptor
+Proposer
+* = record to stable storage
+===== PAGE 27 =====
+Trivial Example: P1 wants to propose 
+“A”
+P1
+A1
+A2
+prepare(1)
+L1
+--- textos extraidos de imagens (OCR) ---
+Trivial Example: P1 wants to propose
+"A"
+P1
+A1
+prepare (1)
+A2 -
+L1
+===== PAGE 28 =====
+Trivial Example: P1 wants to propose 
+“A”
+P1
+A1
+A2
+prepare(1)
+prepare(1)
+promise(1)promise(1)
+L1
+--- textos extraidos de imagens (OCR) ---
+Trivial Example: P1 wants to propose
+"A"
+promise(1) promise (1)
+P1
+A1
+prepare(\)
+A2.
+prepare(1)
+L1
+===== PAGE 29 =====
+Trivial Example: P1 wants to propose 
+“A”
+P1
+A1
+A2
+prepare(1)
+prepare(1)
+promise(1)promise(1)
+accept(1, A)
+accept(1, A)
+L1
+--- textos extraidos de imagens (OCR) ---
+Trivial Example: P1 wants to propose
+"A"
+promise(1) promise (1)
+P1
+A1
+prepare(1)
+accept (1, A)
+A2.
+prepare(1)
+accept(1, A)
+L1
+===== PAGE 30 =====
+Trivial Example: P1 wants to propose 
+“A”
+P1
+A1
+A2
+prepare(1)
+prepare(1)
+promise(1)promise(1)
+accept(1, A)
+accept(1, A)
+accepted(A)accepted(A)
+L1
+A3
+--- textos extraidos de imagens (OCR) ---
+Trivial Example: P1 wants to propose
+"A"
+promise(1) promise (1)
+P1
+A1
+prepare (1)
+accept(1, A)
+A2 -
+A3 -
+prepare (1)
+accept (1, A)
+• -
+L1
+accepted(A) accepted(A)
+===== PAGE 31 =====
+Va r i á v e i spersistentes–sobrevivementre ballots
+mantémúltimosvalores
+Va r i á v e i snãopersistentes–atreladasaoballot corrente
+processocom status[p]=idle nãoconduzvotaçãoàrestante das variáveisnãoimporta
+outro valor de status  àvariáveisusadaspelocoordenador
+Decisãoescritano registrooublank
+Númerodo últimoround quep tentouiniciar, ou–infse nuncatentou
+Númerodo últimoround emquep votou, ou–infse nuncavotou
+A últimadecisãoparaa qualp votou, oublank se p nuncavotou
+O últimoround parao qualp concordouparticiparou–infse nunca
+participouemround
+status[p] idle –naoconduzindonemtentandoiniciarround
+trying  -tentandoiniciaro round    :  numeroemlastTried
+polling  -conduzindoa votação : numeroemlastTried
+Conjunto de votos recebidos via msgs LastVote para o ballot lastTried
+Em polling:  Conjunto de processos que responderam LastVote
+o quorum –desta rodada
+Empolling: Conjunto de processos do quorum que votam com 
+este processo
+Empolling: o a decisaoda rodada
+Se nãoempolling, as tresvariáveisacimanãotem significado
+Emcasode perderestado(processoreiniciar/iniciar) iniciaemestadoidle e demais
+variaveistem valor desconsiderado
+===== PAGE 32 =====
+outcome[p]
+lastTried[p]
+prevBal[p]
+prevDec[p]
+nextBal[p]
+status[p]
+prevVotes[p]
+quorum[p]
+voters[p]
+decree[p]
+outcome[p]
+lastTried[p]
+prevBal[p]
+prevDec[p]
+nextBal[p]
+status[p]
+prevVotes[p]
+quorum[p]
+voters[p]
+decree[p]
+--- textos extraidos de imagens (OCR) ---
+outcome Pl
+lastTried[p]
+prevBal[p]
+prevDeclp]
+nextBal[p]
+status[p]
+prevVotesp]
+quorum p]
+voters p]
+decree[p]
+Try New Ballot
+Always enabled.
+- Set lastTried (p] to any ballot number b, greater than its previous value, such
+- Set status [p] to trying.
+- Set prev Votes p. to D.
+Send NextBallot Message
+Enabled whenever status p=trying.
+- Send a NextBallot (lastTried |pl) message to any priest.
+Receive NextBallot (b) Message
+If b ≥ neatBallp] then
+- Set nextBallp] to b.
+Send LastVote Message
+Enabled whenever nextBallp] > prevBallp].
+- Send
+a Last Vote(nextBal|p), v) message to
+priest owner (nextBalp]), where
+Upst =p, Ubal = preuBalp], and Udec = prevDec(p].
+Receive Last Vote (b, v) Message
+If b = lastTried (p] and status (p] = trying, then
+- Set prev Votes [p] to the union of its original value and {v}.
+Start Polling Majority Set Q
+Enabled when status P] = trying and Q S {Upst : v € prevVotes (P]), where Q is a
+majority set.
+- Set status [p] to polling.
+- Set quorum [p] to Q.
+- Set voters[p) to Ø.
+- Set decree [p] to a decree d chosen as follows: Let v be the maximum element
+of prevVotes[p]. If Ubal ‡ -∞ then d = Vdec, else d can equal any decree.
+Send BeginBallot Message
+Enabled when status [p] = polling.
+- Send a BeginBallot (lastTried p), decree(p])
+message to any priest in quorum (p].
+Receive BeginBallot (b, d) Message
+If b = nextBal [p] > prevBal[p] then
+- Set preuBal[p] to b.
+- Set prevDec(p] to d.
+Send Voted Message
+Enabled whenever prevBal[p] ‡ -∞.
+- Send a Voted (prevBal|pl, p)
+message to owner (prevBal|p|).
+Receive Voted (b, q) Message
+If b = lastTried p. and status P. = polling, then
+- Set voters (p] to the union of its old value and {9}
+Succeed
+Enabled whenever status|p| =
+henever stas oters rio lind outcome[p) = BLANK.
+- Set outcome[p] to decree[p].
+Send Success Message
+Enabled whenever outcome p ‡ BLANK.
+- Send a Success (outcome(p)) message to any priest.
+Receive Success (d) Message
+If outcome[p] = BLANK, then
+- Set outcome p to d.
+outcome p
+lastTried pl
+prevBallp]
+prevDec[p]
+nextBal[p]
+status[p]
+prev/otes pl
+quorum p]
+voters[p]
+decree[p]
+===== PAGE 33 =====
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+===== PAGE 34 =====
+outcome[p]= BLANK
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+status[p]=trying
+prevVotes[p]= 0
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= 1
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+===== PAGE 35 =====
+status[p]=trying
+prevVotes[p]= 0 + BLANK
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+Ex:
+•v_pst=2
+•v_bal=1
+•v_dec=BLANK
+outcome[p]= BLANK
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= 1
+===== PAGE 36 =====
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0
+decree[p]= d
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+Ex:
+•v_pst=2
+•v_bal=1
+•v_dec=BLANK
+outcome[p]= BLANK
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= 1
+nova propostaépossível
+===== PAGE 37 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+Ex:
+•v_pst=2
+•v_bal=1
+•v_dec=BLANK
+outcome[p]= BLANK
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0
+decree[p]= d
+===== PAGE 38 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+Ex:
+•v_pst=2
+•v_bal=1
+•v_dec=BLANK
+outcome[p]= BLANK
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + { q} 
+decree[p]= d
+===== PAGE 39 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+Ex:
+•v_pst=2
+•v_bal=1
+•v_dec=BLANK
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= BLANK
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+===== PAGE 40 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+Ex:
+•v_pst=2
+•v_bal=1
+•v_dec=BLANK
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+===== PAGE 41 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+ß proposer             e                  acceptor        à
+usam
+conjuntosdiferentesde variáveis
+===== PAGE 42 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+Análiseseparada, do Acceptor        
+recebeballot, se maiorque
+conhecido, seta comoseupróximo
+senãoignora
+se próximoballot maiorqueanterior
+mandaseuvalor (podesernulo)
+recebevalor de decisaoparaballot.
+se haviase comprometido, seta valor 
+e avançaballot anterior paraeste
+Fixouvalor d. Confirma.  Agora 
+consensovaiterqueconvergirpara
+valor d nesteouempróximoballot 
+Decisão
+===== PAGE 43 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+Acceptor podesairouvoltara 
+qualquermomento
+éreativo;
+se atualizacasotenhaestadofora;      
+paraballots propostosmenores, 
+desconsidera;
+paramaiores, informavalor quetinha
+vistoantes –se houver;       
+se haviase comprometidocom ballot, 
+aceitaresultadoda decisãocompondo
+quorum, senãonaoresponde
+Acceptors nãoatrapalhamaosaire 
+voltar(safety mantida)
+===== PAGE 44 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+Acceptor podesairouvoltara 
+qualquermomento
+Acceptors nãoatrapalhamaosair
+e voltar(safety mantida) 
+Mas
+ßdecisãoprecisade quorum    
+(progress)
+===== PAGE 45 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+Proposer garanteacordo
+(valor único)
+Todoquorum q tem intersecção
+nãonulacom outro quorum r . 
+Quorum garantequedoisvalores
+diferentesnuncaserãoescolhidos
+emballots diferentespoiscada
+escolhaprecisade um quorum e 
+todoquorum tem aomenosum 
+processoacceptor comume este
+tem valor único.
+No máximoum quorum se forma.
+===== PAGE 46 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+Proposer podesairouvoltara 
+qualquermomento
+Se proposer sai, acceptors nao
+reagemmaisa seuballot.
+Outro proposer vaitentarballot 
+maior,  acceptors vaoacompanhare 
+informarvaloresjaexistentes.
+Replicaçãode valoresnosacceptors 
+garantequevalor decidido(se for o 
+caso) porproposer quefalhouvai
+formarquorum nospróximos
+ballots.
+Novo proposer levaadiantevalor ou, 
+se naoexistevalor, impõeo seu.
+Se proposer volta, acceptors nao
+reagema mensagensde ballot 
+menor.   Comportamentocomode 
+qualquerproposer entrando.
+===== PAGE 47 =====
+status[p]=idle
+prevVotes[p]= -
+quorum[p]= -
+voters[p]= -
+decree[p]= -
+outcome[p]= decree[p]=d
+lastTried[p]= 1
+prevBal[p]= -inf
+prevDec[p]=BLANK
+nextBal[p]= -inf
+outcome[p]= d
+lastTried[p]= -inf
+prevBal[p]= 1
+prevDec[p]= d
+nextBal[p]= 1
+status[p]=polling
+prevVotes[p]= 0 + BLANK + …
+quorum[p]= Quorum
+voters[p]= 0 + … +Quorum
+decree[p]= d
+Mensagens
+Perdidas:  suportea saídae retornode 
+qualquerparticipantetambémsuporta
+perdade mensagens
+Atrasadas:  atrasosexcessivospodem
+provocariniciode novo ballot.   Nestecaso
+mensagensantigassãodesconsideradas
+porseremde ballots anteriores
+Duplicadas:  mensagensduplicadasnão
+tem efeitocolateral.   Protocolo
+idempotente:  mensagemduplicadapode
+geraratribuiçãoaoestado, entretantoserá
+o mesmovalor do estado
+===== PAGE 48 =====
+O Parlamentode tempo parcial-algoritmo
+--- textos extraidos de imagens (OCR) ---
+O Parlamento de tempo parcial - algoritmo
+outcome (p] The decree written in p's ledger, or BLANK if there is nothing written
+there yet.
+lastTried [p) The number of the last ballot that p tried to begin, or - ∞ if there was
+none.
+preuBal[p) The number of the last ballot in which p voted, or -oo if he never
+voted.
+prevDec[p] The decree for which p last voted, or BLANK if p never voted.
+netBalp] The number of the last ballot in which p agreed to participate, or - ∞
+if he has never agreed to participate in a ballot.
+Next come variables representing information that priest p could keep on a slip of
+paper:
+status p]
+One of the following values:
+Not conducting or trying to begin a ballot
+trying Trying to begin ballot number last Tried [p]
+polling Now conducting ballot number last]ried p]
+If p has lost his slip of paper, then status[p] is assumed to equal idle
+and the values of the following four variables are irrelevant.
+prev Votes[p] The set of votes received in LastVote messages for the current ballot
+(the one with ballot number lastTried pl).
+quorum [p]
+If statusp] = polling, then the set of priests forming the quorum of
+the current ballot; otherwise, meaningless.
+voters [p]
+If status[p] = polling, then the set of quorum members from whom p
+has received Voted messages in the current ballot; otherwise, mean-
+ingless.
+decreep] If statusip| = polling, then the decree of the current ballot; otherwise,
+meaningless.
+Try New Ballot
+Always enabled.
+- Set lastTried [p] to any ballot number 6, greater than its previous value, such
+that ouner(b) = p.
+- Set status[p] to trying.
+- Set preuVotes[p) to Ø.
+Send NextBallot Message
+Enabled whenever status[p]=trying.
+- Send a NextBallot (last Tried [p]) message to any priest.
+Receive NestBallot(b) Message
+If b ≥ nertBalp then
+- Set nestBallp] to b.
+Send LastVote Message
+Enabled whenever nextBallp] > prevBal[p].
+- Send a LastVote(neatBal[p], v) message to priest owner(neatBallp]), where
+Upst =p, bal = preuBal[p], and Udee = prevDec[p].
+Receive LastVote(b, v) Message
+If b = lastTried[p] and status[p] = trying, then
+- Set prev Votes [p] to the union of its original value and {v}.
+Start Polling Majority Set Q
+Enabled when status(p] = trying and Q S {Upst : 0 € prevVotes [p]), where Q is a
+majority set.
+- Set status p) to polling.
+Set voters p to D.
+- Set decree[p] to a decree d chosen as follows: Let v be the maximum element
+of prev Votes [p]. If Ubal # -∞ then d = Vdec, else d can equal any decree.
+- Set B to the union of its former value and {B), where Baec = d, Born = Q,
+Buot = D, and Bbal = lastTried [p].
+Send BeginBallot Message
+Enabled when status[p] = polling.
+- Send a Begin Ballot (lastTried p], decree (p]) message to any priest in quorum (p].
+Receive BeginBallot (b, d) Message
+If b = nextBal[p] > prevBal[p] then
+- Set preuBal[p] to b.
+- Set prevDec[p] to d.
+- If there is a ballot B in B with Bbal = b [there will be], then choose any such
+B [there will be only one] and let the new value of B be obtained from its old
+value by setting Buot equal to the union of its old value and {p}.
+Send Voted Message
+Enabled whenever prevBal[p] ‡ -∞.
+- Send a Voted (preuBal [p], p) message to owner(preuBal [p]).
+Receive Voted(b, q) Message
+If b = lastTried[p] and status[p] = polling, then
+- Set voters p) to the union of its old value and {q}
+Succeed
+Enabled whenever status[p] = polling, quorum[p] C voters[p], and outcome[p] =
+BLANK.
+- Set outcome [p] to decree [p].
+Send Success Message
+Enabled whenever outcome [p] ‡ BLANK.
+- Send a Success(outcome[p]) message to any priest.
+Receive Success(d) Message
+If outcome[p] = BLANK, then
+- Set outcome[p] to d.
+===== PAGE 49 =====
+Example
+P1
+A1
+A2
+prepare(1)
+L1
+--- textos extraidos de imagens (OCR) ---
+Example
+P1
+A1
+prepare (1)
+A2 -
+L1
+===== PAGE 50 =====
+Prepare Example
+P1
+A1
+A2
+Prepare(10)
+prepare(10)
+Highest Accept: (5, A)
+Highest Prepare: 15
+Highest Accept: (5, A)
+Highest Prepare: 8
+--- textos extraidos de imagens (OCR) ---
+Prepare Example
+P1
+A1
+" Highest Accept: (6, A)
+Highest Prepare: 15
+Prepare (10)
+A2
+Highest Accept: (5, A)
+Highest Prepare: 8
+prepare (10)
+•
+===== PAGE 51 =====
+Prepare Example
+P1
+A1
+A2
+Prepare(10)
+prepare(10)
+Promise(10, (5, A))
+Highest Accept: (5, A)
+Highest Prepare: 15
+Highest Accept: (5, A)
+Highest Prepare: 8
+Highest Accept: (5, A)
+Highest Prepare: 10
+--- textos extraidos de imagens (OCR) ---
+Prepare Example
+Promise(10, (5, A).
+P1
+A1
+Highest Accept: (5, A)
+Prepare(1O)
+Highest Prepare: 15
+A2
+Highest Accept: (5, A)
+Highest Prepare: 8
+prepare(10)
+Highest Accept: (5, A)
+Highest Prepare: 10
+•
+===== PAGE 52 =====
+Simple Accept Example
+P1
+A1
+A2
+Highest Accept: (5, A)
+Highest Prepare: 15
+Highest Accept: (5, A)
+Highest Prepare: 10 accept(10, A)
+accept(10, A)
+L1
+…
+Assume it got 
+promise for 10 
+from a quorum
+--- textos extraidos de imagens (OCR) ---
+P1
+A1
+A2
+L1
+Simple Accept Example
+Assume it got
+promise for 10
+from a quorum
+Highest Accept: (5, A)
+Highest Prepare: 15
+accept (10, A)
+Highest Accept: (5, A)
+Highest Prepare: 10
+accept(10, A)
+:
+===== PAGE 53 =====
+Simple Accept Example
+P1
+A1
+A2
+Highest Accept: (5, A)
+Highest Prepare: 15
+Highest Accept: (5, A)
+Highest Prepare: 10 accept(10, A)
+accept(10, A)
+accepted(A)
+L1
+…
+Assume it got 
+promise for 10 
+from a quorum
+--- textos extraidos de imagens (OCR) ---
+P1
+A1
+A2
+L1
+Simple Accept Example
+Assume it got
+promise for 10
+from a quorum
+Highest Accept: (5, A)
+Highest Prepare: 15
+accept(10, A)
+Highest Accept: (5, A)
+Highest Prepare: 10
+accept (10, A)
+accepted(A)
+•
+===== PAGE 54 =====
+Example: Livelock
+P1
+P2
+A1
+A1: Highest accept; (5, A)
+Highest prepare: 8
+--- textos extraidos de imagens (OCR) ---
+P1
+P2
+A1
+Example: Livelock
+A1: Highest accept; (5, A)
+Highest prepare: 8
+===== PAGE 55 =====
+Trivial Example: P1 wants to propose 
+“A”
+P1
+A1
+A2
+prepare(5)
+prepare(5)
+promise(5)promise(5)
+L1
+accept(5,A)
+accepted(5)
+accepted(5)
+accept(5,A)
+decided(5,A)
+--- textos extraidos de imagens (OCR) ---
+Trivial Example: P1 wants to propose
+"A"
+accepted (5)
+promise (5) promise (5)
+accepted(5)
+P1
+A1
+prepare(5)
+accept(5,A)
+A2.
+prepare(5)
+accept (5,A)
+decided (5,A)
+L1
+===== PAGE 56 =====
+Example: Livelock
+P1
+P2
+A1
+prepare(10)
+promise(10, (5, A))
+A1: Highest accept; (5, A)
+Highest prepare: 10
+--- textos extraidos de imagens (OCR) ---
+P2
+A1
+Example: Livelock
+promise (10, (5)
+prepare (10)
+A1: Highest accept; (5, A)
+Highest prepare: 10
+→
+===== PAGE 57 =====
+Example: Livelock
+P1
+P2
+A1
+prepare(10)
+promise(10, (5, A))
+A1: Highest accept; (5, A)
+Highest prepare: 11
+prepare(11)
+promise(11,(5, A))
+prepare(10)
+prepare(11)
+--- textos extraidos de imagens (OCR) ---
+prepare(10)
+P1
+P2
+A1
+Example: Livelock
+promise (10, (5, A)
+prepare(11)
+promise (11,(5, A))
+prepare(10) prepare(11)
+A1: Highest accept; (5, A)
+Highest prepare: 11
+→
+===== PAGE 58 =====
+Example: Livelock
+P1
+P2
+A1
+prepare(10)
+promise(10, (5, A))
+A1: Highest accept; (5, A)
+Highest prepare: 11
+prepare(11)
+Promise(11,(5, A))
+accept(10, A)
+--- textos extraidos de imagens (OCR) ---
+P1
+P2
+A1
+Example: Livelock
+promise (10, (5, A)
+Promise (11,(5, A))
+prepare(10) prepare(11)
+accept(10, A)
+A1: Highest accept; (5, A)
+Highest prepare: 11
+→
+===== PAGE 59 =====
+Example: Livelock
+P1
+P2
+A1
+prepare(10)
+promise(10, (5, A))
+A1: Highest accept; (5, A)
+Highest prepare: 12
+prepare(11)
+Promise(11,(5, A))
+accept(10, A) prepare(12)
+promise(12, (5, A))
+...
+--- textos extraidos de imagens (OCR) ---
+P1
+P2
+A1
+Example: Livelock
+promise (10, (5, A)
+promise(12, (5, A))
+Promise (11,(5, A))
+prepare(10) prepare (11)
+accept (10, A)
+prepare(12)
+A1: Highest accept; (5, A)
+Highest prepare: 12
+===== PAGE 60 =====
+Example: Livelock
+P1
+P2
+A1
+prepare(10)
+promise(10, (5, A))
+A1: Highest accept; (5, A)
+Highest prepare: 13
+prepare(11)
+Promise(11,(5, A))
+accept(10, A) prepare(12)
+promise(12, (5, A))
+prepare(13)Accept(11)
+--- textos extraidos de imagens (OCR) ---
+P1
+P2
+A1
+Example: Livelock
+promise (10, (5, A))
+promise(12, (5, A))
+Promise (11, (5, A))
+prepare(10) prepare(11) accept (10, A)
+prepare(12) Accept(11)
+→
+prepare (13)
+A1: Highest accept; (5, A)
+Highest prepare: 13
+===== PAGE 61 =====
+
+--- textos extraidos de imagens (OCR) ---
+===== OCR page-0062.png =====
+Example: P1 wants to propose value A
+P1
+P2
+A1
+•
+prep(5)
+A2
+•
+prep(5)
+A3
+→
+prep(5)
+L
+•
+===== PAGE 62 =====
+Example: P1 wants to propose value A
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(5)
+===== PAGE 63 =====
+Example: P1 want to propose value A
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(5)
+prom(5)prom(5)
+--- textos extraidos de imagens (OCR) ---
+Example: P1 want to propose value A
+P1
+prom(5) prom(5)
+P2
+A1
+•
+prep (5)
+A2
+•
+prep(5)
+→
+prep (5)
+L
+•
+===== PAGE 64 =====
+Example: P1 want to propose value A
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(5)
+prom(5)prom(5)
+accept(5, A)
+accept(5, A)
+accept(5, A)
+--- textos extraidos de imagens (OCR) ---
+Example: P1 want to propose value A
+P1
+prom(5) prom(5)
+P2
+A1
+•
+prep(5)
+accept(5, A)
+A2
+•
+prep(5)
+accept(5, A)
+prep(5)
+accept (5, A)
+L
+•
+===== PAGE 65 =====
+Example: P1 want to propose value A
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(5)
+prom(5)prom(5)
+accept(5, A)
+accept(5, A)
+accept(5, A)
+accepted(A)
+accepted(A)
+--- textos extraidos de imagens (OCR) ---
+Example: P1 want to propose value A
+P1
+prom(5) prom(5)
+accepted(A)
+P2
+A1
+prep(5)
+accept(5, A)
+A2
+•
+prep(5)
+accept(5, A)
+prep(5)
+accept (5, A)
+L
+accepted(A)
+===== PAGE 66 =====
+Example
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(5)
+prom(5, (2, B))
+prom(5, (3, C))
+accept(5,D)
+accept(5, D)
+accept(5, D)
+accepted(D)
+Accepted(D)
+prom(5, (4, D))
+--- textos extraidos de imagens (OCR) ---
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prom(5, (2, B))
+prom
+prom
+Example
+accepted(D)
+•
+•
+accept(5,D)
+•
+accept(5, D)
+•
+prep(5)
+accept(5, D)
+•
+Accepted(D)
+===== PAGE 67 =====
+Example: P1 wants A, and P2 wants B
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(8)
+prep(8)
+prep(8)prep(5)
+prom(5)prom(5)
+accepted(A)
+prom(8)prom(8)
+--- textos extraidos de imagens (OCR) ---
+P1
+Example: P1 wants A, and P2 wants B
+prom(5) prom(5)
+prom(8) prom(8)
+P2
+A1
+prep(5)
+A2
+prep(5)
+prep(8)
+prep(8) prep(5)
+7
+accepted (A)
+•
+•
+•
+===== PAGE 68 =====
+Example: P1 wants A, and P2 wants B
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(8)
+prep(8)
+prep(8)prep(5)
+prom(5)prom(5)
+accept(5, A)
+accept(5, A)
+accept(5, A)
+prom(8)prom(8)
+--- textos extraidos de imagens (OCR) ---
+P1
+Example: P1 wants A, and P2 wants B
+prom(5) prom(5)
+prom (8)
+prom (8)
+P2
+A1
+•
+prep(5)
+accept(5, A)
+A2
+•
+prep(5)
+prep(8)
+accept(5, A)
+prep(8) prep(5)
+accept (5, A)
+7
+•
+===== PAGE 69 =====
+Example: P1 wants A, and P2 wants B
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(8)
+prep(8)
+prep(8)prep(5)
+prom(5)prom(5)
+accept(5, A)
+accept(5, A)
+accept(5, A)
+accept(B)
+accept(B)
+accept(B)
+prom(8)prom(8)
+--- textos extraidos de imagens (OCR) ---
+Example: P1 wants A, and P2 wants B
+prom(5) prom(5)
+P1
+prom (8)
+prom (8)
+P2
+A1
+prep(5)
+accept(5, A)
+A2
+prep(5)
+prep(8)
+accept(5, A)
+accept(B)
+•
+prep(8) prep (5)
+accept(5, A)
+accept(B)
+7
+•
+===== PAGE 70 =====
+Example: P1 wants A, and P2 wants B
+P1
+P2
+A1
+A2
+A3
+L
+prep(5)
+prep(5)
+prep(8)
+prep(8)
+prep(8)prep(5)
+prom(5)prom(5)
+accept(5, A)
+accept(5, A)
+accept(5, A)
+accept(B)
+accept(B)
+accept(B)
+Accepted(B)
+Accepted(B)
+prom(8)prom(8)
+--- textos extraidos de imagens (OCR) ---
+Example: P1 wants A, and P2 wants B
+prom(5) prom(5)
+P1
+prom (8)
+prom (8)
+Accepted(B)
+P2
+A1
+prep(5)
+accept(5, A)
+accept(B)
+A2
+prep(5)
+prep(8)
+accept (5, A)
+accept(B)
+prep(8) prep (5)
+accept(5, A)
+accept(B)
+7
+Accepted(B)
+===== PAGE 71 =====
+Lider
+===== PAGE 72 =====
+Líder
+•Devidoaolivelockouproposers emduelo, Paxos
+necessitaum líderparagarantirprogresso
+•Líderoudistinguished proposer
+•Requisitosdestaescolha:
+–Deveacontecer
+–Permitequemomentaneamente:
+•Se nãotiverum lider, nãovãoacontecerpropostas
+•Se tivermaisde um, podementraremduelomas mantémsafety
+•Lamportindicapossibilidadesde escolhade líderjunto 
+aopróprioprotocolo, mas nãofocanaquestão
+===== PAGE 73 =====
+Multi-decree
+===== PAGE 74 =====
+Multi-decree
+Insteadofpassingjustonedecree,thePaxonParliamenthadtopassaseriesof
+numbereddecrees.AsintheSynodprotocol,apresidentwaselected.Anyone
+whowantedadecreepassedwouldinformthepresident,whowouldassigna
+numbertothedecreeandattempttopassit.Logically,theparliamentary
+protocolusedaseparateinstanceofthecompleteSynodprotocolforeach
+decreenumber.However,asinglepresidentwasselectedforallthese
+instances,andheperformedthefirsttwostepsoftheprotocoljustonce.
+•Um presidente
+•Quemquisesseproporteriaque mandarpara o presidente
+•Este escolheum númerode decretoe iniciaumainstânciade 
+consenso
+•Únicopresidentepara todasinstâncias
+===== PAGE 75 =====
+Multi-decree
+Beforeapresidentcouldproposeanynewdecrees,hehadtolearnfromallthe
+membersofamajoritysetwhatdecreestheyhadvotedfor.Anydecreethat
+hadalreadybeenpassedmusthavebeenvotedforbyatleastonelegislatorin
+themajorityset.Therefore,thepresidentmusthavelearnedaboutall
+previouslypasseddecreesbeforeinitiatinganynewdecree.Thepresident
+wouldnotfillagapintheledgerswithanimportantdecree—thatis,withany
+decreeotherthanthe“olive-day”decree.Hewouldalsonotproposedecrees
+outoforder.
+•Novo presidenteoucoordenadordo consensodeveperguntar
+a umamaioriaportodasas instânciasconhecidas
+===== PAGE 76 =====
+Multi-decree
+Therefore,ifanewlyelectedpresidentphasalldecreeswithnumberslessthanor
+equaltonwritteninhisledger,thenhesendsaNextBallot(b,n)messagethat
+servesasaNextBallot(b)messageinallinstancesoftheSynodprotocolfordecree
+numberslargerthann.Inhisresponsetothismessage,legislatorqinformspofall
+decreesnumberedgreaterthannthatalreadyappearinq’sledger(inadditionto
+sendingtheusualLastV oteinformationfordecreesnotinhisledger),andheasksp
+tosendhimanydecreesnumberednorlessthatarenotinhisledger.
+•NextBallot(b,n) -novo presidenteperguntaa todosacceptors pelos
+decretosconhecidos
+•Assimque eleito, um coordenadorsincronizaseuestadopara todos
+decretos(a partirde n)
+•Casoum decretoexistapara o qualnãohouvedecisão, o 
+coordenadordecide nestedecretoum valor semefeito(fill gap)
+===== PAGE 77 =====
+Multi-decree
+Observações:
+•Cadavezqueumprocessoseconsideracoordenador,eledevesincronizar
+suabasededecretos(decisões)apartirdoultimopontoestável,ouseja,a
+partirdoúltimodecretoqueocoordenadorsabejádecidido(todosaté
+ele)
+•NextBallot(b,n) -éumamensagemdomulti-decree,
+reservandotodospróximosballotsparaestecoordenador
+•Nestemomento,onovocoordenadorpropõefechardecretos
+emandamento(deoutrocoordenador),comumvalornulo
+===== PAGE 78 =====
+EconomizandoFase1 
+•O ProtocoloPaxostem duasfases
+–A fase1 éimportanteparaum proposer aprender
+valoresexistentesentre osacceptors
+–Entretanto, se temosum líderproposer estável, então
+a fase1 será“vazia” namaioriadas vezes
+•Vaziasignificaque acceptors estarãosincronizadospoisa 
+decisãoanterior aconteceucom o mesmolíder–e os
+acceptors nãotêmvaloresa informar
+–Assim, um líderestávelpodeomitira fase1 e, para
+novosvalores, impora decisãoindo diretoparaa fase
+2
+===== PAGE 79 =====
+Variante-Multi-Paxos
+Plider
+A1
+A2
+Fase1Fase2Fase1Fase2Fase2Fase2Fase2Fase2Fase2
+…..
+--- textos extraidos de imagens (OCR) ---
+Variante - Multi-Paxos
+Fase 1 Fase 2 | Fase 1 Fase 2 Fase 2 Fase 2 Fase 2 Fase 2 Fase 2
+Plider
+•••••
+A1
+A2.
+===== PAGE 80 =====
+Multi-Paxos
+•Casoo líderfalhe
+–outro proposer líderéescolhido
+–iniciano modo“clássico”
+–usafase1 parasincronizarcom acceptors
+–se liderançaestabilizada, 
+podemudarparaMulti-Paxos
+--- textos extraidos de imagens (OCR) ---
+Multi-Paxos
+• Caso o líder falhe
+— outro proposer líder é escolhido
+— inicia no modo "clássico"
+- usa fase 1 para sincronizar com acceptors
+- se liderança estabilizada,
+pode mudar para Multi-Paxos
+===== PAGE 81 =====
+Paxos -variações
+•https://paxos.systems/variants/
+--- textos extraidos de imagens (OCR) ---
+Paxos - variações
+• https://paxos.systems/variants/
+• Disk Paxos
+• Cheap Paxos
+• Fast Paxos
+• Generalized Paxos
+• Stoppable Paxos
+• Mencius
+• Vertical Paxos
+• EPaxos
+• Paxos
+1998
+2004
+2005°
+2008°
+2009
+EKo2
+===== PAGE 82 =====
+Paxos -variações
+•https://paxos.systems/variants/
+custo da
+replicação
+passos de 
+comunicação
+gargalo 
+do líder
+--- textos extraidos de imagens (OCR) ---
+Paxos - variações
+• https://paxos.systems/variants/
+• Disk Paxos
+• Cheap Paxos
+• Fast Paxos
+• Generalized Paxos.
+• Stoppable Paxos
+• Mencius
+& Vertical Paxos
+• Paxos
+Б02.
+custo da
+passos de
+replicação comunicação
+500g
+S002
+gargalo
+do líder
+→ EPaxos
+===== PAGE 83 =====
+Paxos -variações
+•Disk Paxos
+–acceptors guardam valores aceitos
+–substitui acceptors por discos
+–proposers fazem leituras e escritas em 
+'processors'que hospedam discos
+--- textos extraidos de imagens (OCR) ---
+Paxos - variações
+• Disk Paxos
+• Cheap Paxos
+• Fast Paxos
+• Generalized Paxos
+• Stoppable Paxos
+• Mencius
+• Vertical Paxos
+• Paxos
+• Disk Paxos
+— acceptors guardam valores aceitos
+- substitui acceptors por discos
+- proposers fazem leituras e escritas em
+'processors' que hospedam discos
+• EPaxos
+-
+===== PAGE 84 =====
+Paxos -variações
+•Cheap Paxos
+–Paxos propõe 2f+1 acceptors
+–Cheap Paxos:    f+1 acceptors  +
+f     cheap acceptors 
+inativos (idle) durante execução 'normal'
+--- textos extraidos de imagens (OCR) ---
+Paxos - variações
+• Disk Paxos
+• Cheap Paxos
+• Fast Paxos
+• Generalized Paxos
+• Stoppable Paxos
+• Mencius
+• Vertical Paxos
+• Paxos
+„ ° 10° ,0
+• Cheap Paxos
+— Paxos propõe 2f+1 acceptors
+- Cheap Paxos: f+1 acceptors +
+f cheap acceptors
+inativos (idle) durante execução 'normal'
+• EPaxos
+===== PAGE 85 =====
+Fast-Paxos
+•Paxosentãotem o seguintepadrãode 
+comunicação
+proposer àleader àacceptors àlearners
+–mensagemchegaa algumproposer quepassaao
+lidere entãorestante do protocolo
+•A idéiade Fast-Paxoséeconomizarum delay de 
+mensagempossibilitandoqueproposers passem
+as mensagensdiretoaosacceptors, pulandoo 
+leader .
+===== PAGE 86 =====
+Paxos
+P_leader
+A1
+A2
+Fase1 Fase2
+P
+C
+accepted(A)L1
+exec
+--- textos extraidos de imagens (OCR) ---
+P
+P_leader
+A1
+A2
+L1
+Fase 1
+Paxos
+→
+Fase 2
+//
+•
+exec
+accepted(A)
+===== PAGE 87 =====
+Padrãoclássico–ex: SMR 
+P_leader
+A1
+A2
+Fase1 Fase2
+P
+C
+accepted(A)Learner1
+exec
+--- textos extraidos de imagens (OCR) ---
+P
+P_leader
+A1
+A2
+Learner1
+Padrão clássico - ex: SMR
+•
+Fase 1
+Fase 2
+//
+•
+exec
+accepted(A)
+===== PAGE 88 =====
+
+--- textos extraidos de imagens (OCR) ---
+===== OCR page-0090.png =====
+Fast-Paxos
+• no caso normal as mensagens da fase 1b
+indicam que os acceptors não votaram
+naquele round
+• assim, o coordenador pode escolher qualquer
+valor na fase 2a
+• nesta situação, o coordenador pode mandar
+uma mensagem fase 2a any e o protocolo
+entra em no modo fast ou em um round fast
+===== PAGE 89 =====
+Fast-Paxos
+•Aoinvésde conjuntomaioria, adotaquoruns
+–Com a propriedadede quequaisquerdoisquoruns
+tem umaintersecçãonãonula
+•Assume-se paracadaround ium conjuntoi-
+quoruns.   
+•Um valor v éescolhidoemum round ise um dos 
+i-quorunsvotamporaceitarv.
+•Quandoround evoluide iparaj necessita-se que
+todoj-quourumtenhaumaintersecçãonãonula
+com osi-quoruns
+===== PAGE 90 =====
+Fast-Paxos
+•no casonormal as mensagensda fase1b 
+indicamqueosacceptors nãovotaram
+naqueleround
+•assim, o coordenadorpodeescolherqualquer
+valor nafase2a
+•nestasituação, o coordenadorpodemandar
+umamensagemfase2a any e o protocolo
+entraemno modofast ouemum round fast
+===== PAGE 91 =====
+Fast-Paxos
+•quandoum acceptorrecebeumamensagem
+fase2a any, elepodetratara mensagemde 
+qualquerproposer, propondoum valor, como
+se fosse umamensagemcomumde fase2a 
+com essevalor
+•No entanto, elepodeexecutarsuaaçãoround 
+iphase 2bapenasumavez, paraum valor 
+único.
+--- textos extraidos de imagens (OCR) ---
+Fast-Paxos
+• quando um acceptor recebe uma mensagem
+fase 2a any, ele pode tratar a mensagem de
+qualquer proposer, propondo um valor, como
+se fosse uma mensagem comum de fase 2a
+com esse valor
+• No entanto, ele pode executar sua ação round
+i phase 2b apenas uma vez, para um valor
+único.
+===== PAGE 92 =====
+Padrãoclássico
+P_leader
+A1
+A2
+Fase1 Fase2
+P
+C
+accepted(A)L1
+exec
+--- textos extraidos de imagens (OCR) ---
+P
+P_leader
+A1
+A2
+L1
+Padrão clássico
+7
+Fase 1
+Fase 2
+//
+•
+exec
+accepted(A)
+===== PAGE 93 =====
+Padrãoclássico
+P_leader
+A1
+A2
+Fase1
+Fase2
+P
+C
+accepted(A)L1
+exec
+--- textos extraidos de imagens (OCR) ---
+Fase 1
+Padrão clássico
+5
+P
+Fase 2
+P_leader
+//
+A1
+A2
+•
+exec
+L1
+accepted(A)
+===== PAGE 94 =====
+Variante–Fast Paxos
+P_leader
+A1
+A2
+Fase1
+P
+C
+accepted(A)L1
+?
+P2 any P2a
+exec
+--- textos extraidos de imagens (OCR) ---
+P
+P_leader
+A1
+A2
+L1
+Variante - Fast Paxos
+Fase 1
+?!
+P2 any
+P2a
+•
+exec
+accepted(A)
+===== PAGE 95 =====
+Variante–Fast Paxos
+P_leader
+A1
+A2
+Fase1
+P
+C
+accepted(A)L1
+?
+P2 any P2a
+accepted(A)
+P2a
+exec
+ exec
+--- textos extraidos de imagens (OCR) ---
+P
+P_leader
+A1
+A2
+L1
+Variante - Fast Paxos
+Fase 1
+?
+P2 any
+P2a
+P2a
+exec
+accepted(A)
+exec
+accepted(A)
+===== PAGE 96 =====
+Variante–Fast Paxos
+P_leader
+A1
+A2
+Fase1
+P
+C
+accepted(A)L1
+?
+P2 any
+accepted(A)
+P2a
+exec
+P'
+C’
+--- textos extraidos de imagens (OCR) ---
+C'
+P'
+P
+P_leader
+A1
+A2
+L1
+Variante - Fast Paxos
+Fase 1
+?
+P2 any
+•
+exec
+accepted(A)
+accepted(A)
+===== PAGE 97 =====
+Variante–Fast Paxos
+P_leader
+A1
+A2
+Fase1
+P
+C
+accepted(A)L1
+?
+P2 any
+accepted(A)
+P2a
+exec
+P2a
+exec
+P'
+C’
+--- textos extraidos de imagens (OCR) ---
+C'
+P'
+P
+P_leader
+A1
+A2
+L1
+Variante - Fast Paxos
+Fase 1
+?
+P2 any
+pal/
+P2a
+exec
+accepted(A)
+exec
+accepted(A)
+•
+===== PAGE 98 =====
+Fast-Paxos
+•Rounds sãoclassificadosemfast e classic
+•Quoruns
+–Conjuntosde processoscujaparticipaçãopermite
+a escolhade um valor
+–Quorunssãoclassificadosemfast e classic 
+dependendose round éfast ouclassic
+--- textos extraidos de imagens (OCR) ---
+Fast-Paxos
+• Rounds são classificados em fast e classic
+• Quoruns
+- Conjuntos de processos cuja participação permite
+a escolha de um valor
+- Quoruns são classificados em fast e classic
+dependendo se round é fast ou classic
+===== PAGE 99 =====
+Fast-Paxos
+•Quoruns
+–Quaisquerdoisquorunstem intersecçãonãonula
+–A intersecçãode quaisquerdoisfast quorunse 
+qualqueroutro quorum énãonula
+--- textos extraidos de imagens (OCR) ---
+Fast-Paxos
+• Quoruns
+- Quaisquer dois quoruns tem intersecção não nula
+- A intersecção de quaisquer dois fast quoruns e
+qualquer outro quorum é não nula
+Quorum Assumption For all balnums k and m:
+1. The intersection of any k-quorum and any m-quorum is non-
+empty.
+2. If k is a fast balnum, then the intersection of any two k-quorums
+and any m-quorum is non-empty. More precisely:
+V Q1, Q2 E Quorum(k), R E Quorum(m) :
+===== PAGE 100 =====
+Generalized-Paxos
+•Fast-Paxos
+–Ao permitir que acceptors recebam valores de 
+diferentes proposers pode aumentar a colisão
+•Colisão é a proposta de diferentes valores na mesma 
+rodada
+–Como diminuir colisões ?
+--- textos extraidos de imagens (OCR) ---
+Generalized-Paxos
+• Fast-Paxos
+- Ao permitir que acceptors recebam valores de
+diferentes proposers pode aumentar a colisão
+• Colisão é a proposta de diferentes valores na mesma
+rodada
+- Como diminuir colisões ?
+===== PAGE 101 =====
+Generalized-Paxos
+•Fast-Paxos
+–Como diminuir colisões ?
+–Identificar valores independentes, ou seja, cuja 
+ordem de decisão não afeta a consistência da 
+aplicação
+–Assim, valores de ambos quoruns poderiam ser 
+decididos –evita o conflito
+--- textos extraidos de imagens (OCR) ---
+Generalized-Paxos
+• Fast-Paxos
+— Como diminuir colisões ?
+- Identificar valores independentes, ou seja, cuja
+ordem de decisão não afeta a consistência da
+aplicação
+- Assim, valores de ambos quoruns poderiam ser
+decididos - evita o conflito
+===== PAGE 102 =====
+Mencius
+•Líder pode ser gargalo
+–líder rotativo
+•Espaço de slots previamente diidido entre 
+líderes
+•Cada líder propõe em seu slot
+–Não há colisão
+–usa somente mensagens de fase 2  !
+--- textos extraidos de imagens (OCR) ---
+Mencius
+• Líder pode ser gargalo
+- líder rotativo
+• Espaço de slots previamente diidido entre
+líderes
+• Cada líder propõe em seu slot
+- Não há colisão
+— usa somente mensagens de fase 2 !
+===== PAGE 103 =====
+Egalitarian Paxos
+•Não há lider coordenador
+•Todos tem papel igual
+–Lideres das propostas que chegam a eles
+--- textos extraidos de imagens (OCR) ---
+Egalitarian Paxos
+• Não há lider coordenador
+• Todos tem papel igual
+— Lideres das propostas que chegam a eles
+===== PAGE 104 =====
+Egalitarian Paxos
+--- textos extraidos de imagens (OCR) ---
+Phase 1: Establish ordering constraints
+Replica L on receiving Request (y) from a client
+becomes the designated leader for command y (steps
+2, 3 and 4 executed atomically):
+1: increment instance number i_ + i_+1
+(InterfLy is the set of instances l.j such that the
+command recorded in cmds_[Q|[j] interferes w/ y}
+2: seq, + 1+ max ({cmdsz[Q|[/].seq |
+e.je InterfLy}U{0))
+3: deps, + InteriLy
+4: cmds_[L][ic] + (7, seq depsy,pre-accepted)
+5: send PreAccepty, segy, deps.,,L.ir) to all other
+replicas in F, where F is a fast quorum that
+includes L
+Any replica R, on receiving
+PreAccept(y,seqy,depsy,L.i) (steps 6, 7 and 8
+executed atomically):
+6: update seq, + max({seq.)U{1 + cmds.[01|/].seq
+(e.j e InterfRy))
+7: update deps, + deps, UInterfR,y
+8: cmds[L][i] + (y,seqy, depsy, pre-accepted)
+9: reply PreAcceptOK(y, segy, depsy, L.i) to L
+Replica L (command leader for y), on receiving at
+least _N/2| PreAcceptOK responses:
+10: if received PreAcceptOK's from all replicas in
+F\(L), with seq, and deps, the same in all
+replies (for some fast quorum F) then
+11: run Commit phase for (7,seqy depsy) at Li
+12: else
+13:
+14:
+update deps, + Union(deps, from all replies)
+update seq, + max({seg, of all replies)
+15: run Paxos-Accept phase for (7,seq, deps.,) at L.i
+then
+Fast
+Path
+else
+Slow
+Path
+Phase 2: Paxos-Accept
+Command leader L, for (y, segy, depsy) at instance
+L.i:
+16: cds. [L][i] + (%,segy,depsy, accepted)
+17: send Accept (y, segy, deps,, L.i) to at least [N/2]
+other replicas
+Any replica R, on receiving
+Accept(y, segy, depsy,L.i):
+18: cmds[L][i] + (y,seqdepsy,accepted)
+19: reply AcceptOK(y,L.i) to L
+Command leader L, on receiving at least [N/2]
+AcceptOK's:
+20: run Commit phase for (7, seqy, deps.,) at L.i
+Commit
+Command leader L, for (y, seqy, deps.) at instance
+L.i:
+21: cds_[L][] + (7,segy, depsy, committed)
+22: send commit notification for y to client
+23: send Commit(y, seqy, depsy, L.i) to all other
+replicas
+Any replica R, on receiving
+Commit(y, seqy, depsy, L.i):
+24: cdsq[L][- (y,seqy deps,, committed)
+===== PAGE 105 =====
+Egalitarian Paxos
+--- textos extraidos de imagens (OCR) ---
+Phase 1: Establish ordering constraints
+Replica L on receiving Request (y) from a client
+becomes the designated leader for command y (steps
+2, 3 and 4 executed atomically):
+1: increment instance number i_ +iz+1
+(InterfLy is the set of instances Q.j such that the
+command recorded in cmds_[Q|[j] interferes w/ y}
+2: seq, + 1+ max ({cmdsz[Q1[j].seq |
+Q.je InterfLy}U {0})
+3: deps, InteriLy
+4: cmds_[L][iz] + (7,seqy,depsy,pre-accepted)
+5: send PreAccepty, seqy,depsy, L.ir) to all other
+replicas in F, where J is a fast quorum that
+includes L
+Phase 2: |
+Command leader L, for
+L.i:
+16: cmds¿[L][i] + (y,se
+17: send Accepty, seqy
+other replicas
+Any replica R, on receiv
+Accepty segy deps,L.
+18: cmdse[L][i] = (7,ser
+19: reply AcceptOK(y,L
+Any replica R, on receiving
+PreAccepty,seqy,deps, L.i) (steps 6, 7 and 8
+executed atomically):
+6: update segy +max({seqy)Uf1+cmds.[@1[/].seq
+le.je InterfRy))
+7: update deps., + deps., UInterfR,y
+8: cmdsp[L][] + (y, seqy, depsy,pre-accepted)
+9: reply PreAcceptOK (y, seqy, deps,,L.i) to L
+Command leader L, on
+AcceptOK's:
+20: run Commit phase fi
+Commit
+J. I Dam
+===== PAGE 106 =====
+Egalitarian Paxos
+--- textos extraidos de imagens (OCR) ---
+-
+includes L
+Any replica R, on receiving
+PreAccept(y,segy,depsy, L.i) (steps 6, 7 and 8
+executed atomically):
+6: update seqy + max({seqy) + cmdsrl@|[j].seq
+(e.j e IntertRy))
+7: update deps, + deps., UInterfRy
+8: cmds|L]|i] + (y, seqy, depsy, pre-accepted)
+9: reply PreAcceptOK(y, seqy, depsy, L.i) to L
+Command leader L, on receiving at least [N/2]
+AcceptOK's:
+20: run Commit hase for (7,seg, deps) at Li
+Commit
+Command leader L, for (7, seq, deps,) at instance
+Replica L (command leader for y), on receiving at
+least _N/2_ PreAcceptOK responses:
+10: if received PreAcceptOK's from all replicas in
+F\(L), with seq, and deps., the same in all
+replies (for some fast quorum F) then
+11: run Commit phase for (7, seqy, depsy) at L.i
+12: else
+13:
+14:
+15:
+update deps, - Union(deps, from all replies)
+update seg, + max ({seq, of all replies))
+run Paxos-Accept phase for (y,seqy, depsy) at L.i
+then
+Fast
+Path
+else
+Slow
+Path
+L.i:
+22: send commit notification for y to client
+23: send Commit (%, seqy, deps.,, L.i) to all other
+replicas
+Any replica R, on receiving
+Commit(y, segy, depsy, L.i):
+24: cmds [L][i] < (y,seqy, depsy, committed)
+Figure 2: The basic Egalitarian Paxos protocol for choosing commands.
+===== PAGE 107 =====
+Egalitarian Paxos
+--- textos extraidos de imagens (OCR) ---
+Phase 1: Establish ordering constraints
+Replica L on receiving Request(y) from a client
+becomes the designated leader for command y (steps
+2, 3 and 4 executed atomically):
+1: increment instance number i_ + i_+1
+(InterfLy is the set of instances Q.j such that the
+command recorded in cmds_[Q|[j] interferes w/ y}
+2: seg, + 1+ max ({cmds.@11/).seq|
+e.j E InterfLy}U {0})
+3: deps, + InteriLy
+4: cmds_[L][iz] + (7, seqy,depsy, pre-accepted)
+5: send PreAccepty, seqy, deps.,, L.ir) to all other
+replicas in F, where J is a fast quorum that
+includes L
+Phase 2: Paxos-Accept
+Command leader L, for (y, seqy, depsy) at instance
+L.i:
+16: cmds_[L][i] + (7,seq depsy, accepted)
+17: send Accept(y,seqy, deps,,L.i) to at least |N/2]
+other replicas
+Any replica R, on receiving
+Accept (y, seqy, deps,,L.i):
+18: cmdsp[L]|i] < (y,seqy,depsy, accepted)
+19: reply AcceptOK(y, L.i) to L
+Any replica R, on receiving
+PreAccepty,seg,deps,, Li) (steps 6, 7 and 8
+executed atomically):
+6: update seqy + max({seqy)U{1 + cmds.|01[/l.seq
+(e.je InterfR,y))
+7: update deps, + deps, UInterfRy
+8: cmdsp[L][] + (y, seqy, deps, pre-accepted)
+9: reply PreAcceptOK (y, seq,,deps, Li) to L
+Command leader L, on receiving at least |N/2]
+AcceptOK's:
+20: run Commit phase for (y, seqy, deps.) at L.i
+Replica L (command leader for y), on receiving at
+least _N/2 PreAcceptOK responses:
+10: if received PreAcceptOK's from all replicas in
+F\(L}, with seq, and deps, the same in all
+replies (for some fast quorum F) then
+then
+Fast
+Path
+Commit
+Command leader L, for (y, seq,,deps.) at instance
+L.i:
+21: cmds.[L][i] + (y,seqy,deps,committed)
+22: send commit notification for y to client
+23: send Commit(y, seqy, depsy, L.i) to all other
+replicas
+===== PAGE 108 =====
+Fimde slides sobre
+Paxose relacionados
+--- textos extraidos de imagens (OCR) ---
+Fim de slides sobre
+Paxos e relacionados
+===== PAGE 109 =====
+Raft
+Many slides from Diego Ongaro& John Ousterhoutpresentation: 
+(http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+--- textos extraidos de imagens (OCR) ---
+Raft
+Many slides from Diego Ongaro & John Ousterhout presentation:
+(http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 110 =====
+“ThedirtylittlesecretoftheNSDIcommunityisthatatmostfive
+peoplereally,trulyunderstandeverypartofPaxos;-).”–NSDI
+reviewer
+“TherearesignificantgapsbetweenthedescriptionofthePaxos
+algorithmandtheneedsofareal-worldsystem…thefinalsystem
+willbebasedonanunprovenprotocol.”–Chubbyauthors
+PaxosLimitations
+===== PAGE 111 =====
+•Replicated log Þreplicated state machine
+–All servers execute same commands in same order
+•Consensus module ensures proper log replication
+•System makes progress as long as any majority of servers are up
+•Failure model: fail-stop (not Byzantine), delayed/lost messages
+Replicated State Machines
+x¬3y¬2x¬1z¬6
+Log
+Consensus
+Module State Machine
+Log Log
+Servers
+Clients
+x1
+y2
+z6
+x¬3y¬2x¬1z¬6
+x1
+y2
+z6
+x¬3y¬2x¬1z¬6
+x1
+y2
+z6
+z¬6
+Consensus
+Module State Machine
+Consensus
+Module State Machine
+===== PAGE 112 =====
+Designing for understandability
+•Main objective of RAFT
+–Whenever possible, select the alternative that is 
+the easiest to understand
+•Techniques that were used include
+–Dividing problems into smaller problems
+–Reducing the number of system states to consider
+--- textos extraidos de imagens (OCR) ---
+Designing for understandability
+• Main objective of RAFT
+- Whenever possible, select the alternative that is
+the easiest to understand
+• Techniques that were used include
+- Dividing problems into smaller problems
+- Reducing the number of system states to consider
+===== PAGE 113 =====
+1.Leader election
+–Select one of the servers to act as cluster leader
+–Detect crashes, choose new leader
+2.Log replication (normal operation)
+–Leader takes commands from clients, appends them to its log
+–Leader replicates its log to other servers (overwriting 
+inconsistencies)
+3.Safety
+–Only a server with an up-to-date log can become leader
+Raft Overview
+===== PAGE 114 =====
+Raft basics: the servers
+•A RAFT cluster consists of several servers
+–Typically five
+•Each server can be in one of three states
+–Leader
+–Follower
+–Candidate(to be the new leader)
+•Followers are passive:
+–Simply reply to requests coming from their leader
+--- textos extraidos de imagens (OCR) ---
+Raft basics: the servers
+• A RAFT cluster consists of several servers
+- Typically five
+• Each server can be in one of three states
+- Leader
+- Follower
+- Candidate (to be the new leader)
+• Followers are passive:
+— Simply reply to requests coming from their leader
+===== PAGE 115 =====
+Server states
+--- textos extraidos de imagens (OCR) ---
+Server states
+starts up
+times out,
+new election
+times out,
+starts election
+Follower
+receives votes from
+majority of servers
+Candidate
+Leader
+discovers current
+leader or new term
+discovers server
+with higher term
+===== PAGE 116 =====
+Raft basics: terms (I)
+•Epochs of arbitrary length
+–Start with the election of a leader
+–End when
+•Leader becomes unavailable
+•No leader can be selected (split vote) 
+•Different servers may observe transitions 
+between terms at different times or even miss 
+them
+--- textos extraidos de imagens (OCR) ---
+Raft basics: terms (1)
+• Epochs of arbitrary length
+- Start with the election of a leader
+- End when
+• Leader becomes unavailable
+• No leader can be selected (split vote)
+• Different servers may observe transitions
+between terms at different times or even miss
+them
+===== PAGE 117 =====
+Raft basics: terms (II)
+--- textos extraidos de imagens (OCR) ---
+Raft basics: terms (II)
+term 1
+term 2
+t3
+term 4
+terms
+election normal
+operation
+no emerging
+leader
+===== PAGE 118 =====
+Raft basics: RPC
+•Servers communicate through idempotent RPCs
+•RequestVote
+–Initiated by candidates during elections
+•AppendEntry: Initiated by leaders to
+–Replicate log entries
+–Provide a form of heartbeat
+•Empty AppendEntry( ) calls
+--- textos extraidos de imagens (OCR) ---
+Raft basics: RPC
+• Servers communicate through idempotent RPCs
+• RequestVote
+- Initiated by candidates during elections
+• AppendEntry: Initiated by leaders to
+- Replicate log entries
+- Provide a form of heartbeat
+• Empty AppendEntry() calls
+===== PAGE 119 =====
+Leader elections
+•Servers start being followers
+•Remain followers as long as they receive valid 
+RPCs from a leader or candidate
+•When a follower receives no communication 
+over a period of time (the election timeout), it 
+starts an election to pick a new leader
+--- textos extraidos de imagens (OCR) ---
+Leader elections
+• Servers start being followers
+• Remain followers as long as they receive valid
+RPCs from a leader or candidate
+• When a follower receives no communication
+over a period of time (the election timeout), it
+starts an election to pick a new leader
+===== PAGE 120 =====
+1
+1 1
+1 1
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+--- textos extraidos de imagens (OCR) ---
+S1
+$5 g
+SA J
+152
+S3
+Follower
+Candidate
+Leader
+===== PAGE 121 =====
+1
+1 1
+1 2
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+ReqVote
+(2)
+ReqVote(2)
+ReqVote
+(2)
+ReqVote
+(2)
+S3 timeouts, switch to candidate state,
+increment term, vote itself as a leader and ask everyone else to confirm
+--- textos extraidos de imagens (OCR) ---
+S5
+ReqVote (2)
+ReqVote (2)
+S2
+ReqVote (2)
+ReqVote (2)
+Follower
+S4
+2
+S3
+• Candidate
+Leader
+S3 timeouts, switch to candidate state,
+increment term, vote itself as a leader and ask everyone else to confirm
+===== PAGE 122 =====
+2
+1 1
+1 2
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+ReqVote
+(2)
+ReqVote
+(2) ReqVote
+(2)
+ReqVote
+(2)
+Concurrently S1 timeouts, switch to candidate state,
+increment term, vote itself as a leader and ask everyone else to confirm
+--- textos extraidos de imagens (OCR) ---
+S1
+ReqVote (2)
+2
+ReqVote(2)
+S5
+ReqVote (2)
+ReqVote (2)
+S2
+S4
+1
+2
+S3
+Follower
+• Candidate
+Leader
+Concurrently S1 timeouts, switch to candidate state,
+increment term, vote itself as a leader and ask everyone else to confirm
+===== PAGE 123 =====
+2
+2 2
+2 2
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+Granted
+Granted
+S4, S5 grant vote to S1
+S2 grants vote to S3
+--- textos extraidos de imagens (OCR) ---
+S5
+S1
+Granted
+2
+2
+Granted
+S4
+2
+2
+S3
+S4, S5 grant vote to S1
+S2 grants vote to S3
+S2
+Follower
+Candidate
+Leader
+===== PAGE 124 =====
+2
+2 2
+2 2
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+Denied
+Denied
+Denied
+--- textos extraidos de imagens (OCR) ---
+S5
+2
+S4
+S1
+2
+Denied
+Denied
+2
+Denied
+S2
+2
+S3
+Follower
+Candidate
+Leader
+===== PAGE 125 =====
+2
+2 2
+2 2
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+Denied
+Denied
+Denied
+Denied
+Denied
+Neither candidate gets majority.
+After a random delay between 150-300ms try again.
+--- textos extraidos de imagens (OCR) ---
+2
+Denied
+S5
+2
+Denied
+Denied
+2
+S2
+S4
+Denied
+2
+2
+S3
+Follower
+• Candidate
+Leader
+Neither candidate gets majority.
+After a random delay between 150-300ms try again.
+===== PAGE 126 =====
+3
+2 2
+2 2
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+ReqVote
+(3)
+ReqVote
+(3) ReqVote
+(3)
+ReqVote
+(3)
+S1 initiates another election for term 3.
+--- textos extraidos de imagens (OCR) ---
+S1
+ReqVote (3)
+ReqVote (3)
+S5
+2
+ReqVote (3)
+ReqVote (3)
+2
+S2
+S4
+2
+2
+S3
+S1 initiates another election for term 3.
+Follower
+Candidate
+Leader
+===== PAGE 127 =====
+3
+3 3
+3 3
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+Granted
+Granted
+Granted
+Granted
+Everyone grants the vote to S1
+--- textos extraidos de imagens (OCR) ---
+S5
+S1
+Granted
+Granted
+3
+Granted
+Granted
+S4
+3
+3
+S3
+Everyone grants the vote to S1
+S2
+Follower
+Candidate
+Leader
+===== PAGE 128 =====
+3
+3 3
+3 3
+S1
+S5 S2
+S3S4
+Follower
+Candidate
+Leader
+Granted
+Granted
+Granted
+Granted
+S1 becomes leader for term 3, 
+and the others become followers.
+--- textos extraidos de imagens (OCR) ---
+S5
+S1
+Granted
+Granted
+3
+Granted
+S2
+Granted
+S4
+3
+3
+S3
+S1 becomes leader for term 3,
+and the others become followers.
+Follower
+Candidate
+Leader
+===== PAGE 129 =====
+Log replication
+•Leaders
+–Accept client commands
+–Append them to their log (new entry)
+–Issue AppendEntryRPCs in parallel to all followers
+–Apply the entry to their state machine once it has 
+been safely replicated
+•Entry is then committed
+--- textos extraidos de imagens (OCR) ---
+Log replication
+• Leaders
+- Accept client commands
+- Append them to their log (new entry)
+— Issue AppendEntry RPCs in parallel to all followers
+- Apply the entry to their state machine once it has
+been safely replicated
+• Entry is then committed
+===== PAGE 130 =====
+A client sends a request
+•Leader stores request on its log and forwards it to 
+its followers
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+--- textos extraidos de imagens (OCR) ---
+A client sends a request
+Log
+Client
+State
+machine
+Log
+Log
+State
+machine
+State
+machine
+• Leader stores request on its log and forwards it to
+its followers
+===== PAGE 131 =====
+The followers receive the request
+•Followers store the request on their logs and 
+acknowledge its receipt
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+--- textos extraidos de imagens (OCR) ---
+The followers receive the request
+Log
+Client
+State
+machine
+Log
+Log
+State
+machine
+State
+machine
+• Followers store the request on their logs and
+acknowledge its receipt
+===== PAGE 132 =====
+The leader tallies followers' ACKs
+•Once it ascertains the request has been processed by a 
+majorityof the servers, it updates its state machine
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+--- textos extraidos de imagens (OCR) ---
+The leader tallies followers' ACKs
+Log
+Client
+State
+machine
+•
+Log
+Log
+State
+machine
+State
+machine
+• Once it ascertains the request has been processed by a
+majority of the servers, it updates its state machine
+===== PAGE 133 =====
+The leader tallies followers' ACKs
+•Leader's heartbeats convey the news to its 
+followers: they update their state machines 
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+--- textos extraidos de imagens (OCR) ---
+The leader tallies followers' ACKs
+Log
+Client
+State
+machine
+Log
+Log
+State
+machine
+State
+machine
+• Leader's heartbeats convey the news to its
+followers: they update their state machines
+===== PAGE 134 =====
+Log organization
+Colors
+identify
+terms
+--- textos extraidos de imagens (OCR) ---
+Log organization
+1 2 3 4 5 6 7 8
+log index
+leader
+X3V-1/39x=2x30
+K231:2/39/x322307/1235/124
+1
+1
+x+3|y+1
+Colors
+identify
+terms
+followers
+3, 3
+committed entries
+===== PAGE 135 =====
+Handling slow followers ,…
+•Leader reissues the AppendEntry RPC
+–They are idempotent
+--- textos extraidos de imagens (OCR) ---
+Handling slow followers ,...
+• Leader reissues the AppendEntry RPC
+- They are idempotent
+===== PAGE 136 =====
+Committed entries
+•Guaranteed to be both
+–Durable
+–Eventually executed by all the available state machine
+•Committing an entry also commits all previous 
+entries
+–All AppendEntryRPCs—including heartbeats—include 
+the index of its most recently committed entry
+--- textos extraidos de imagens (OCR) ---
+Committed entries
+• Guaranteed to be both
+- Durable
+- Eventually executed by all the available state machine
+• Committing an entry also commits all previous
+entries
+- All AppendEntry RPCs—including heartbeats—include
+the index of its most recently committed entry
+===== PAGE 137 =====
+Why?
+•Raft commits entries in strictly sequential order
+–Requires followers to accept log entry appends in 
+the same sequential order
+•Cannot "skip" entries
+Greatly simplifies the protocol
+--- textos extraidos de imagens (OCR) ---
+Why?
+• Raft commits entries in strictly sequential order
+— Requires followers to accept log entry appends in
+the same sequential order
+• Cannot "skip" entries
+Greatly simplifies the protocol
+===== PAGE 138 =====
+Raft log matching property
+•If two entries in different logs have the same 
+index and term
+–These entries store the same command
+–All previous entriesin the two logs are identical
+--- textos extraidos de imagens (OCR) ---
+Raft log matching property
+• If two entries in different logs have the same
+index and term
+— These entries store the same command
+- All previous entries in the two logs are identical
+x=3/y1/y=9x72x=0/x=xi5x34)
+X=3451
+===== PAGE 139 =====
+Safety
+•Two main questions
+1.What if the log of a new leader did not 
+contain all previously committed entries?
+–Must impose conditions on new leaders
+2.How to commit entries from a previous term?
+–Must tune the commit mechanism
+--- textos extraidos de imagens (OCR) ---
+Safety
+• Two main questions
+1. What if the log of a new leader did not
+contain all previously committed entries?
+- Must impose conditions on new leaders
+2. How to commit entries from a previous term?
+- Must tune the commit mechanism
+===== PAGE 140 =====
+Election restriction (I)
+•The log of any new leader mustcontain all 
+previously committed entries
+–Candidates include in their  RequestVoteRPCs 
+information about the state of their log
+–Before voting for a candidate, servers check that 
+the log of the candidate is at least as up to date as 
+their own log.
+•Majority rule does the rest
+===== PAGE 141 =====
+Election restriction (II)
+Servers holding
+the last committed
+log entry
+Servers having 
+elected the
+new leader
+Two majorities of the same cluster mustintersect
+--- textos extraidos de imagens (OCR) ---
+Election restriction (II)
+Servers holding
+the last committed
+log entry
+Servers having
+elected the
+new leader
+Two majorities of the same cluster must intersect
+===== PAGE 142 =====
+Committing entries from previous term
+•A leader cannot conclude that an entry from a 
+previous term is committed even if stored on a 
+majority of servers.
+•Leader should never commits log entries from 
+previous terms by counting replicas
+•Should only do it  for entries from the current term
+•Once it has been able to  do that  for one entry, all 
+prior entries are committed indirectly
+===== PAGE 143 =====
+Committing entries from previous term
+S1 is leader and 
+partially replicates the 
+log entry at index 2.
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+S1
+S2
+12
+112
+12
+S4
+S5
+1
+(a)
+S1 is leader and
+partially replicates the
+log entry at index 2.
+===== PAGE 144 =====
+Committing entries from previous term
+S1 crashes; S5 is elected leader for term 
+3 with votes from S3, S4, and itself, and 
+accepts a different entry at log index 2.
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+12
+1 2
+S1
+12
+12
+S2
+12
+12
+53 |
+S4
+11
+S5
+(a)
+(b)
+S1 crashes; S5 is elected leader for term
+3 with votes from S3, S4, and itself, and
+accepts a different entry at log index 2.
+===== PAGE 145 =====
+Committing entries from previous term
+S5 crashes; S1 restarts, 
+is elected leader, and 
+continues replication
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+12
+1 2
+S1
+12
+12
+S2
+12
+12
+53 1
+1
+S4
+1 2 3
+12.4
+12
+(a)
+13
+(b)
+13
+(c)
+S5 crashes; S1 restarts,
+is elected leader, and
+continues replication
+===== PAGE 146 =====
+Committing entries from previous term
+S1 crashes, S5 is elected leader (with 
+votes from S2, S3, and S4) and overwrites 
+the entry with its own entry from term 3.
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+12
+S1
+12
+S2
+12
+53 1
+S4
+11
+1 2
+12
+12
+1
+1
+3
+(a)
+(b)
+1 2 3
+12.4
+12
+12
+1
+3
+(c)
+123
+13
+13:
+13
+1
+: 3
+1
+3
+(d)
+S1 crashes, S5 is elected leader (with
+votes from S2, S3, and S4) and overwrites
+the entry with its own entry from term 3.
+===== PAGE 147 =====
+Committing entries from previous term
+However, if S1 replicates an entry from its current 
+term on a majority of the servers before crashing, as 
+this entry is committed (S5 cannot win an election).
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+12
+S1
+12
+S2
+12
+S3 1
+S4
+1
+1 2
+12
+12
+1
+1
+3
+(a)
+(b)
+1 2 3
+12.4
+12
+12
+1
+13
+(c)
+123
+13
+13:
+13
+13
+1
+3
+(d)
+1 2 3
+124
+1 214
+124:
+1
+3
+(e)
+However, if S1 replicates an entry from its current
+term on a majority of the servers before crashing, as
+this entry is committed (S5 cannot win an election).
+===== PAGE 148 =====
+Summary
+•Consensus key building block in distributed 
+systems
+•Raft similar to Paxos
+•Raft arguably easier to understand than Paxos
+–It separates stages which reduces the algorithm 
+state space
+–Provides a more detailed implementation
+--- textos extraidos de imagens (OCR) ---
+Summary
+• Consensus key building block in distributed
+systems
+• Raft similar to Paxos
+• Raft arguably easier to understand than Paxos
+— It separates stages which reduces the algorithm
+state space
+- Provides a more detailed implementation
+===== PAGE 149 =====
+149
+Assumptions
+lFailures
+l“Fail Stop” assumption
+-When a node fails, it ceases to function entirely.
+-May resume normal operation when restarted.
+lMessages
+-May be lost.
+-May be duplicated.
+-May be delayed (and thus reordered).
+-May notbe corrupt.
+lStable Storage
+--- textos extraidos de imagens (OCR) ---
+Assumptions
+• Failures
+• "Fail Stop" assumption
+- When a node fails, it ceases to function entirely.
+- May resume normal operation when restarted.
+• Messages
+- May be lost.
+- May be duplicated.
+- May be delayed (and thus reordered).
+- May not be corrupt.
+• Stable Storage
+149

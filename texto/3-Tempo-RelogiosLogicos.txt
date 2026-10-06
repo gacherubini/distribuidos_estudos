@@ -1,0 +1,2038 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+RelógiosLógicos
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Relógios Lógicos
+Fernando Luís Dotti - PUCRS
+PUCRS POLIT
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Tempo
+n2 aspectosimportantes-diferentes
+n Sobreo tempo necessárioparaocorrênciade 
+açõesdo sistema
+n Sincronia
+n Assincronia
+n Sincroniaparcial
+n Sobrea disponibilidadede informaçãotemporal 
+associadaa eventosdo sistema
+n Este éo foconestaapresentação
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógios Lógicos
+n Lamportobserva a importância da 
+ordem relativa entre os eventos de 
+um sistema
+e não necessariamente 
+saber o tempo absoluto de
+cada evento  
+Operating R. Stockton Gaines 
+Systems Editor 
+Time, Clocks, and the 
+Ordering of Events in 
+a Distributed System 
+Leslie Lamport 
+Massachusetts Computer Associates, Inc. 
+The concept of one event happening before another 
+in a distributed system is examined, and is shown to 
+define a partial ordering of the events. A distributed 
+algorithm is given for synchronizing a system of logical 
+clocks which can be used to totally order the events. 
+The use of the total ordering is illustrated with a 
+method for solving synchronization problems. The 
+algorithm is then specialized for synchronizing physical 
+clocks, and a bound is derived on how far out of 
+synchrony the clocks can become. 
+Key Words and Phrases: distributed systems, 
+computer networks, clock synchronization, multiprocess 
+systems 
+CR Categories: 4.32, 5.29 
+Introduction 
+The concept of time is fundamental to our way of 
+thinking. It is derived from the more basic concept of 
+the order in which events occur. We say that something 
+happened at 3:15 if it occurred after our clock read 3:15 
+and before it read 3:16. The concept of the temporal 
+ordering of events pervades our thinking about systems. 
+For example, in an airline reservation system we specify 
+that a request for a reservation should be granted if it is 
+made before the flight is filled. However, we will see that 
+this concept must be carefully reexamined when consid- 
+ering events in a distributed system. 
+General permission to make fair use in teaching or research of all 
+or part of this material is granted to individual readers and to nonprofit 
+libraries acting for them provided that ACM's copyright notice is given 
+and that reference is made to the publication, to its date of issue, and 
+to the fact that reprinting privileges were granted by permission of the 
+Association for Computing Machinery. To otherwise reprint a figure, 
+table, other substantial excerpt, or the entire work requires specific 
+permission as does republication, or systematic or multiple reproduc- 
+tion. 
+This work was supported by the Advanced Research Projects 
+Agency of the Department of Defense and Rome Air Development 
+Center. It was monitored by Rome Air Development Center under 
+contract number F 30602-76-C-0094. 
+Author's address: Computer Science Laboratory, SRI Interna- 
+tional, 333 Ravenswood Ave., Menlo Park CA 94025. 
+© 1978 ACM 0001-0782/78/0700-0558 $00.75 
+558 
+A distributed system consists of a collection of distinct 
+processes which are spatially separated, and which com- 
+municate with one another by exchanging messages. A 
+network of interconnected computers, such as the ARPA 
+net, is a distributed system. A single computer can also 
+be viewed as a distributed system in which the central 
+control unit, the memory units, and the input-output 
+channels are separate processes. A system is distributed 
+if the message transmission delay is not negligible com- 
+pared to the time between events in a single process. 
+We will concern ourselves primarily with systems of 
+spatially separated computers. However, many of our 
+remarks will apply more generally. In particular, a mul- 
+tiprocessing system on a single computer involves prob- 
+lems similar to those of a distributed system because of 
+the unpredictable order in which certain events can 
+occur. 
+In a distributed system, it is sometimes impossible to 
+say that one of two events occurred first. The relation 
+"happened before" is therefore only a partial ordering 
+of the events in the system. We have found that problems 
+often arise because people are not fully aware of this fact 
+and its implications. 
+In this paper, we discuss the partial ordering defined 
+by the "happened before" relation, and give a distributed 
+algorithm for extending it to a consistent total ordering 
+of all the events. This algorithm can provide a useful 
+mechanism for implementing a distributed system. We 
+illustrate its use with a simple method for solving syn- 
+chronization problems. Unexpected, anomalous behav- 
+ior can occur if the ordering obtained by this algorithm 
+differs from that perceived by the user. This can be 
+avoided by introducing real, physical clocks. We describe 
+a simple method for synchronizing these clocks, and 
+derive an upper bound on how far out of synchrony they 
+can drift. 
+The Partial Ordering 
+Most people would probably say that an event a 
+happened before an event b if a happened at an earlier 
+time than b. They might justify this definition in terms 
+of physical theories of time. However, if a system is to 
+meet a specification correctly, then that specification 
+must be given in terms of events observable within the 
+system. If the specification is in terms of physical time, 
+then the system must contain real clocks. Even if it does 
+contain real clocks, there is still the problem that such 
+clocks are not perfectly accurate and do not keep precise 
+physical time. We will therefore define the "happened 
+before" relation without using physical clocks. 
+We begin by defining our system more precisely. We 
+assume that the system is composed of a collection of 
+processes. Each process consists of a sequence of events. 
+Depending upon the application, the execution of a 
+subprogram on a computer could be one event, or the 
+execution of a single machine instruction could be one 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógios Lógicos
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Relógios Lógicos
+About logical clocks for distributed systems
+Michel RAYNAL
+IRISA
+Campus de Beaulieu
+35042 Rennes-Cédex, FRANCE
+raynal@irisa.fr
+Abstract
+Memory space and processor time are basic resources when executing a program. But beside this
+implementation aspect (this time resource is necessary but does not belong to the program semantics),
+the concept of time presents a mote fundamental facet in distributed systems namely causality relation
+between events. Put forward by Lamport in 1978, the logical nature of time is of primary importance
+when designing or analyzing distributed systems.
+This paper reviews three ways (linear time, vector
+time and matrix time) which have been proposed to capture causality between events of a distributed
+computation and which consequently allow to define logical time.
+Key words : distributed systems, causality, logical time, happened before, linear time, vector time,
+matrix time.
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Lamport’s: Time, Clocks, and …
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Lamport's: Time, Clocks, and ...
+• Relação "happened before" - "aconteceu antes" (→)
+- Se a e b são eventos em P1,
+onde a ocorre antes de b, então a → b.
+- Se a é o envio de uma mensagem em P1 e b sua recepção
+em Pz, então a → b.
+- se a →b eb → c, então a → c.
+- not(a → a)
+→ é uma ordem parcial irreflexiva no conjunto de
+eventos do sistema
+a→b é uma maneira de dizer que
+a pode ter efeito em b ou afetar causalmente b
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+p1 → p2 → p3 ...   : p1->p4
+q1 →  q2 → q3 ...  : q1->q7
+r1 →  r2 → r3 ...    : ri->ri+j
+Lamport’s: Time, Clocks, and …
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Lamport's: Time, Clocks, and ..
+Fig. I.
+A
+proce
+PATE
+process
+process
+p1→ p2 → p3...: p1->p4
+91→92→93. :91→>97
+r1 → r2→r3… : ri->ri+j
+Pz
+P1
+-
+" 4
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+p1 → p2 → p3 ...   : p1->p2..4
+q1 →  q2 → q3 ...  : q1->q2..7
+r1 →  r2 → r3 ...    : r1->r2..4
+p1 → q2, q2 → q3, 
+q3 → q4, q4 → r3 :   p1 → r3
+Lamport’s: Time, Clocks, and …
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+p1 → p2 → p3 ...   : p1->p2..4
+q1 →  q2 → q3 ...  : q1->q2..7
+r1 →  r2 → r3 ...    : r1->r2..4
+p1 → q2, q2 → q3, 
+q3 → q4, q4 → r3 :   p1 → r3
+p3 → q3 ? ou  q3 → p3 ?
+Lamport’s: Time, Clocks, and …
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+Fig. 3. 
+CY n¢ 
+8 8 8 
+c~! ~ ~iLql ~ .r 4 
+We now consider what it means for such a system of 
+clocks to be correct. We cannot base our definition of 
+correctness on physical time, since that would require 
+introducing clocks which keep physical time. Our defi- 
+nition must be based on the order in which events occur. 
+The strongest reasonable condition is that if an event a 
+occurs before another event b, then a should happen at 
+an earlier time than b. We state this condition more 
+formally as follows. 
+Clock Condition. For any events a, b: 
+if a---> b then C(a) < C(b). 
+Note that we cannot expect the converse condition to 
+hold as well, since that would imply that any two con- 
+current events must occur at the same time. In Figure 1, 
+p2 and p.~ are both concurrent with q3, so this would 
+mean that they both must occur at the same time as q.~, 
+which would contradict the Clock Condition because p2 
+-----> /93. 
+It is easy to see from our definition of the relation 
+"---~" that the Clock Condition is satisfied if the following 
+two conditions hold. 
+C 1. If a and b are events in process P~, and a comes 
+before b, then Ci(a) < Ci(b). 
+C2. If a is the sending of a message by process Pi 
+and b is the receipt of that message by process Pi, then 
+Ci(a) < Ci(b). 
+Let us consider the clocks in terms of a space-time 
+diagram. We imagine that a process' clock "ticks" 
+through every number, with the ticks occurring between 
+the process' events. For example, if a and b are consec- 
+utive events in process Pi with Ci(a) = 4 and Ci(b) = 7, 
+then clock ticks 5, 6, and 7 occur between the two events. 
+We draw a dashed "tick line" through all the like- 
+numbered ticks of the different processes. The space- 
+time diagram of Figure 1 might then yield the picture in 
+Figure 2. Condition C 1 means that there must be a tick 
+line between any two events on a process line, and 
+560 
+condition C2 means that every message line must cross 
+a tick line. From the pictorial meaning of--->, it is easy to 
+see why these two conditions imply the Clock Con- 
+dition. 
+We can consider the tick lines to be the time coordi- 
+nate lines of some Cartesian coordinate system on space- 
+time. We can redraw Figure 2 to straighten these coor- 
+dinate lines, thus obtaining Figure 3. Figure 3 is a valid 
+alternate way of representing the same system of events 
+as Figure 2. Without introducing the concept of physical 
+time into the system (which requires introducing physical 
+clocks), there is no way to decide which of these pictures 
+is a better representation. 
+The reader may find it helpful to visualize a two- 
+dimensional spatial network of processes, which yields a 
+three-dimensional space-time diagram. Processes and 
+messages are still represented by lines, but tick lines 
+become two-dimensional surfaces. 
+Let us now assume that the processes are algorithms, 
+and the events represent certain actions during their 
+execution. We will show how to introduce clocks into the 
+processes which satisfy the Clock Condition. Process Pi's 
+clock is represented by a register Ci, so that C~(a) is the 
+value contained by C~ during the event a. The value of 
+C~ will change between events, so changing Ci does not 
+itself constitute an event. 
+To guarantee that the system of clocks satisfies the 
+Clock Condition, we will insure that it satisfies conditions 
+C 1 and C2. Condition C 1 is simple; the processes need 
+only obey the following implementation rule: 
+IR1. Each process P~ increments Ci between any 
+two successive events. 
+To meet condition C2, we require that each message 
+m contain a timestamp Tm which equals the time at which 
+the message was sent. Upon receiving a message time- 
+stamped Tin, a process must advance its clock to be later 
+than Tin. More precisely, we have the following rule. 
+IR2. (a) If event a is the sending of a message m 
+by process P~, then the message m contains a timestamp 
+Tm= Ci(a). (b) Upon receiving a message m, process 
+Pi sets Ci greater than or equal to its present value and 
+greater than Tin. 
+In IR2(b) we consider the event which represents the 
+receipt of the message m to occur after the setting of C i. 
+(This is just a notational nuisance, and is irrelevant in 
+any actual implementation.) Obviously, IR2 insures that 
+C2 is satisfied. Hence, the simple implementation rules 
+IR l and IR2 imply that the Clock Condition is satisfied, 
+so they guarantee a correct system of logical clocks. 
+Ordering the Events Totally 
+We can use a system of clocks satisfying the Clock 
+Condition to place a total ordering on the set of all 
+system events. We simply order the events by the times 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+Estabelece uma relação entre eventos distribuídos 
+conforme a clock condition
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Lamport’s: Time, Clocks, and …
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Lamport's: Time, Clocks, and ...
+• Relógio lógico: associa um número para um evento
+• Relógio C, para cada P; :
+• Função C¡(a) para cada evento a em Pi
+• Condição do Relógio
+• para quaisquer eventos a, b:
+• Se a → b então C(a) < C(b)
+• C1. a e b são eventos em Pi,
+onde a ocorre antes de b,
+então Ci(a) < Ci(b)
+• C2. a é o envio de uma mensagem por Pi e
+b a recepção por Pj,
+então Ci(a) < C;(b)
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Lamport’s: Time, Clocks, and …
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Lamport's: Time, Clocks, and ...
+• Implementação
+| RI1. Cada processo P; incrementa C; entre
+quaisquer dois eventos consecutivos
+• RI2.
+• (a) Se a é o envio de uma mensagem m por Pi,
+então m contém Tm = C(a)
+- (b) Ao receber a mensagem m, P, atribui a G, um
+valor maior ou igual ao seu valor atual,
+sendo maior que Tm
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando
+process
+P
+process Q
+Pro
+process
+process R
+Relógios lógicos
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando
+process
+P
+process Q
+Pro
+process
+process R
+Relógios lógicos
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+1 11
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+P2
+process
+P
+1 process
+process R
+ce
+1
+i process
+Relógios lógicos
+1
+process R
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+1 1 1
+2
+3
+6
+2
+3
+4
+5
+2
+5
+66
+7
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+process
+P
+1 process
+P2
+Relógios lógicos
+process R
+słocess
+5
+4
+3
+3
+2
+2
+2
+1
+process R
+5
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+Fig. 3. 
+CY n¢ 
+8 8 8 
+c~! ~ ~iLql ~ .r 4 
+We now consider what it means for such a system of 
+clocks to be correct. We cannot base our definition of 
+correctness on physical time, since that would require 
+introducing clocks which keep physical time. Our defi- 
+nition must be based on the order in which events occur. 
+The strongest reasonable condition is that if an event a 
+occurs before another event b, then a should happen at 
+an earlier time than b. We state this condition more 
+formally as follows. 
+Clock Condition. For any events a, b: 
+if a---> b then C(a) < C(b). 
+Note that we cannot expect the converse condition to 
+hold as well, since that would imply that any two con- 
+current events must occur at the same time. In Figure 1, 
+p2 and p.~ are both concurrent with q3, so this would 
+mean that they both must occur at the same time as q.~, 
+which would contradict the Clock Condition because p2 
+-----> /93. 
+It is easy to see from our definition of the relation 
+"---~" that the Clock Condition is satisfied if the following 
+two conditions hold. 
+C 1. If a and b are events in process P~, and a comes 
+before b, then Ci(a) < Ci(b). 
+C2. If a is the sending of a message by process Pi 
+and b is the receipt of that message by process Pi, then 
+Ci(a) < Ci(b). 
+Let us consider the clocks in terms of a space-time 
+diagram. We imagine that a process' clock "ticks" 
+through every number, with the ticks occurring between 
+the process' events. For example, if a and b are consec- 
+utive events in process Pi with Ci(a) = 4 and Ci(b) = 7, 
+then clock ticks 5, 6, and 7 occur between the two events. 
+We draw a dashed "tick line" through all the like- 
+numbered ticks of the different processes. The space- 
+time diagram of Figure 1 might then yield the picture in 
+Figure 2. Condition C 1 means that there must be a tick 
+line between any two events on a process line, and 
+560 
+condition C2 means that every message line must cross 
+a tick line. From the pictorial meaning of--->, it is easy to 
+see why these two conditions imply the Clock Con- 
+dition. 
+We can consider the tick lines to be the time coordi- 
+nate lines of some Cartesian coordinate system on space- 
+time. We can redraw Figure 2 to straighten these coor- 
+dinate lines, thus obtaining Figure 3. Figure 3 is a valid 
+alternate way of representing the same system of events 
+as Figure 2. Without introducing the concept of physical 
+time into the system (which requires introducing physical 
+clocks), there is no way to decide which of these pictures 
+is a better representation. 
+The reader may find it helpful to visualize a two- 
+dimensional spatial network of processes, which yields a 
+three-dimensional space-time diagram. Processes and 
+messages are still represented by lines, but tick lines 
+become two-dimensional surfaces. 
+Let us now assume that the processes are algorithms, 
+and the events represent certain actions during their 
+execution. We will show how to introduce clocks into the 
+processes which satisfy the Clock Condition. Process Pi's 
+clock is represented by a register Ci, so that C~(a) is the 
+value contained by C~ during the event a. The value of 
+C~ will change between events, so changing Ci does not 
+itself constitute an event. 
+To guarantee that the system of clocks satisfies the 
+Clock Condition, we will insure that it satisfies conditions 
+C 1 and C2. Condition C 1 is simple; the processes need 
+only obey the following implementation rule: 
+IR1. Each process P~ increments Ci between any 
+two successive events. 
+To meet condition C2, we require that each message 
+m contain a timestamp Tm which equals the time at which 
+the message was sent. Upon receiving a message time- 
+stamped Tin, a process must advance its clock to be later 
+than Tin. More precisely, we have the following rule. 
+IR2. (a) If event a is the sending of a message m 
+by process P~, then the message m contains a timestamp 
+Tm= Ci(a). (b) Upon receiving a message m, process 
+Pi sets Ci greater than or equal to its present value and 
+greater than Tin. 
+In IR2(b) we consider the event which represents the 
+receipt of the message m to occur after the setting of C i. 
+(This is just a notational nuisance, and is irrelevant in 
+any actual implementation.) Obviously, IR2 insures that 
+C2 is satisfied. Hence, the simple implementation rules 
+IR l and IR2 imply that the Clock Condition is satisfied, 
+so they guarantee a correct system of logical clocks. 
+Ordering the Events Totally 
+We can use a system of clocks satisfying the Clock 
+Condition to place a total ordering on the set of all 
+system events. We simply order the events by the times 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+Estabelece uma relação entre eventos distribuídos 
+conforme a clock condition
+if C(a) < C(b)   then   a àb
+olhando para relógio não podemos afirmarse a relação aconteceu antes é verdade:
+observe: se C(a) < C(b)  sabemos que b àa não é verdade, pois se fosse então C(b) < C(a)
+ou seja,              if  C(a) < C(b)then:     a e b sao independentes 
+OR a àb
+===== PAGE 17 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+18
+Atribuindo uma ordem total aos eventos do 
+sistema
+Respeitar a ordem parcial  →e construir a ordem 
+total è
+Se aé um evento em Pie bé um evento em Pj, 
+então a èb:
+(i) Ci(a)< Cj(b), ou
+(ii) Ci(a)= Cj(b)e Pi< Pj
+Lamport’s: Time, Clocks, and …
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+1.1 1.2 1.3
+2.1
+3.1
+6.1
+2.2
+3.2
+4.2
+5.2
+2.3
+5.3
+6.36.2
+7.2
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+process
+P
+1 process
+P2
+Relógios lógicos
+process R
+A
+6.1
+7,20
+6.20
+5.2
+4.2%
+3.20
+•3.1
+2.1
+2.2
+1.1
+1.2'
+9z
+95
+q
+3
+6.3
+5.3
+2.3
+1.3
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+1.1 1.2 1.3
+2.1
+3.1
+6.1
+2.2
+3.2
+4.2
+5.2
+a ordem total por 
+relógio logico seguido de 
+id para desempate é
+uma ordem possível
+(respeita as ordens 
+parciais)
+2.3
+5.3
+6.36.2
+7.2
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+Exercício
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Relógios lógicos
+Exercício
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos 
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ __ _
+_ _
+___
+1) associe relógios de Lamport aos eventos ?
+2) o que se pode dizer sobre a ordem relativa dos eventos a, b ec ?
+3) o que se pode dizer sobre a ordem relativa dos eventos c ed ?
+4) sobre ee f ?
+5) qual a ordem total de eventos segundo o relógio global        inexistente ?
+6) que ordem total de eventos podemos gerar com relógios lógicos de Lamport?
+7) que diagrama de tempo teríamos colocando os eventos conforme a ordem 6 ?
+_
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+Fig. 3. 
+CY n¢ 
+8 8 8 
+c~! ~ ~iLql ~ .r 4 
+We now consider what it means for such a system of 
+clocks to be correct. We cannot base our definition of 
+correctness on physical time, since that would require 
+introducing clocks which keep physical time. Our defi- 
+nition must be based on the order in which events occur. 
+The strongest reasonable condition is that if an event a 
+occurs before another event b, then a should happen at 
+an earlier time than b. We state this condition more 
+formally as follows. 
+Clock Condition. For any events a, b: 
+if a---> b then C(a) < C(b). 
+Note that we cannot expect the converse condition to 
+hold as well, since that would imply that any two con- 
+current events must occur at the same time. In Figure 1, 
+p2 and p.~ are both concurrent with q3, so this would 
+mean that they both must occur at the same time as q.~, 
+which would contradict the Clock Condition because p2 
+-----> /93. 
+It is easy to see from our definition of the relation 
+"---~" that the Clock Condition is satisfied if the following 
+two conditions hold. 
+C 1. If a and b are events in process P~, and a comes 
+before b, then Ci(a) < Ci(b). 
+C2. If a is the sending of a message by process Pi 
+and b is the receipt of that message by process Pi, then 
+Ci(a) < Ci(b). 
+Let us consider the clocks in terms of a space-time 
+diagram. We imagine that a process' clock "ticks" 
+through every number, with the ticks occurring between 
+the process' events. For example, if a and b are consec- 
+utive events in process Pi with Ci(a) = 4 and Ci(b) = 7, 
+then clock ticks 5, 6, and 7 occur between the two events. 
+We draw a dashed "tick line" through all the like- 
+numbered ticks of the different processes. The space- 
+time diagram of Figure 1 might then yield the picture in 
+Figure 2. Condition C 1 means that there must be a tick 
+line between any two events on a process line, and 
+560 
+condition C2 means that every message line must cross 
+a tick line. From the pictorial meaning of--->, it is easy to 
+see why these two conditions imply the Clock Con- 
+dition. 
+We can consider the tick lines to be the time coordi- 
+nate lines of some Cartesian coordinate system on space- 
+time. We can redraw Figure 2 to straighten these coor- 
+dinate lines, thus obtaining Figure 3. Figure 3 is a valid 
+alternate way of representing the same system of events 
+as Figure 2. Without introducing the concept of physical 
+time into the system (which requires introducing physical 
+clocks), there is no way to decide which of these pictures 
+is a better representation. 
+The reader may find it helpful to visualize a two- 
+dimensional spatial network of processes, which yields a 
+three-dimensional space-time diagram. Processes and 
+messages are still represented by lines, but tick lines 
+become two-dimensional surfaces. 
+Let us now assume that the processes are algorithms, 
+and the events represent certain actions during their 
+execution. We will show how to introduce clocks into the 
+processes which satisfy the Clock Condition. Process Pi's 
+clock is represented by a register Ci, so that C~(a) is the 
+value contained by C~ during the event a. The value of 
+C~ will change between events, so changing Ci does not 
+itself constitute an event. 
+To guarantee that the system of clocks satisfies the 
+Clock Condition, we will insure that it satisfies conditions 
+C 1 and C2. Condition C 1 is simple; the processes need 
+only obey the following implementation rule: 
+IR1. Each process P~ increments Ci between any 
+two successive events. 
+To meet condition C2, we require that each message 
+m contain a timestamp Tm which equals the time at which 
+the message was sent. Upon receiving a message time- 
+stamped Tin, a process must advance its clock to be later 
+than Tin. More precisely, we have the following rule. 
+IR2. (a) If event a is the sending of a message m 
+by process P~, then the message m contains a timestamp 
+Tm= Ci(a). (b) Upon receiving a message m, process 
+Pi sets Ci greater than or equal to its present value and 
+greater than Tin. 
+In IR2(b) we consider the event which represents the 
+receipt of the message m to occur after the setting of C i. 
+(This is just a notational nuisance, and is irrelevant in 
+any actual implementation.) Obviously, IR2 insures that 
+C2 is satisfied. Hence, the simple implementation rules 
+IR l and IR2 imply that the Clock Condition is satisfied, 
+so they guarantee a correct system of logical clocks. 
+Ordering the Events Totally 
+We can use a system of clocks satisfying the Clock 
+Condition to place a total ordering on the set of all 
+system events. We simply order the events by the times 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+Estabelece uma relação entre eventos distribuídos 
+conforme a clock condition
+if C(a) < C(b)  then a ---> b
+olhando para relógio não podemos afirmar se a relação aconteceu antes é verdade:
+mas se C(a) < C(b)  sabemos que b àa não é verdade, pois se fosse então C(b) < C(a), 
+ou seja, se C(a) < C(b), então:          a e b sao independentes 
+ou a àb
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+P1
+P2
+P3
+1
+1_
+2
+1
+_
+__ ___
+_ _
+___
+_
+P1
+P2
+P3
+1
+1_
+2
+1
+_
+__ ___
+_ _
+___
+_
+P1
+P2
+P3
+P1
+P2
+P3
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+~º J
+FKT
+-
+→
+PI
+P2-
+P3
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos 
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+1) associe relógios de Lamport aos eventos ?
+2) o que se pode dizer sobre a ordem relativa dos eventos a, b ec ?
+3) o que se pode dizer sobre a ordem relativa dos eventos c ed ?
+4) sobre ee f ?
+5) qual a ordem total de eventos segundo o relógio global        inexistente ?
+6) que ordem total de eventos podemos gerar com relógios lógicos de Lamport?
+7) que diagrama de tempo teríamos colocando os eventos conforme a ordem 6 ?
+8)
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos 
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+ordem no "tempo real"
+1.2    1.1   2.2    3.2    4.2   2.1    1.3    2.3    3.1     3.3    5.2   6.2   7.2   8.3  7.1   9.1   10.1
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos 
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+ordem no "tempo real"
+1.2    1.1   2.2    3.2    4.2   2.1    1.3    2.3    3.1     3.3    5.2   6.2   7.2   8.3  7.1   9.1   10.1
+ordem de Lamport
+1.1    1.2   1.3   2.1   2.2 ....
+===== PAGE 27 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos 
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+P1
+1
+1
+1
+1
+3
+4
+Relógios lógicos
+5
+→
+→
+===== PAGE 28 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos 
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+ordem
+"real"
+ordem
+de Lamport
+===== PAGE 29 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos 
+P1
+P2
+P3
+1
+1 _
+2
+1
+_
+_ _ _ __ _
+_ _
+____
+ordem de Lamport = ordem no "tempo real"
+1.1    1.2   1.3   2.1   2.2 ....
+===== PAGE 30 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+31
+Observações:
+•podemos construir uma ordem total para avaliar uma execução 
+possível do sistema;
+•entretanto: não necessariamente um evento menor aconteceu antes 
+de outro maior –se eles não tem uma relação de causa;
+–se um evento a aconteceu antes de b:  a -> b entao C(a) < C(b)
+–mas o contrário não é verdade
+Lamport’s: Time, Clocks, and …
+Fig. 3. 
+CY n¢ 
+8 8 8 
+c~! ~ ~iLql ~ .r 4 
+We now consider what it means for such a system of 
+clocks to be correct. We cannot base our definition of 
+correctness on physical time, since that would require 
+introducing clocks which keep physical time. Our defi- 
+nition must be based on the order in which events occur. 
+The strongest reasonable condition is that if an event a 
+occurs before another event b, then a should happen at 
+an earlier time than b. We state this condition more 
+formally as follows. 
+Clock Condition. For any events a, b: 
+if a---> b then C(a) < C(b). 
+Note that we cannot expect the converse condition to 
+hold as well, since that would imply that any two con- 
+current events must occur at the same time. In Figure 1, 
+p2 and p.~ are both concurrent with q3, so this would 
+mean that they both must occur at the same time as q.~, 
+which would contradict the Clock Condition because p2 
+-----> /93. 
+It is easy to see from our definition of the relation 
+"---~" that the Clock Condition is satisfied if the following 
+two conditions hold. 
+C 1. If a and b are events in process P~, and a comes 
+before b, then Ci(a) < Ci(b). 
+C2. If a is the sending of a message by process Pi 
+and b is the receipt of that message by process Pi, then 
+Ci(a) < Ci(b). 
+Let us consider the clocks in terms of a space-time 
+diagram. We imagine that a process' clock "ticks" 
+through every number, with the ticks occurring between 
+the process' events. For example, if a and b are consec- 
+utive events in process Pi with Ci(a) = 4 and Ci(b) = 7, 
+then clock ticks 5, 6, and 7 occur between the two events. 
+We draw a dashed "tick line" through all the like- 
+numbered ticks of the different processes. The space- 
+time diagram of Figure 1 might then yield the picture in 
+Figure 2. Condition C 1 means that there must be a tick 
+line between any two events on a process line, and 
+560 
+condition C2 means that every message line must cross 
+a tick line. From the pictorial meaning of--->, it is easy to 
+see why these two conditions imply the Clock Con- 
+dition. 
+We can consider the tick lines to be the time coordi- 
+nate lines of some Cartesian coordinate system on space- 
+time. We can redraw Figure 2 to straighten these coor- 
+dinate lines, thus obtaining Figure 3. Figure 3 is a valid 
+alternate way of representing the same system of events 
+as Figure 2. Without introducing the concept of physical 
+time into the system (which requires introducing physical 
+clocks), there is no way to decide which of these pictures 
+is a better representation. 
+The reader may find it helpful to visualize a two- 
+dimensional spatial network of processes, which yields a 
+three-dimensional space-time diagram. Processes and 
+messages are still represented by lines, but tick lines 
+become two-dimensional surfaces. 
+Let us now assume that the processes are algorithms, 
+and the events represent certain actions during their 
+execution. We will show how to introduce clocks into the 
+processes which satisfy the Clock Condition. Process Pi's 
+clock is represented by a register Ci, so that C~(a) is the 
+value contained by C~ during the event a. The value of 
+C~ will change between events, so changing Ci does not 
+itself constitute an event. 
+To guarantee that the system of clocks satisfies the 
+Clock Condition, we will insure that it satisfies conditions 
+C 1 and C2. Condition C 1 is simple; the processes need 
+only obey the following implementation rule: 
+IR1. Each process P~ increments Ci between any 
+two successive events. 
+To meet condition C2, we require that each message 
+m contain a timestamp Tm which equals the time at which 
+the message was sent. Upon receiving a message time- 
+stamped Tin, a process must advance its clock to be later 
+than Tin. More precisely, we have the following rule. 
+IR2. (a) If event a is the sending of a message m 
+by process P~, then the message m contains a timestamp 
+Tm= Ci(a). (b) Upon receiving a message m, process 
+Pi sets Ci greater than or equal to its present value and 
+greater than Tin. 
+In IR2(b) we consider the event which represents the 
+receipt of the message m to occur after the setting of C i. 
+(This is just a notational nuisance, and is irrelevant in 
+any actual implementation.) Obviously, IR2 insures that 
+C2 is satisfied. Hence, the simple implementation rules 
+IR l and IR2 imply that the Clock Condition is satisfied, 
+so they guarantee a correct system of logical clocks. 
+Ordering the Events Totally 
+We can use a system of clocks satisfying the Clock 
+Condition to place a total ordering on the set of all 
+system events. We simply order the events by the times 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7
+===== PAGE 31 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+resp Exit
+[ respOk  ]
+[ respOk  ]
+[ respOk  ]
+1.1
+1
+1
+1
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+p1
+p2
+p3
+p4
+Algoritmo de Ricart Agrawalla
+Entry
+1.1
+resp
+Exit
+[ ReqEntry, myts
+[respok ]
+1
+'[respok j
+1
+(respok )
+1
+===== PAGE 32 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry resp Exit
+[ ReqEntry, myTs  ]
+waiting+p4
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+[ respOk  ]
+Entry resp Exit
+[ respOk  ]
+[ respOk  ]
+[ respOk  ]
+1.1
+1
+1
+1 2.4
+2
+2
+2
+===== PAGE 33 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+?
+?
+Ambos processos tem que decidir
+da mesma forma quem tem direito
+1.1
+1
+1
+1.11.4
+1.4
+1
+1
+===== PAGE 34 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+1.1
+1
+1
+1.11.4
+1.4
+1
+1
+?
+?
+lcl=1, id=1
+<
+lcl=1, id=4
+lcl=1, id=4
+<
+lcl=1, id=1
+waiting+p4
+pedidos de mesmo timestamp
+desambiguar por id do processo
+===== PAGE 35 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+1.1
+1
+1
+1.11.4
+1.4
+1
+1
+lcl=1, id=1
+<
+lcl=1, id=4
+lcl=1, id=4
+<
+lcl=1, id=1
+waiting+p4
+Exitfree2
+Access
+[ respOk  ]
+free2
+Access
+waiting-p4
+===== PAGE 36 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+1.1
+1
+1
+1.11.4
+1.4
+1
+1
+lcl=1, id=1
+<
+lcl=1, id=4
+lcl=1, id=4
+<
+lcl=1, id=1
+waiting=p4
+Exitfree2
+Access
+[ respOk  ]
+free2
+Access
+2.3
+2.2
+...
+...
+===== PAGE 37 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+1.1
+1
+1
+1.11.4
+1.4
+1
+1
+waiting=p4
+Exitfree2
+Access
+[ respOk  ]
+free2
+Access
+waiting=p4+p2+p3
+2.3
+2.2
+waiting=p2+p3
+waiting=p3
+waiting=<>
+waiting=<>
+waiting=<>
+waiting=<>
+p3
+Entry
+p2 
+Entry
+Exit
+Exit
+Exit
+===== PAGE 38 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+p3
+Entry
+p2 
+Entry
+Entry Exit
+Exit
+Exit
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+p1
+p2
+Algoritmo de Ricart Agrawalla
+Entry
+Exit
+Exit
+Entry
+p2
+Entry p3
+Entry
+Exit
+===== PAGE 39 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+p3
+Entry
+p2 
+Entry
+Entry Exit
+Exit
+Exit
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+p1
+p2
+Algoritmo de Ricart Agrawalla
+•
+Entry
+Exit
+E
+xit
+Entry
+p2
+Entry p3
+Entry
+===== PAGE 40 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Dimex
+P1
+P2
+P3
+1
+1
+ordem de Lamport = ordem no "tempo real"
+1.1    1.2   1.3   2.1   2.2 ....
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+- Copyright - direitos reservados.
+Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Dimex
+1
+--- --
+---
+ordem de Lamport = ordem no "tempo real"
+1.1
+1.2 1.3 2.1 2.2 ...
+→
+===== PAGE 41 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+===== PAGE 42 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógios lógicos –vetoriais
+• vti[i] describes the logical time progress of the site Si, considered alone ; that is the logical local clock of 
+Si. This variable holds increasing values locally generated. (Such a local variable can only be increased 
+by rule R1). 
+• vti[j] represents site Si knowledge of site Sj local time progress. It is a local image of the value of 
+vtj [j] ; it is updated by rule Re. 
+• the whole vector vtl constitutes the Si local view of the logical global time used to timestamp events. 
+The two rules R1 and R2 are the following ones for each site Si : 
+• R1 : before producing an event : 
+vii [i] := vtl [i] + d (d > O) 
+• R2 : each message m piggybacks the vector clock vh of the sending site at sending time. When receiving 
+such a message (m, vh), the site Si first updates its knowledge of the local times progress : 
+1 < k < n : vti[k] := max(vti[k],vh[k]) 
+and then it executes R1. 
+The date associated to an event is now the value of the vector clock of the producing site at the time the 
+event is produced. Figure 3 shows an example of vector clocks progress with the increment value d=l. 
+Such clocks have been introduced and used by several authors. Parker et al. used in 1983 a very rudi- 
+mentary vector clocks system to detect inconsistencies of duplicated data due to partitionning [13]. Liskov 
+and Ladin proposed a vector clock system to define highly available distributed services [10]. But the theory 
+associated to these vector clocks has been developped in 1988 independently by Fidge [5,24], Mattern [11] 
+and Schmuck [20]. Similar clocks systems have also been proposed and used by Strom and Yemini [21] to 
+implement an optimistic recovery mechanism, and by Raynal to prevent drift between logical clocks [15]. 
+(1,0,0) (3,2,3) (4,2,3) 
+Site 1 ~ - - - 
+Site 2 (0,1,0)(0,2,0) (4, 
+Site3 (0,0,1) k J~ 
+a 
+(2,0,0) /(5:2,3) 
+i) - 
+(0,2,410,2,5)(o.2 ) 
+I y - _ 
+Figure 3: Vector clocks progress 
+3.2 Properties 
+These properties have been established in [5,11,20]. Moreover it has been shown in [23] that dimension of 
+vectors cannot be less than n. 
+46 
+• R1 : before producing an event (sending, receiving, internal) : 
+hi := hi + d (d > O) 
+(each time R1 is executed d can have a different value). 
+• R2 : when it receives the timestamped message (re, h) the site Si executes first the update : 
+hi := max(hi, h) 
+and then RI, before delivering the message m. 
+2.2 Properties 
+In addition to the monotony property it is possible to use this timestamping mechanism to build a total 
+order "t-before" on the set of events, consistent with the causality relation "--}". The timestamp of an event 
+is then composed of its occurrence date and of the identity of the site that produced it. So if we consider 
+two events x and y timestamped respectively by (h,i) and (k,j) the total order is defined by : 
+z t-before b ~ (h < k or (h = k and i < j)) 
+This total order is due to Lamport [9] ; it is generally used to ensure liveness properties in distributed 
+algorithms. 
+If we consider that the increment value d is always l, we have the following very interesting property. 
+Let e be an event timestamped h. Then h-1 represents the minimum logical duration, counted in units of 
+events, required before producing the event e [5] ; we call it the height of the causality cone associated to 
+the event e, in short height(e). In other words h.1 events have been produced sequentially before the event 
+e regardless of the processes that produced these events. (In figure 2, 6 events precedes b on the longest 
+causal path ending in b). 
+1 2 5 6 7 
+Site 1 ~ -- 7- ~ "- 
+x 
+\ Site 2 1 2 7 " 
+Site 3 1 5 6 7 
+a y 
+Figure 2: Lamport's clocks progress 
+3 Vector time 
+3.1 Vector clocks 
+Here the logical global time is represented by an n-dimensionnal vector. Each site Si is endowed with such 
+a vector vti[1..n]. The idea embedded in such a vector is the following one, on a site Si : 
+43
+===== PAGE 43 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógios lógicos –vetoriais
+--- textos extraidos de imagens (OCR) ---
+Relógios lógicos - vetoriais
+lere the logical global time is represented by an n-dimensionnal vector. Each site S; is endowed with such
+a vector vt; [1...n]. The idea embedded in such a vector is the following one, on a site Si :
+do aluno.
+Proi
+ição e compartilhamenbtio.
+• vt; [i) describes the logical time progress of the site Si, considered alone; that is the logical local clock of
+Si. This variable holds increasing values locally generated. (Such a local variable can only be increased
+by rule R1).
+• vli[i] represents site S, knowledge of site S; local time progress. It is a local image of the value of
+vt; [i] ; it is updated by rule R2.
+• the whole vector vt; constitutes the S; local view of the logical global time used to timestamp events.
+PUCRS
+Escola Politécnica -
+Fernando
+===== PAGE 44 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógios lógicos –vetoriais
+• vti[i] describes the logical time progress of the site Si, considered alone ; that is the logical local clock of 
+Si. This variable holds increasing values locally generated. (Such a local variable can only be increased 
+by rule R1). 
+• vti[j] represents site Si knowledge of site Sj local time progress. It is a local image of the value of 
+vtj [j] ; it is updated by rule Re. 
+• the whole vector vtl constitutes the Si local view of the logical global time used to timestamp events. 
+The two rules R1 and R2 are the following ones for each site Si : 
+• R1 : before producing an event : 
+vii [i] := vtl [i] + d (d > O) 
+• R2 : each message m piggybacks the vector clock vh of the sending site at sending time. When receiving 
+such a message (m, vh), the site Si first updates its knowledge of the local times progress : 
+1 < k < n : vti[k] := max(vti[k],vh[k]) 
+and then it executes R1. 
+The date associated to an event is now the value of the vector clock of the producing site at the time the 
+event is produced. Figure 3 shows an example of vector clocks progress with the increment value d=l. 
+Such clocks have been introduced and used by several authors. Parker et al. used in 1983 a very rudi- 
+mentary vector clocks system to detect inconsistencies of duplicated data due to partitionning [13]. Liskov 
+and Ladin proposed a vector clock system to define highly available distributed services [10]. But the theory 
+associated to these vector clocks has been developped in 1988 independently by Fidge [5,24], Mattern [11] 
+and Schmuck [20]. Similar clocks systems have also been proposed and used by Strom and Yemini [21] to 
+implement an optimistic recovery mechanism, and by Raynal to prevent drift between logical clocks [15]. 
+(1,0,0) (3,2,3) (4,2,3) 
+Site 1 ~ - - - 
+Site 2 (0,1,0)(0,2,0) (4, 
+Site3 (0,0,1) k J~ 
+a 
+(2,0,0) /(5:2,3) 
+i) - 
+(0,2,410,2,5)(o.2 ) 
+I y - _ 
+Figure 3: Vector clocks progress 
+3.2 Properties 
+These properties have been established in [5,11,20]. Moreover it has been shown in [23] that dimension of 
+vectors cannot be less than n. 
+46
+===== PAGE 45 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicosvetoriais
+• vti[i] describes the logical time progress of the site Si, considered alone ; that is the logical local clock of 
+Si. This variable holds increasing values locally generated. (Such a local variable can only be increased 
+by rule R1). 
+• vti[j] represents site Si knowledge of site Sj local time progress. It is a local image of the value of 
+vtj [j] ; it is updated by rule Re. 
+• the whole vector vtl constitutes the Si local view of the logical global time used to timestamp events. 
+The two rules R1 and R2 are the following ones for each site Si : 
+• R1 : before producing an event : 
+vii [i] := vtl [i] + d (d > O) 
+• R2 : each message m piggybacks the vector clock vh of the sending site at sending time. When receiving 
+such a message (m, vh), the site Si first updates its knowledge of the local times progress : 
+1 < k < n : vti[k] := max(vti[k],vh[k]) 
+and then it executes R1. 
+The date associated to an event is now the value of the vector clock of the producing site at the time the 
+event is produced. Figure 3 shows an example of vector clocks progress with the increment value d=l. 
+Such clocks have been introduced and used by several authors. Parker et al. used in 1983 a very rudi- 
+mentary vector clocks system to detect inconsistencies of duplicated data due to partitionning [13]. Liskov 
+and Ladin proposed a vector clock system to define highly available distributed services [10]. But the theory 
+associated to these vector clocks has been developped in 1988 independently by Fidge [5,24], Mattern [11] 
+and Schmuck [20]. Similar clocks systems have also been proposed and used by Strom and Yemini [21] to 
+implement an optimistic recovery mechanism, and by Raynal to prevent drift between logical clocks [15]. 
+(1,0,0) (3,2,3) (4,2,3) 
+Site 1 ~ - - - 
+Site 2 (0,1,0)(0,2,0) (4, 
+Site3 (0,0,1) k J~ 
+a 
+(2,0,0) /(5:2,3) 
+i) - 
+(0,2,410,2,5)(o.2 ) 
+I y - _ 
+Figure 3: Vector clocks progress 
+3.2 Properties 
+These properties have been established in [5,11,20]. Moreover it has been shown in [23] that dimension of 
+vectors cannot be less than n. 
+46 
+An interesting isomorphism. 
+Let us define the following tests on vectors : 
+vh < vk ¢=:¢, vh < vk and 3 ~ : vh[:e] < vk[~:] 
+vh ll vk ~ not (vh < vk) and not (vk < vh) 
+If we consider the partially ordered by "--~" set of events, that are produced by a distributed execution and 
+timestamped by the vector clock system we have the following property. Let two events x and y timestamped 
+respectively by vh and vk, then : 
+x---~y ~ vh < vk 
+zlly ¢=* vhllvk 
+In others words there is an isomorphism between the set of partially ordered events produced by a distributed 
+computation and their timestamps. If we consider occurrence sites of events, the independence test can be 
+simplified. So if z and y are timestamped respectively by (vh,i) and (vk, j) we have : 
+z--.* y ~ vh[i] < vk[i] 
+x II U ~ vh[i] > vk[i] and vh~] < vk[j] 
+These clocks have a wide variety of applications. The reader can consult the following references. They are 
+used to implement distributed debugging [5], causal ordering communication [19], causal distributed shared 
+memory [1] and definition of global breakpoints [6]. Similar ideas have been used [8,21] to define consistent 
+checkpoints for optimistic recovery. 
+Event counting vector clock. 
+If in the rule RI we considerer always d=l, then we have the following result : vti[i] counts the number of 
+events produced by the site Si. 
+So if we consider an event e timestamped vh we have : 
+vh[j] 
+E vh[j] - 1 
+= number of events produced by the site Sj that causally 
+precede e 
+= total number of events that causally precede e. 
+We define this number to be the weight of the causality 
+cone of the event e. 
+In the example of figure 3, the timestamp (4,3,3) associated to the event b indicate that 4 events located 
+on $1 precede b and that the weight of the cone associated to b is 9. The weight of cone(e) is the minimum 
+number of events that must have occured before e. 
+3.3 Towards a concurrency measure for distributed computations 
+A simple and easily computable concurrency measure can be defined in the following way. Let e be an 
+event. We define the concurrency measure associated to e as (the denominator is only used to obtain a value 
+ranging between 0 and 1) : 
+cm( ) = n • h igm( ) - weigm of con ( ) 
+1) height(e) 
+45 
+An interesting isomorphism. 
+Let us define the following tests on vectors : 
+vh < vk ¢=:¢, vh < vk and 3 ~ : vh[:e] < vk[~:] 
+vh ll vk ~ not (vh < vk) and not (vk < vh) 
+If we consider the partially ordered by "--~" set of events, that are produced by a distributed execution and 
+timestamped by the vector clock system we have the following property. Let two events x and y timestamped 
+respectively by vh and vk, then : 
+x---~y ~ vh < vk 
+zlly ¢=* vhllvk 
+In others words there is an isomorphism between the set of partially ordered events produced by a distributed 
+computation and their timestamps. If we consider occurrence sites of events, the independence test can be 
+simplified. So if z and y are timestamped respectively by (vh,i) and (vk, j) we have : 
+z--.* y ~ vh[i] < vk[i] 
+x II U ~ vh[i] > vk[i] and vh~] < vk[j] 
+These clocks have a wide variety of applications. The reader can consult the following references. They are 
+used to implement distributed debugging [5], causal ordering communication [19], causal distributed shared 
+memory [1] and definition of global breakpoints [6]. Similar ideas have been used [8,21] to define consistent 
+checkpoints for optimistic recovery. 
+Event counting vector clock. 
+If in the rule RI we considerer always d=l, then we have the following result : vti[i] counts the number of 
+events produced by the site Si. 
+So if we consider an event e timestamped vh we have : 
+vh[j] 
+E vh[j] - 1 
+= number of events produced by the site Sj that causally 
+precede e 
+= total number of events that causally precede e. 
+We define this number to be the weight of the causality 
+cone of the event e. 
+In the example of figure 3, the timestamp (4,3,3) associated to the event b indicate that 4 events located 
+on $1 precede b and that the weight of the cone associated to b is 9. The weight of cone(e) is the minimum 
+number of events that must have occured before e. 
+3.3 Towards a concurrency measure for distributed computations 
+A simple and easily computable concurrency measure can be defined in the following way. Let e be an 
+event. We define the concurrency measure associated to e as (the denominator is only used to obtain a value 
+ranging between 0 and 1) : 
+cm( ) = n • h igm( ) - weigm of con ( ) 
+1) height(e) 
+45
+===== PAGE 46 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicosvetoriais
+P1
+P2
+P3
+(1, 0, 0)
+(0, 1, 0)
+(5, 2, 2)(4, 2, 2)
+(0, 0, 1)(0, 0, 2)
+(0, 2, 0)
+(2, 0, 2)(3, 2, 2)
+(0, 3, 0)(4, 4, 2)
+(0, 0, 3)
+(4, 5, 2)
+(4, 5, 4)
+Seja a sequência de eventos, dada pelos relógios vetoriais, para cada 
+um dos processos abaixo.   Monte o diagrama temporal de eventos de 
+cada processo e de trocas de mensagens entre estes processos.
+===== PAGE 47 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicosvetoriais
+P1
+P2
+P3
+(1, 0, 0)
+(0, 1, 0)
+(5, 2, 2)(4, 2, 2)
+(0, 0, 1) (0, 0, 2)
+(0, 2, 0)
+(2, 0, 2)(3, 2, 2)
+(0, 3, 0) (4, 4, 2)
+(0, 0, 3)
+(4, 5, 2)
+(4, 5, 4)
+===== PAGE 48 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+•Uso de logical clocks
+53
+CBCAST
+entrega de mensagens respeitando 
+ordenação causal
+Usa vector clocks, 
+Bufferizamensagens até que as 
+causadoras tenham sido recebidas
+===== PAGE 49 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+•Matrix clocks
+54
+ n: nro processos
+Cada processo Pi tem uma matriz mti[1..n,1..n]
+–mti[i,i] é o relógio lógico de Pi
+–mti[i,.] é o relógio vetorial de Pi
+–mti[k,l] representa a visão de Pi sobre o conhecimento de Pk a respeito do relógio de 
+Pl
+Quando processo Pi recebe mensagem de Pj, Pi atualiza seu mti:
+–1 <= k <= n:  mti[i,k] := max(mti[i,k],mtj[j,k])  // regra do vector clock
+–1 <= k,l <= n:  mti[k,l] := max(mti[k,l],mtj[k,l])  // resto da matriz
+Propriedade:
+–Para todo k, min(mti[k,i]) >= t
+=>  Pi sabe que todo outro processo sabe que seu progresso é no mínimo t
+–Permite descarte de informação obsoleta por Pi
+===== PAGE 50 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+RelógiosMatriciais
+55
+000
+000
+000
+P1
+P2
+P3
+000
+000
+000
+000
+000
+000
+100
+000
+000
+100
+100
+000
+100
+110
+000
+100
+110
+110
+100
+110
+111
+111
+110
+111
+100
+120
+000
+100
+120
+121
+100
+120
+122
+122
+120
+122
+222
+120
+122
+222
+222
+122
+===== PAGE 51 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Relógioslógicos
+• R1 : before producing an event (sending, receiving, internal) : 
+hi := hi + d (d > O) 
+(each time R1 is executed d can have a different value). 
+• R2 : when it receives the timestamped message (re, h) the site Si executes first the update : 
+hi := max(hi, h) 
+and then RI, before delivering the message m. 
+2.2 Properties 
+In addition to the monotony property it is possible to use this timestamping mechanism to build a total 
+order "t-before" on the set of events, consistent with the causality relation "--}". The timestamp of an event 
+is then composed of its occurrence date and of the identity of the site that produced it. So if we consider 
+two events x and y timestamped respectively by (h,i) and (k,j) the total order is defined by : 
+z t-before b ~ (h < k or (h = k and i < j)) 
+This total order is due to Lamport [9] ; it is generally used to ensure liveness properties in distributed 
+algorithms. 
+If we consider that the increment value d is always l, we have the following very interesting property. 
+Let e be an event timestamped h. Then h-1 represents the minimum logical duration, counted in units of 
+events, required before producing the event e [5] ; we call it the height of the causality cone associated to 
+the event e, in short height(e). In other words h.1 events have been produced sequentially before the event 
+e regardless of the processes that produced these events. (In figure 2, 6 events precedes b on the longest 
+causal path ending in b). 
+1 2 5 6 7 
+Site 1 ~ -- 7- ~ "- 
+x 
+\ Site 2 1 2 7 " 
+Site 3 1 5 6 7 
+a y 
+Figure 2: Lamport's clocks progress 
+3 Vector time 
+3.1 Vector clocks 
+Here the logical global time is represented by an n-dimensionnal vector. Each site Si is endowed with such 
+a vector vti[1..n]. The idea embedded in such a vector is the following one, on a site Si : 
+43 
+Fig. 3. 
+CY n¢ 
+8 8 8 
+c~! ~ ~iLql ~ .r 4 
+We now consider what it means for such a system of 
+clocks to be correct. We cannot base our definition of 
+correctness on physical time, since that would require 
+introducing clocks which keep physical time. Our defi- 
+nition must be based on the order in which events occur. 
+The strongest reasonable condition is that if an event a 
+occurs before another event b, then a should happen at 
+an earlier time than b. We state this condition more 
+formally as follows. 
+Clock Condition. For any events a, b: 
+if a---> b then C(a) < C(b). 
+Note that we cannot expect the converse condition to 
+hold as well, since that would imply that any two con- 
+current events must occur at the same time. In Figure 1, 
+p2 and p.~ are both concurrent with q3, so this would 
+mean that they both must occur at the same time as q.~, 
+which would contradict the Clock Condition because p2 
+-----> /93. 
+It is easy to see from our definition of the relation 
+"---~" that the Clock Condition is satisfied if the following 
+two conditions hold. 
+C 1. If a and b are events in process P~, and a comes 
+before b, then Ci(a) < Ci(b). 
+C2. If a is the sending of a message by process Pi 
+and b is the receipt of that message by process Pi, then 
+Ci(a) < Ci(b). 
+Let us consider the clocks in terms of a space-time 
+diagram. We imagine that a process' clock "ticks" 
+through every number, with the ticks occurring between 
+the process' events. For example, if a and b are consec- 
+utive events in process Pi with Ci(a) = 4 and Ci(b) = 7, 
+then clock ticks 5, 6, and 7 occur between the two events. 
+We draw a dashed "tick line" through all the like- 
+numbered ticks of the different processes. The space- 
+time diagram of Figure 1 might then yield the picture in 
+Figure 2. Condition C 1 means that there must be a tick 
+line between any two events on a process line, and 
+560 
+condition C2 means that every message line must cross 
+a tick line. From the pictorial meaning of--->, it is easy to 
+see why these two conditions imply the Clock Con- 
+dition. 
+We can consider the tick lines to be the time coordi- 
+nate lines of some Cartesian coordinate system on space- 
+time. We can redraw Figure 2 to straighten these coor- 
+dinate lines, thus obtaining Figure 3. Figure 3 is a valid 
+alternate way of representing the same system of events 
+as Figure 2. Without introducing the concept of physical 
+time into the system (which requires introducing physical 
+clocks), there is no way to decide which of these pictures 
+is a better representation. 
+The reader may find it helpful to visualize a two- 
+dimensional spatial network of processes, which yields a 
+three-dimensional space-time diagram. Processes and 
+messages are still represented by lines, but tick lines 
+become two-dimensional surfaces. 
+Let us now assume that the processes are algorithms, 
+and the events represent certain actions during their 
+execution. We will show how to introduce clocks into the 
+processes which satisfy the Clock Condition. Process Pi's 
+clock is represented by a register Ci, so that C~(a) is the 
+value contained by C~ during the event a. The value of 
+C~ will change between events, so changing Ci does not 
+itself constitute an event. 
+To guarantee that the system of clocks satisfies the 
+Clock Condition, we will insure that it satisfies conditions 
+C 1 and C2. Condition C 1 is simple; the processes need 
+only obey the following implementation rule: 
+IR1. Each process P~ increments Ci between any 
+two successive events. 
+To meet condition C2, we require that each message 
+m contain a timestamp Tm which equals the time at which 
+the message was sent. Upon receiving a message time- 
+stamped Tin, a process must advance its clock to be later 
+than Tin. More precisely, we have the following rule. 
+IR2. (a) If event a is the sending of a message m 
+by process P~, then the message m contains a timestamp 
+Tm= Ci(a). (b) Upon receiving a message m, process 
+Pi sets Ci greater than or equal to its present value and 
+greater than Tin. 
+In IR2(b) we consider the event which represents the 
+receipt of the message m to occur after the setting of C i. 
+(This is just a notational nuisance, and is irrelevant in 
+any actual implementation.) Obviously, IR2 insures that 
+C2 is satisfied. Hence, the simple implementation rules 
+IR l and IR2 imply that the Clock Condition is satisfied, 
+so they guarantee a correct system of logical clocks. 
+Ordering the Events Totally 
+We can use a system of clocks satisfying the Clock 
+Condition to place a total ordering on the set of all 
+system events. We simply order the events by the times 
+Communications July 1978 
+of Volume 21 
+the ACM Number 7 
+• vti[i] describes the logical time progress of the site Si, considered alone ; that is the logical local clock of 
+Si. This variable holds increasing values locally generated. (Such a local variable can only be increased 
+by rule R1). 
+• vti[j] represents site Si knowledge of site Sj local time progress. It is a local image of the value of 
+vtj [j] ; it is updated by rule Re. 
+• the whole vector vtl constitutes the Si local view of the logical global time used to timestamp events. 
+The two rules R1 and R2 are the following ones for each site Si : 
+• R1 : before producing an event : 
+vii [i] := vtl [i] + d (d > O) 
+• R2 : each message m piggybacks the vector clock vh of the sending site at sending time. When receiving 
+such a message (m, vh), the site Si first updates its knowledge of the local times progress : 
+1 < k < n : vti[k] := max(vti[k],vh[k]) 
+and then it executes R1. 
+The date associated to an event is now the value of the vector clock of the producing site at the time the 
+event is produced. Figure 3 shows an example of vector clocks progress with the increment value d=l. 
+Such clocks have been introduced and used by several authors. Parker et al. used in 1983 a very rudi- 
+mentary vector clocks system to detect inconsistencies of duplicated data due to partitionning [13]. Liskov 
+and Ladin proposed a vector clock system to define highly available distributed services [10]. But the theory 
+associated to these vector clocks has been developped in 1988 independently by Fidge [5,24], Mattern [11] 
+and Schmuck [20]. Similar clocks systems have also been proposed and used by Strom and Yemini [21] to 
+implement an optimistic recovery mechanism, and by Raynal to prevent drift between logical clocks [15]. 
+(1,0,0) (3,2,3) (4,2,3) 
+Site 1 ~ - - - 
+Site 2 (0,1,0)(0,2,0) (4, 
+Site3 (0,0,1) k J~ 
+a 
+(2,0,0) /(5:2,3) 
+i) - 
+(0,2,410,2,5)(o.2 ) 
+I y - _ 
+Figure 3: Vector clocks progress 
+3.2 Properties 
+These properties have been established in [5,11,20]. Moreover it has been shown in [23] that dimension of 
+vectors cannot be less than n. 
+46 
+An interesting isomorphism. 
+Let us define the following tests on vectors : 
+vh < vk ¢=:¢, vh < vk and 3 ~ : vh[:e] < vk[~:] 
+vh ll vk ~ not (vh < vk) and not (vk < vh) 
+If we consider the partially ordered by "--~" set of events, that are produced by a distributed execution and 
+timestamped by the vector clock system we have the following property. Let two events x and y timestamped 
+respectively by vh and vk, then : 
+x---~y ~ vh < vk 
+zlly ¢=* vhllvk 
+In others words there is an isomorphism between the set of partially ordered events produced by a distributed 
+computation and their timestamps. If we consider occurrence sites of events, the independence test can be 
+simplified. So if z and y are timestamped respectively by (vh,i) and (vk, j) we have : 
+z--.* y ~ vh[i] < vk[i] 
+x II U ~ vh[i] > vk[i] and vh~] < vk[j] 
+These clocks have a wide variety of applications. The reader can consult the following references. They are 
+used to implement distributed debugging [5], causal ordering communication [19], causal distributed shared 
+memory [1] and definition of global breakpoints [6]. Similar ideas have been used [8,21] to define consistent 
+checkpoints for optimistic recovery. 
+Event counting vector clock. 
+If in the rule RI we considerer always d=l, then we have the following result : vti[i] counts the number of 
+events produced by the site Si. 
+So if we consider an event e timestamped vh we have : 
+vh[j] 
+E vh[j] - 1 
+= number of events produced by the site Sj that causally 
+precede e 
+= total number of events that causally precede e. 
+We define this number to be the weight of the causality 
+cone of the event e. 
+In the example of figure 3, the timestamp (4,3,3) associated to the event b indicate that 4 events located 
+on $1 precede b and that the weight of the cone associated to b is 9. The weight of cone(e) is the minimum 
+number of events that must have occured before e. 
+3.3 Towards a concurrency measure for distributed computations 
+A simple and easily computable concurrency measure can be defined in the following way. Let e be an 
+event. We define the concurrency measure associated to e as (the denominator is only used to obtain a value 
+ranging between 0 and 1) : 
+cm( ) = n • h igm( ) - weigm of con ( ) 
+1) height(e) 
+45 
+An interesting isomorphism. 
+Let us define the following tests on vectors : 
+vh < vk ¢=:¢, vh < vk and 3 ~ : vh[:e] < vk[~:] 
+vh ll vk ~ not (vh < vk) and not (vk < vh) 
+If we consider the partially ordered by "--~" set of events, that are produced by a distributed execution and 
+timestamped by the vector clock system we have the following property. Let two events x and y timestamped 
+respectively by vh and vk, then : 
+x---~y ~ vh < vk 
+zlly ¢=* vhllvk 
+In others words there is an isomorphism between the set of partially ordered events produced by a distributed 
+computation and their timestamps. If we consider occurrence sites of events, the independence test can be 
+simplified. So if z and y are timestamped respectively by (vh,i) and (vk, j) we have : 
+z--.* y ~ vh[i] < vk[i] 
+x II U ~ vh[i] > vk[i] and vh~] < vk[j] 
+These clocks have a wide variety of applications. The reader can consult the following references. They are 
+used to implement distributed debugging [5], causal ordering communication [19], causal distributed shared 
+memory [1] and definition of global breakpoints [6]. Similar ideas have been used [8,21] to define consistent 
+checkpoints for optimistic recovery. 
+Event counting vector clock. 
+If in the rule RI we considerer always d=l, then we have the following result : vti[i] counts the number of 
+events produced by the site Si. 
+So if we consider an event e timestamped vh we have : 
+vh[j] 
+E vh[j] - 1 
+= number of events produced by the site Sj that causally 
+precede e 
+= total number of events that causally precede e. 
+We define this number to be the weight of the causality 
+cone of the event e. 
+In the example of figure 3, the timestamp (4,3,3) associated to the event b indicate that 4 events located 
+on $1 precede b and that the weight of the cone associated to b is 9. The weight of cone(e) is the minimum 
+number of events that must have occured before e. 
+3.3 Towards a concurrency measure for distributed computations 
+A simple and easily computable concurrency measure can be defined in the following way. Let e be an 
+event. We define the concurrency measure associated to e as (the denominator is only used to obtain a value 
+ranging between 0 and 1) : 
+cm( ) = n • h igm( ) - weigm of con ( ) 
+1) height(e) 
+45 
+This measure claims that the computation needed to produce an event e is maximally concurrent (balanced 
+and parallel) if cm(e)=O ; on the opposite if cm(e)-I the computation is entirely sequential (of course to 
+measure the concurrency of a complete execution of a distributed program we can add a fictitious event that 
+follows causally the last events produced by each site). 
+Such a measure is easily computed if we equip the underlying system with a Lamport's linear clock and 
+a vector clock mechanisms. The height associated to an event is obtained from its Lamport's timestamp and 
+the weight of the associated causality cone from its vector timestamp. Others measures based on vectors 
+can be found in [25]. 
+4 Matrix time 
+4.1 Matrix clock 
+In this case the logical global time is represented by an n × n matrix. So each site Si is endowed with a 
+matrix mti[1..n, 1..n] whose entries have the following meaning. 
+• mti[i, i] is the logical local clock of Si, increasing as the computation of the site Si progresses. 
+* mt~[k, l] represents the view (or knowledge) the site Si has about the knowledge by St about the logical 
+local clock of Sl. The whole matrix mti constitutes the Si local view of the logical global time. 
+In fact the row mti[i, .] is nothing else than the vector clock vt~ [.] ; so this row inherits the properties of the 
+vector clock system. 
+Rules R1 and R2 are similar to the preceding one:s for each site Si : 
+* R1 : before producing an event : 
+:= i] + d (d > O) 
+R2 : each message m piggybacks a matrix time mL When it receives such a message (m, mt) from a 
+site Sj, the site Si executes (before R1) : 
+1 < k < n: mti[i, k] := max(mti[i, k], mt[j, k]) 
+1 <_ k, 1 < n : mti[k, 1] := max(mti[k, 1], mr[k, 1]) 
+Such a clock system has been proposed in 1984 by Wuu and Bernstein [22] ; joined to a log system it allows 
+to discard obsolete information (see the properties). A similar mechanism has also been used by Lynch and 
+Satin in 1987 for a similar purpose [18]. 
+4.2 Properties 
+In addition to the properties of the vector clocks (when considering mti[i, .]) we have the following one : 
+min(mti[k, i]) > t :¢, k 
+site Si knows that every other site 
+knows its progress till its local time t 
+It is this property that can allow a site to no longer send an information with a local time < t or to discard 
+obsolete information ; to exploit this property, as said previously, the matrix time mechanism has to be used 
+jointly with a log mechanism. 
+46 
+This measure claims that the computation needed to produce an event e is maximally concurrent (balanced 
+and parallel) if cm(e)=O ; on the opposite if cm(e)-I the computation is entirely sequential (of course to 
+measure the concurrency of a complete execution of a distributed program we can add a fictitious event that 
+follows causally the last events produced by each site). 
+Such a measure is easily computed if we equip the underlying system with a Lamport's linear clock and 
+a vector clock mechanisms. The height associated to an event is obtained from its Lamport's timestamp and 
+the weight of the associated causality cone from its vector timestamp. Others measures based on vectors 
+can be found in [25]. 
+4 Matrix time 
+4.1 Matrix clock 
+In this case the logical global time is represented by an n × n matrix. So each site Si is endowed with a 
+matrix mti[1..n, 1..n] whose entries have the following meaning. 
+• mti[i, i] is the logical local clock of Si, increasing as the computation of the site Si progresses. 
+* mt~[k, l] represents the view (or knowledge) the site Si has about the knowledge by St about the logical 
+local clock of Sl. The whole matrix mti constitutes the Si local view of the logical global time. 
+In fact the row mti[i, .] is nothing else than the vector clock vt~ [.] ; so this row inherits the properties of the 
+vector clock system. 
+Rules R1 and R2 are similar to the preceding one:s for each site Si : 
+* R1 : before producing an event : 
+:= i] + d (d > O) 
+R2 : each message m piggybacks a matrix time mL When it receives such a message (m, mt) from a 
+site Sj, the site Si executes (before R1) : 
+1 < k < n: mti[i, k] := max(mti[i, k], mt[j, k]) 
+1 <_ k, 1 < n : mti[k, 1] := max(mti[k, 1], mr[k, 1]) 
+Such a clock system has been proposed in 1984 by Wuu and Bernstein [22] ; joined to a log system it allows 
+to discard obsolete information (see the properties). A similar mechanism has also been used by Lynch and 
+Satin in 1987 for a similar purpose [18]. 
+4.2 Properties 
+In addition to the properties of the vector clocks (when considering mti[i, .]) we have the following one : 
+min(mti[k, i]) > t :¢, k 
+site Si knows that every other site 
+knows its progress till its local time t 
+It is this property that can allow a site to no longer send an information with a local time < t or to discard 
+obsolete information ; to exploit this property, as said previously, the matrix time mechanism has to be used 
+jointly with a log mechanism. 
+46

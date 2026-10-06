@@ -1,0 +1,402 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+Relógios Físicos
+Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Relógios Físicos
+Fernando Luís Dotti
+PUCRS
+ESCOLA
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+2
+Tempo: Sincronização de 
+relógios
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright-direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Tempo: Sincronização de
+relógios
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+3
+"
+The notion of physical time is also problematic in a 
+distributed system ...
+... the problem is based on a similar limitation in our 
+ability to timestamp events at different nodes 
+sufficiently accurately to know the order in which 
+any pair of events occurred, or whether they 
+occurred simultaneously. There is no absolute, 
+global time to which we can appeal. And yet we 
+sometimes need to observe distributed systems and 
+establish whether certain states of affairs occurred 
+at the same time. 
+"
+Coulouris et.al.   Distributed Systems Concepts and Design.   Cap. 14.
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+4
+!Relógios de computadores:
+!Constituído por 3 partes
+Oscilador de cristal Contador decrementado 
+a cada pulso, 
+quando =0 gera interrupção
+cada interrupção é um clocktick
+Registrador de armazenamento: 
+usado para carregar o contador 
+(a cada vez que se torna zero)
+Tempo
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+5
+!Um relógio sempre trabalha de maneira 
+constante, pois o cristal oscila em uma 
+freqüência fixa
+!Entretanto, cristais diferentes podem oscilar 
+diferentemente
+!Diferença pode ser pequena, mas com o passar 
+do tempo pode causar sérios problemas
+Tempo
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+6
+!Relógios baseados em cristal podem ter uma diferença 
+entre si de 1 seg. a cada 1.000.000 segs., ou seja 1 seg. 
+a cada 11,6 dias.
+!Desta forma o relógio do computador deve ser 
+ressincronizadoperiodicamente.
+!Suponha thora real, e tempo de um relógio pcomo 
+Cp(t)    (“C” de clock)
+!Se todos relógios forem perfeitamente sincronizados 
+então Cp(t) = tpara todos pe todos t
+!Idealmente dC/dt= 1
+!Como isto não é possível, define-se um rque 
+representa o máximo que o relógio desvia de dC/dt, 
+ou seja (1-r) £(dC/dt) £(1+ r)
+Tempo
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+7
+Tempo 
+!Relógio perfeito, relógio lento, e relógio 
+rápido
+t
+C
+dC
+dt
+dC
+dt
+dC
+dt
+> 1
+= 1
+< 1
+relógio perfeito
+relógio lento
+relógio rápido
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+8
+!Considerações
+!se dois relógios desviam em direções opostas, 
+depois de um Dtda última sincronização, o desvio máximo 
+entre eles é de:
+2r.Dt
+!para assumir que dois relógios nunca se diferenciam mais 
+do que um valor s
+(assumindo que relógios estão sincronizados se a diferença entre os 
+dois não for maior que uma constante definida s), então
+n2r.Dt< s=> Dt< s/2r
+nou seja, deve-se ressincronizaros relógios no máximo a cada s/2r
+!exemplo: (u.t. = unidade de tempo)
+ndiferença aceitável de 1 u.t.
+nrelógio tem r= 0,005 (desvio de 5 u.t. em 1000 u.t.)
+nresincronizara cada  1/(2 . 0,005) = 100 u.t.
+Tempo
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+9
+!Considerações
+!relógios estão sincronizados se a diferença entre os 
+dois não for maior que uma constante definida s
+!computadores devem conhecer o valor de relógios de 
+outros computadores no sistema
+!Importante: relógios não devem voltar no tempo 
+nunca, nem dar saltos muito grandes
+naumenta-se ou diminui-se a velocidade do relógio
+nexemplo: se interrupção adiciona 8 mseg. então pode 
+adicionar 9 ou 7 mseg.
+Tempo
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+10
+!Interna
+!noção de tempo derivada dos relógios 
+envolvidos
+!Externa
+!noção de tempo injetada no sistema
+Sincronização de Relógios
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+11
+!Algoritmo centralizado para sincronização: servidor passivo
+!Servidor espera ser perguntado pela hora, e.g. “hora=?”
+!Após receber a mensagem informa “hora=T” , onde T é a hora no 
+servidor
+!Se cliente enviou a mensagem no tempo T0 e recebeu a resposta no 
+tempo T1, então novo horário no cliente = T+(T1-T0)/2
+!supõe-se que tempo de tráfego do request = tempo de tráfego do 
+reply e que tempo de serviço = 0 ...
+tempo
+Máquina que
+envia msg Servidor do relógio
+T0
+T1
+hora=?
+hora=T
+Instante T
+Algoritmos de Sincronização Interna
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+12
+!Algoritmo centralizado para sincronização: 
+servidor passivo
+!Outra estimativa pode levar em conta o tempo (I) que 
+o servidor levou para processar a solicitação, ou seja 
+novo horário no cliente = T+(T1-T0-I)/2
+(importante é contabilizar a diferença que acontece 
+na transmissão)
+I
+tempo
+Máquina que
+envia msg Servidor do relógio
+T0
+T1
+hora=?
+hora=T
+Instante T
+Algoritmos de Sincronização Interna
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+13
+!Algoritmo centralizado para sincronização: 
+servidor passivo
+!método de Christian, 1989
+!várias medidas T0-T1 são feitas
+!algumas medidas acima de um limite são 
+consideradas não confiáveis e descartadas
+!a média das medidas restantes é calculada e metade 
+do valor calculado é assumido como a diferença para 
+acerto do relógio
+!de outra forma: a medida com menor T0-T1 é 
+considerada a mais próxima do ideal e assume-se esta
+Algoritmos de Sincronização Interna
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+14
+!Algoritmo centralizado para sincronização: 
+servidor ativo
+!sevidor broadcastso valor da hora (T) para todos 
+computadores periodicamente 
+!computadores sabem tempo aproximado de 
+propagação (Ta) da mensagem de tempo
+!computadores reajustam “hora=T+Ta”
+!problema: se a mensagem de broadcast chegar muito 
+tarde em um nodo devido a problema de transmissão
+!Variação: Algoritmo Berkeley
+Algoritmos de Sincronização Interna
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+15
+!Algoritmo centralizado para sincronização: servidor ativo
+!Variação: Algoritmo Berkeley
+!periodicamente o servidor pergunta o horário dos computadores
+!computadores respondem seu horário
+!servidor tem conhecimento do tempo de propagação de cada 
+computador ao servidor
+!quando tem os valores, faz uma média e informa os computadores a 
+diferença dos relógios deles em relação a nova média
+!para fazer esta média ele considera somente relógios que não diferem 
+mais de um certo valor (intervalo) -elimina problemas de relógios 
+errados que possam causar grande efeito no horário global
+Algoritmos de Sincronização Interna
+===== PAGE 16 =====
+16
+!Algoritmo distribuído para sincronização: média global
+!Neste algoritmo cada processo broadcastsuma mensagem com o valor de 
+seu relógio em um T0+iR, para todos os outros processos no sistema
+nT0 é um valor combinado no passado
+ni representa os intervalos que os processos irão sincronizar seus relógios
+nR representa o tamanho do intervalo para a sincronização acontecer
+!Após fazer o broadcast, o processo espera um intervalo T para receber as 
+mensagens de outros processos
+!para cada mensagem, guarda o tempo local de sua recepção
+!Após o intervalo T, o processo então recalcula o seu relógio utilizando os 
+valores que recebeu dos outros processos
+ncalcula a diferença de si para cada um dos outros
+ncalcula média destas diferenças e a usa para corrigir seu relógio 
+!variações: descarte de valores fora de limite aceitável (altos ou baixos)
+Algoritmos de Sincronização Interna
+===== PAGE 17 =====
+17
+!Algoritmo distribuído para sincronização: média local
+!O algoritmo anterior necessita um sistema de broadcastpara funcionar
+!Assim ele é bom para pequenas redes
+!No algoritmo de média local, cada processo troca informações com os 
+processos vizinhos e calcula o seu novo horário a partir dos valores que 
+recebeu de seus vizinhos
+Algoritmos de Sincronização Interna
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Injeção de "sinal" de reógio "preciso".    Mas de onde vem este sinal ?
+"Os relógios físicos mais precisos usam osciladores atômicos, cuja taxa de desvio é de cerca de uma parte 
+em 10E13.   A saída desses relógios atômicos é usada como padrão para o tempo real decorrido, conhecido como 
+International Atomic Time. Desde 1967, o segundo padrão foi definido como 9.192.631.770 períodos de transição 
+entre os dois níveis hiperfinos do estado fundamental do Césio-133 (Cs133).
+Segundos e anos e outras unidades de tempo que usamos têm suas raízes no tempo astronômico. Eles foram 
+originalmente definidos em termos da rotação da Terra em seu eixo e sua rotação em torno do sol. No entanto, o 
+período de rotação da Terra em torno de seu eixo está gradualmente ficando mais longo, principalmente por causa 
+do atrito das marés; efeitos atmosféricos e correntes de convecção dentro do núcleo da Terra também causam 
+aumentos e diminuições de curto prazo no período.Portanto, o tempo astronômico e o tempo 
+atômico tendem a ficar fora de compasso.
+Coordinated Universal Time –abbreviated as UTC (from the French equivalent) -é um padrão internacional para 
+cronometragem. É baseado no tempo atômico, mas um chamado "segundo bissexto" é inserido -ou, mais 
+raramente, excluído -ocasionalmente para mantê-lo em sintonia com o tempo astronômico.   Os sinais UTC são 
+sincronizados e transmitidos regularmente de estações de rádio terrestres e satélites cobrindo muitas partes do 
+mundo. Por exemplo, nos EUA, a estação de rádio WWV transmite sinais de tempo em várias frequências de ondas 
+curtas.  As fontes de satélite incluem o Sistema de Posicionamento Global (GPS).
+Os receptores estão disponíveis comercialmente. Em comparação com o UTC "perfeito", os sinais recebidos de 
+estações terrestres têm uma precisão da ordem de 0,1-10 milissegundos, dependendo da estação usada. Os sinais 
+recebidos dos satélites GPS têm uma precisão de cerca de 1 microssegundo. Os computadores com receptores 
+conectados podem sincronizar seus relógios com esses sinais de tempo."
+fonte: Coulouris et. al.
+Algoritmos de Sincronização Externa
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Internet’s Network Time Protocol 
+NTP
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copyright-direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+Internet's Network Time Protocol
+NTP
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+20
+NTP (David L. Mills -University of Delaware) 
+fonte   http://www.eecis.udel.edu/~mills)
+"Network Time Protocol (NTP) synchronizes clocks of hosts and routers in 
+the Internet.
+"NIST estimates 10-20 million NTP servers and clients deployed in the 
+Internet and its tributaries all over the world. Every Windows/XP has an 
+NTP client.
+"NTP provides nominal accuracies of low tens of milliseconds on WANs, 
+submillisecondson LANs, and submicrosecondsusing a precision time 
+source such as a cesium oscillator or GPS receiver.
+"NTP software has been ported to almost every workstation and server 
+platform available today -from PCs to Crays -Unix, Windows, VMS and 
+embedded systems, even home routers and battery backup systems.
+"The NTP architecture, protocol and algorithms have been evolved over 
+the last two decades to the latest NTP Version 4 software distributions.
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+21
+!NTP is argueably the longest running, continuously operating, ubiquitously 
+available protocol in the Internet
+!USNO and NIST , as well as equivalents in other countries, provide multiple NTP 
+primary servers directly synchronized to national standard cesium clock ensembles 
+and GPS
+!Over 230 Internet primary serversare  in Australia, Canada, Chile, France, 
+Germany, Isreal, Italy, Holland, Japan, Norway, Sweden, Switzerland, UK, and US.
+!Well over a million Internet servers and clients are all over the world
+!National and regional service providers BBN, MCI, Sprint, Alternet, etc.
+!Agencies and organizations: US Weather Service, US Treasury Service, IRS, PBS, 
+Merrill Lynch, Citicorp, GTE, Sun, DEC, HP , etc.
+!Private networks are reported to have over 10,000 NTP servers and clients behind 
+firewalls; one (GTE) reports in the order of 30,000 NTP workstations and PCs.
+!NTP has been on the NASA Shuttle and in Antarctica and planned for the Mars 
+Internet.
+NTP (http://www.ntp.org/)
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+22
+Needs for precision time
+"Distributed database transaction journallingand logging
+"Stock market buy and sell orders
+"Secure document timestamps (with cryptographic certification)
+"Aviation traffic control and position reporting
+"Radio and TV programming launch and monitoring
+"Intruder detection, location and reporting
+"Multimedia synchronization for real-time teleconferencing
+"Interactive simulation event synchronization and ordering
+"Network monitoring, measurement and control
+"Early detection of failing network infrastructure devices and air 
+conditioning equipment
+"Differentiated services traffic engineering
+"Distributed network gaming and training
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+23
+NTP capsule summary
+!Primary (stratum 1) servers synchronize to national time 
+standards via radio, satellite and modem.
+!Secondary (stratum 2, ...) servers and clients synchronize 
+to primary servers via hierarchical subnet.
+!Clients and servers operate in master/slave, symmetric 
+and multicast modes with or without cryptographic 
+authentication.
+!Reliability assured by redundant servers and diverse 
+network paths.
+!Engineered algorithms reduce jitter, mitigate multiple 
+sources and avoid improperly operating servers.
+!The system clock is disciplined in time and frequency 
+using an adaptive algorithm responsive to network time 
+jitter and clock oscillator frequency wander .
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Google Spanner –True Time
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reproducão e compartilhamenbtio.
+Google Spanner - True Time
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reproducão e compartilhamenbtic
+Spanner: Google's Globally Distributed Database
+JAMES C. CORBETT, JEFFREY DEAN, MICHAEL EPSTEIN, ANDREW FIKES,
+CHRISTOPHER FROST, J. J. FURMAN, SANJAY GHEMAWAT, ANDREY GUBAREV,
+CHRISTOPHER HEISER, PETER HOCHSCHILD, WILSON HSIEH,
+SEBASTIAN KANTHAK, EUGENE KOGAN, HONGYI LI, ALEXANDER LLOYD,
+SERGEY MELNIK, DAVID MWAURA, DAVID NAGLE, SEAN QUINLAN, RAJESH RAO,
+LINDSAY ROLIG, YASUSHI SAITO, MICHAL SZYMANIAK, CHRISTOPHER TAYLOR,
+RUTH WANG, and DALE WOODFORD, Google, Inc.
+Spanner is Google's scalable, multiversion, globally distributed, and synchronously replicated database. It is
+the first system to distribute data at global scale and support externally-consistent distributed transactions.
+This article describes how Spanner is structured, its feature set, the rationale underlying various design
+decisions, and a novel time API that exposes clock uncertainty. This API and its implementation are critical
+to supporting external consistency and a variety of powerful features: nonblocking reads in the past, lock-
+free snapshot transactions, and atomic schema changes, across all of Spanner.
+Categories and Subject Descriptors: H.2.4 [Database Management]: Systems-Concurrency, distributed
+databases, transaction processing
+General Terms: Design, Algorithms, Performance
+Additional Key Words and Phrases: Distributed databases, concurrency control, replication, transactions,
+time management
+ACM Transactions on Computer Systems, Vol. 31, No. 3, Article 8, Publication date: August 2013.
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio.
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica
+Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reproducão e compartilhamenbtio
+3. TRUETIME
+This section describes the TrueTime API and sketches its implementation. We leave
+most of the details for another article: our goal is to demonstrate the power of having
+such an API. Table I lists the methods of the API. TrueTime explicitly represents time
+as a TTinterval, which is an interval with bounded time uncertainty (unlike stan-
+dard time interfaces that give clients no notion of uncertainty). The endpoints of a
+TTinterval are of type TTstamp. The TT.now() method returns a TTinterval that is
+guaranteed to contain the absolute time during which TT.now 0 was invoked. The time
+epoch is analogous to UNIX time with leap-second smearing. Define the instantaneous

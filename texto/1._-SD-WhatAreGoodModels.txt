@@ -1,0 +1,108 @@
+===== PAGE 1 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+•na página 3, você concorda com a opinião do autor no primeiro parágrafo ?
+•na mesma página, tente resolver o problema proposto antes de ler o 
+resultado.
+•qual a diferença de sistema síncrono e assíncrono ?
+•na página 4, tente resolver o problema de eleição de um processo, tanto no 
+sistema
+síncrono como no assíncrono.
+•avalie as soluções propostas pelo autor e reflita sobre o impacto dos 
+pressupostos
+no projeto do algoritmo.
+•voce consegue exemplificar os diferentes tipos de defeitos listados na 
+página 6 ?
+•qual a relação entre sistemas distribuídos e tolerância a falhas?
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+vamos aqui tomar 
+dois experimentos mentais
+deste artigo
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+vamos aqui tomar
+dois experimentos mentais
+deste artigo
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+A Coordination Problem
+In implementing distributed systems, process coordination and coping with failures are per-
+vasive concerns. Here is an example of such a problem.
+Coordination Problem. Two processes, A and B, communicate by sending and receiving
+messages on a bidirectional channel. Neither process can fail. However, the channel can ex-
+perience transient failures, resulting in the loss of a subset of the messages that have been
+sent. Devise a protocol where either of two actions a and ß are possible, but (i) both
+processes take the same action and (ii) neither takes both actions. I
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+That this problem has no solution usually comes as a surprise. Here is the proof.
+Any protocol that solves this problem is equivalent to one in which there are rounds of
+message exchange: first A (say) sends to B, next B sends to A, then A sends to B, and so on.
+We show that in assuming the existence of a protocol to solve the problem, we are able to
+derive a contradiction. This establishes that no such protocol exists.
+Select the protocol that solves the problem using the fewest rounds. By assumption,
+such a protocol must exist, and, by construction, no protocol solving the problem using
+fewer rounds exists. Without loss of generality, suppose that m, the last message sent by ei-
+ther process, is sent by A.
+Observe that the action ultimately taken by A cannot depend on whether m is received
+by B, because its receipt could never be learned by A (since this is the last message). Thus,
+A's choice of action a or ß does not depend on m. Next, observe that the action ultimately
+taken by B cannot depend on whether m is received by B, because B must make the same
+choice of action a or ß even if m is lost (due to a channel failure).
+Having argued that the action chosen A and B does not depend on m, we conclude that
+m is superfluous. Thus, we can construct a new protocol in which one fewer message is sent.
+However, the existence of such a shorter protocol contradicts the assumption that the proto-
+col we employed used the fewest number of rounds. •
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+We established that the Coordination Problem could not be solved by building a simple, infor-
+mal model. Two insights were used in this model:
+All protocols between two processes are equivalent to a series of message exchanges.
+(2) Actions taken by a process depend only on the sequence of messages it has received.
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+3. Synchronous versus Asynchronous Systems
+When modeling distributed systems, it is useful to distinguish between asynchronous and syn-
+chronous systems. With an asynchronous system, we make no assumptions about process execution
+speeds and/or message delivery delays; with a synchronous system, we do make assumptions about
+these parameters. In particular, the relative speeds of processes in a synchronous system is assumed
+to be bounded, as are any delays associated with communications channels.
+Postulating that a system is asynchronous is a non-assumption. Every system is asynchronous.
+Even a system in which processes run in lock step and message delivery is instantaneous satisfies the
+definition of an asynchronous system (as well as that of a synchronous system). Because all systems
+are asynchronous, a protocol designed for use in an asynchronous system can be used in any distri-
+buted system. This is a compelling argument for studying asynchronous systems.
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+devise a protocol -a.    in a asynchronous system
+b.    in a    synchronous system
+Obs.: um protocolo de eleição tipicamente é empregado para que um processo 
+desempenhe uma função que um outro estava fazendo, mas falhou (ou pode ter
+falhado).   Então, no momento da eleição não se sabe quais processos de P1 a Pn 
+estão ativos.  Ao final da eleição um processo ativo deve ser escolhido (eleito).
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+Solving this problem in an asynchronous system is not difficult, but somewhat expensive. Each
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+In a synchronous system,
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti

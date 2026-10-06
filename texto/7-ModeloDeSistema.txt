@@ -1,0 +1,335 @@
+===== PAGE 1 =====
+AbstraçõesparaProgramaçãode 
+SistemasDistribuídosConfiáveis
+-Modelo de Sistema-
+Fernando LuísDotti –PUCRS  
+Material baseadono livro
+Introduction to Reliable and Secure Distributed Programming   
+Christian Cachin, RachidGerraoui, LuísRodrigues 
+e emmaterial didáticodisponibilizadopelosautores
+===== PAGE 2 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelo de Sistema
+•uma "combinação" de 
+–abstração de processo
+–abstração de comunicaçao (enlace)
+–abstração de detector de defeitos
+•chama-se de "modelo de sistema distribuído"
+===== PAGE 3 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Combina
+–Modelo de processos
+–Canais
+–Possivelmente: detector de defeitos
+•Fail-stop:
+–Processos: determinísticos, podem crash, sem recuperação
+–Canais perfeitos
+–Detector perfeito
+•Fail-noisy:
+–Mesmo acima, com detector eventualmente perfeito (pode errar: noisy)
+•Fail-silent:
+–Mesmo acima, entretanto sem detector de defeito
+•Fail-recovery:
+–Processos sofrem crash e posteriormente recovery
+–Amnésia
+–Links stubborn e eventual leader election
+•Fail-arbitrary:
+–Falhas bizantinas
+•Randomized: 
+–Ortogonal:  processos podem fazer passos nao deterministicos, conforme probabilidades
+===== PAGE 4 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Fail-stop. 
+–processo *crash-stop*:  processos executam os 
+algoritmos determinísticos que lhes foram 
+atribuídos, a menos que sofram uma falha de 
+parada (*crash*), caso em que não se recuperam.
+–canais de comunicação perfeitos 
+–assume a existência de um detector de falhas 
+perfeito (P)
+===== PAGE 5 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Falha ruidosa (*fail-noisy*)
+–processo do tipo *crash-stop* 
+–canais perfeitos 
+–detector de falhas eventualmente perfeito (<>P) 
+do Módulo 2.8 ou do detector de líder eventual 
+(Ω) do Módulo 2.9. 
+–Esse modelo representa um caso intermediário 
+entre o modelo *fail-stop* e o modelo *fail-silent* 
+(apresentado a seguir).
+===== PAGE 6 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Fail-silent. 
+–processo do tipo crash-stop 
+–links perfeitos 
+–não assume nenhuma abstração de detecção de 
+falhas ou eleição de líderes. 
+–Ou seja, os processos não têm meios de obter 
+qualquer informação sobre a falha de outros 
+processos.
+===== PAGE 7 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Modelo de falha e recuperação (*fail-recovery*). 
+–processos com recuperação de falhas (*crash-
+recovery*): processos podem sofrer falhas e 
+recuperar-se posteriormente, continuando a 
+participar do algoritmo. 
+–Algoritmos concebidos para este modelo devem lidar 
+com as consequências da amnésia —isto é, o fato de 
+que um processo pode esquecer o que realizou antes 
+da falha, embora possa utilizar armazenamento 
+estável para mitigar isso.
+===== PAGE 8 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Modelo de falha e recuperação (*fail-recovery*). 
+–canais de comunicação persistentes 
+(*stubborn* —Módulo 2.2) 
+–detector de líder eventual (Ω) do Módulo 2.9.
+===== PAGE 9 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Falha arbitrária 
+–processo com falha arbitrária (ou bizantina)  
+–enlaces perfeitos autenticados do Módulo 2.5. 
+•Esse modelo também poderia ser chamado de modelo de 
+falha silenciosa arbitrária.
+–Quando combinado com a abstração de detector de 
+líder eventual bizantino (Módulo 2.10), 
+denominamo-lo modelo de falha arbitrária ruidosa.
+===== PAGE 10 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Aleatorizado (randomized). 
+–natureza distinta dos demais -pode ser considerado 
+ortogonal a todos eles. 
+–algoritmos não são necessariamente determinísticos; 
+–os processos podem utilizar uma fonte de 
+aleatoriedade para escolher entre diversos passos a 
+serem executados.
+===== PAGE 11 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Aleatorizado (randomized). 
+–Tipicamente, os algoritmos correspondentes 
+implementam uma determinada abstração com uma 
+certa probabilidade (que se espera ser elevada). 
+–Exemplo:
+•difusão probabilistica
+•consenso de Ben-Or
+===== PAGE 12 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns
+–Conjunto de processos com propriedades 
+especiais
+–quaisquer doisquorunsdevemterintersecção
+nãovazia
+–Depende do modelo de falha a ser suportado
+•Crash –majority quorum
+•Quorum bizantino
+===== PAGE 13 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Majority Quorum
+–subconjuntos com mais de N/2 processos
+–se até f < N/2processos falham, há ao menos um 
+quorum de processos (maioria)
+–assim, em tais algoritmos, para manter progresso até 
+f < N/2 processos podem falhar, devem manter safety 
+para qualquer número de processos falhos
+–ex:  N=3, f < 3/2 entao f=1 –um processo pode falhar
+1
+2
+3
+===== PAGE 14 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Majority Quorum
+–quantos quoruns ?
+–𝐶!,#= !!
+#!!%#!
+–𝐶&,’=&!
+’!(!=&’!
+’!(!=3
+1
+2
+3
+===== PAGE 15 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns –crash
+–ex:  N=5, f < 5/2 entao f=2 –dois processos podem falhar
+–na figura ... quoruns de vizinhos
+–... cont
+1
+2
+3
+5
+ 4
+===== PAGE 16 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns –crash
+–𝐶),&=)!
+&!’!=)∗+∗&!
+&!’! =’,
+’=10
+1
+2
+3
+5
+ 4
+N1 N2 N3 N4 N5
+Q1 x x x
+Q2 x x x
+Q3 x x x
+Q4 x x x
+Q5 x x x
+Q6 x x x
+Q7 x x x
+Q8 x x x
+Q9 x x x
+Q10 x x x
+===== PAGE 17 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quorum para processos que podem crash
+–qualquer conjunto com mais de N/2 processos
+–garante intersecção de ao menos um processo correto
+•Quoruns bizantinos
+–intersecção tem que ter ao menos um processo correto!
+–e os bizantinos ?
+===== PAGE 18 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns bizantinos:  
+–seja No número total de processos e f os que podem falhar (bizantinos)
+–como processos bizantinos podem nao responder, progresso deve ser 
+possível com  N –f respostas.  
+Quorum de tamanho: N –f 
+Significa que processos seguem adiante, em alguma fase,
+com N –f respostas 
+–Entretanto, se entre as N –frespostas temos f respostas de nodos falhos,
+ainda assim devemos ter uma maioria de mensagens vindas de corretos,
+então:  (N –f) –f   > f
+–ou seja:   N –2f > f   ...  N > 3f
+o menor  N  é  3f + 1 
+–quaisquer dois quoruns se intersectam em no mínimo f+1 processos
+•no mínimo um correto existe entre quaisquer dois quóruns
+===== PAGE 19 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns bizantinos
+–intersecção tem que ter ao menos um processo correto!
+–e os bizantinos ...   aumentar a intersecção ...
+•supor que podem estar "junto" junto na intersecção -> a intersecção tem 
+que ser maior que o número de processos que podem ter falha bizantina
+–para tal adota-se que quorum
+•deve ter maisde !"#
+$ processos
+–como f processos podem não responder, deve existir ao menos um 
+quorum de processos corretos no sistema 
+•ou seja:                  𝑁−𝑓>!"#
+$
+– ou:   processos corretos formam um quorum
+–𝑁−𝑓>!"#
+$ ...    2 N –2f  >  N + f   ...    N > 3f
+–ou: algoritmos tolerantes a falhas bizantinas requerem f < N/3 , 
+tipicamente adota-se N = 3f + 1
+===== PAGE 20 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+–Tipicamente adota-se 
+N = 3f + 1,  com
+quourm   Q = N –f  
+N   f      Q 
+4   1       3                             
+7   2       5
+10   3       7
+===== PAGE 21 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+–Tipicamente adota-se 
+N = 3f + 1,  com
+quourm   Q = N –f  
+N   f      Q 
+4   1       3                             
+7   2       5
+10   3       7
+===== PAGE 22 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns bizantinos
+–ex:  f=1, N=4, quorum tam 3
+–𝐶+,&= +!
+&!(+%&)!=+∗&!
+&!∗(!=4
+1
+2
+ 3
+4
+N1N2N3N4
+Q1 x x x
+Q2 x x x
+Q3 x x x
+Q4 x x x
+===== PAGE 23 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns bizantinos
+–f=2, N=7, quorum tam = 5
+–𝐶3,)=3!
+)!’!=3∗4∗)!
+)!’! =+’
+’=21
+–21 quoruns diferentes, 
+todos, avaliados par a par, 
+tem sobreposicao 
+de f+1=3 processos
+N1 N2 N3 N4 N5 N6 N7
+Q1 x x x x x
+Q2 x x x x x
+Q3 x x x x x
+Q4 x x x x x
+Q5 x x x x x
+Q6 x x x x x
+Q7 x x x x x
+Q8 x x x x x
+Q9 x x x x x
+Q10 x x x x x
+Q11 x x x x x
+Q12 x x x x x
+Q13 x x x x x
+Q14 x x x x x
+x x x x x
+etc ...
+etc ...

@@ -1,0 +1,50 @@
+===== PAGE 1 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+SistemasDistribuídos
+-
+ComputaçõesDistribuídas
+Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Sistemas Distribuídos
+-
+Computações Distribuídas
+Fernando Luís Dotti
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDottiPUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exercício
+Considereum	sistemacom	2	processos,	ondecada
+processotema	seguintesequenciade	eventoscom	
+relógiosvetoriaisassociadosemsuahistória:
+P1:	(1,0),	(2,2),	(3,2),	(4,2)
+P2:	(0,1),	(0,2),	(0,3),	(4,4)
+1	-Façaum	diagramaondeprocessossão
+representadosporlinhasparalelas,	eventosporpontos
+nalinhado	processoe	mensagenssãosetasdo	
+originadoraodestinatário.			
+O	tempo	transcorreda	esquerdapara	a	direita.				Este	
+diagramadeveapresentaroseventosdos	processosP1	
+e	P2	acimacolocados.			Identifiqueoseventoscom	seus
+relógiosvetoriaisassociados.
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDottiPUCRS –EscolaPolitécnica–Fernando LuísDotti
+Espaçode estadosglobais
+•2-Depois disso, monte o diagramade possíveis
+estadosglobaisdo sistema
+--- textos extraidos de imagens (OCR) ---
+Espaço de estados globais
+• 2-Depois disso, monte o diagrama de possíveis
+estados globais do sistema
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDottiPUCRS –EscolaPolitécnica–Fernando LuísDotti
+Snapshot
+•1 -Monte um cenáriode doisprocessos,com
+trocasdemensagens,eapliqueo algoritmode 
+snapshot descrito–podesero mesmocenario
+do exercícioanterior
+•2 -Suponhaque o pressupostode topologia
+fortementeconexanãosejaobedecidono 
+algoritmode snapshot estudado, discorra
+sobreumaanomaliapossível.
+•3-O mesmopara o usode canaisFIFO.

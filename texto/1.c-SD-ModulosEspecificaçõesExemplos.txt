@@ -1,0 +1,3882 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+Modelo Composicional -
+Especificação de Proprieades 
+Fernando LuísDotti –PUCRS  
+Material baseadono livro
+Introduction to Reliable and Secure Distributed Programming   
+Christian Cachin, RachidGerraoui, LuísRodrigues 
+e emmaterial didáticodisponibilizadopelosautores
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Modelo Composicional -
+Especificação de Proprieades
+Fernando Luís Dotti - PUCRS
+Material baseado no livro
+Introduction to Reliable and Secure Distributed Programming
+Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+e em material didático disponibilizado pelos autores
+===== PAGE 2 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Processos
+•Sistemacom NprocessosΠ= {p, q, r ...}  ou
+Π-> {1,  ... N}  ouΠ= {p1,  ... pN}
+•Osprocessosse conhecem
+•Todoprocessoconsisteemum conjuntode 
+módulose interageatravésde eventos
+•Módulos seguem modelode programaçãoreativa
+Upon event < Evento| att1, att2 ...> do
+façaalgumacoisa;
+trigger < Evento'| att'1, att'2 ...>;
+===== PAGE 3 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Arquiteturamodular
+Algoritmos distribuídos:
+•Processos simétricos
+•Módulos de mesmo nível interagem nos
+diversos processos. 
+ComponentA
+ComponentB
+Events
+Events
+Events
+Processes
+Communicationabstraction
+qp z
+ComponentA
+ComponentB
+Events
+Events
+Events
+===== PAGE 4 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Arquiteturamodular emcamadas
+ComponentA
+ComponentB
+Events
+Events
+Events
+ComponentA
+ComponentB
+Events
+Events
+Events
+Algoritmos distribuídos:
+•Processos simétricos
+•Módulos de mesmo nível interagem nos
+diversos processos.
+===== PAGE 5 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Módulo M1
+Request Indication
+(send) (deliver)
+Módulo M2
+(invoke) (receive)
+Request Indication
+Módulo M3
+Módulos Reativos
+•Modelode especificação/  
+programaçãoreativa
+Upon event <M2, send|...> do
+trata pedido de envio;
+trigger <M3, invoke ...|...>;
+Upon event <M2, receive|...> do
+trata pedido de envio;
+trigger <M3, indication ...|...>;
+•Osmódulosestãodispostosemcamadas
+•Eventosrepresentamfluxode comunicaçãooucontrole
+–Oseventosde requestfluemparabaixo
+–Oseventosde indicationfluemparacima
+===== PAGE 6 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Propriedades
+•As propriedades definem o 
+comportamento correto do algoritmo distribuído
+–safety (manter estado correto)
+–liveness (progresso)
+•relacionam os eventos locais, na interface dos 
+módulos correspondentes,
+dos diferentes processos
+===== PAGE 7 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Processos e camadas
+ComponentA
+ComponentB
+Events
+Events
+Events
+ComponentA
+ComponentB
+Events
+Events
+Events
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Processos e camadas
+ComponentA
+Component B
+Events
+Events
+Events
+/
+4
+ComponentA
+Component B
+Events
+Events
+Events
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 8 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Casos Exemplo (propriedades)
+Neste material -especificações de propriedadespara 
+os seguintes casos:
+•1comunicação ponto a ponto 
+•difusões (broadcast) 
+•2confiabilidade 
+•best-effort, reliable, uniform reliable
+•3ordem
+•fifo, causal, total
+•4multicast 
+•ordem global acíclica
+•5exclusão mútua distribuída
+===== PAGE 9 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 1
+Comunicaçãopontoa ponto
+--- textos extraidos de imagens (OCR) ---
+Caso 1
+Comunicação ponto a ponto
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 10 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•Tome-se a Internet como exemplo
+–os dados são fracionados em 
+"pacotes", que são enviados ao destino, e no destino são 
+remontados, se necessário
+–pacotes atravessam uma sucessão de "enlaces" e 
+"roteadores" para chegarem ao destino, por exemplo a rede 
+sem fio, a rede ethernet, a conexão de fibra ótica, etc.
+–enlaces podem ter problemas permantentes ou transientes
+–roteadores podem estar congestionados
+–pacotes podem ser perdidos ou entregues fora de ordem
+–como criar a funcionalidade de comunicação "perfeita" ?
+===== PAGE 11 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•Especificicação de link com "perda justa"
+p
+FLL
+q
+FLL
+Modulo:
+FairLossPointToPointLinks, instânciafll.
+Eventos:
+Request: [ fll, Send | q, m ]: solicita envio de m para q            
+Indicação: [ fll, Deliver | p, m ]: entrega mensagem
+m enviada por p
+Propriedades
+FLL1: Perda Justa: se um processo p infinitamente 
+sendsuma mensagem m para um processo q, então q 
+deliversa mensagem um número infinito de vezes;
+FLL2: Duplicação finita: se a mensagem é enviada um 
+numero finito de vezes para p, entao p entrega um 
+número finito de vezes
+FLL3: Não criação: uma mensagem não é entregue se 
+não tiver sido enviada
+send senddeliver deliver
+Communicationabstraction
+===== PAGE 12 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•Especificicação de link com "perda justa"
+Note que a especificação 
+RELACIONA EVENTOS GLOBAIS
+nos módulos respectivos
+DOS PROCESSOS DISTRIBUÍDOS
+Cada módulo (instância) atua sobre dados   
+LOCAIS,
+mas
+a COMPOSIÇÃO dos módulos tem que 
+SATISFAZER as propriedades GLOBAIS 
+da especificação.
+p
+FLL
+q
+FLL
+send senddeliver deliver
+Communicationabstraction
+===== PAGE 13 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+•As propriedades especificam como  os eventos 
+distribuídosde send e deliver se relacionam!!!
+Communicationabstraction
+p
+FLL
+q
+FLL
+Modulo:
+FairLossPointToPointLinks, instânciafll.
+Eventos:
+Request: [ fll, Send | q, m ]: solicita envio de m para q            
+Indicação: [ fll, Deliver | p, m ]: entrega mensagem
+m enviada por p
+Propriedades
+FLL1: Perda Justa: se um processo p infinitamente 
+sendsuma mensagem m para um processo q, então q 
+deliversa mensagem um número infinito de vezes;
+FLL2: Duplicação finita: se a mensagem é enviada um 
+numero finito de vezes para p, entao p entrega um 
+número finito de vezes
+FLL3: Não criação: uma mensagem não é entregue se 
+não tiver sido enviada
+send senddeliver deliver
+===== PAGE 14 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•PL sobre FLL
+Modulo:
+FairLossPointToPointLinks
+Eventos de interface (usados pelo módulo superior):
+Request: [ fll, Send | q, m ]: solicita envio de m para q            
+Indicação: [ fll, Deliver | p, m ]: entrega mensagem m 
+enviada por p
+Propriedades
+FLL1: Perda Justa: se um processo p infinitamente sendsuma mensagem m para um processo q, então q deliversa mensagem um 
+número infinito de vezes;
+FLL2: Duplicação finita: se a mensagem é enviada um numero finito de vezes para p, entao p entrega um número finito de vezes
+FLL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+Modulo:
+PerfectPointToPointLinks, instancia pl
+Eventos de interface (usados pelo módulo superior):
+Request: [ pl, Send | q, m ]: solicita envio de m para q            
+Indicação: [ pl, Deliver | p, m ]: entrega mensagem m 
+enviada por p
+Propriedades
+PL1: Entrega Confiável: se um processo sendsuma 
+mensagem m para um processo q, então q entregara 
+(delivers)a mensagem em algum momento;
+PL2: Não Duplicação: uma mensagem não é entregue 
+por um processo mais de uma vez
+PL3: Não criação: uma mensagem não é entregue se 
+não tiver sido enviada
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+===== PAGE 15 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicação
+pontoa ponto•PL sobre FLL
+Modulo:
+FairLossPointToPointLinks
+Eventos de interface (usados pelo módulo superior):
+Request: [ fll, Send | q, m ]: solicita envio de m para q            
+Indicação: [ fll, Deliver | p, m ]: entrega mensagem m 
+enviada por p
+Propriedades
+FLL1: Perda Justa: se um processo p infinitamente sendsuma mensagem m 
+para um processo q, então q deliversa mensagem um número infinito de 
+vezes;
+FLL2: Duplicação finita: se a mensagem é enviada um numero finito de vezes 
+para p, entao p entrega um número finito de vezes
+FLL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+Modulo:
+PerfectPointToPointLinks, instancia pl
+Eventos de interface (usados pelo módulo superior):
+Request: [ pl, Send | q, m ]: solicita envio de m para q            
+Indicação: [ pl, Deliver | p, m ]: entrega mensagem m enviada por p
+Propriedades
+PL1: Entrega Confiável: se um processo sendsuma mensagem m para um 
+processo q, então q entregara (delivers)a mensagem em algum momento;
+PL2: Não Duplicação: uma mensagem não é entregue por um processo 
+mais de uma vez
+PL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+===== PAGE 16 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•PL sobre FLL
+Algoritmo para PL: repete indefinidamente, elimina duplicatas
+upon event [ pl, Init ] do
+upon event [ pl, Send  |  q, m ]  do
+trigger [ fll, Send | q, m ]
+upon event [ fll, Deliver  |  p, m ]  do
+trigger [pl, Deliver | p, m ]
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+===== PAGE 17 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+?
+Comunicaçãopontoa ponto
+•PL sobre FLL Algoritmo para PL: repete indefinidamente, elimina duplicatas
+upon event [ pl, Init ] do
+upon event [ pl, Send  |  q, m ]  do
+trigger [ fll, Send | q, m ]
+upon event [ fll, Deliver  |  p, m ]  do
+trigger [pl, Deliver | p, m ]
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+===== PAGE 18 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa pontoAlgoritmo para PL: repete indefinidamente, elimina duplicatas
+enviadas:  conjunto de mensagens enviadas
+entregues: conjunto de mensagens entregues
+DeltaT
+upon event [ pl, Init ] do
+entregues :={}
+enviadas := {}
+DeltaT := tempo para repetir mensagens
+upon event [ pl, Send  |  q, m ]  do
+trigger [ fll, Send | q, m ]
+enviadas := enviadas  U  {(q,m)}
+upon event [ fll, Deliver  |  p, m ]  do
+se m não pertence a entregues
+então entregues := entregues U { m }
+trigger [pl, Deliver | p, m ]
+upon event [ Timeout ] do
+para todo ( q, m ) pertencente a enviadas
+trigger [ fll, Send | q, m ]
+reinicia timer para gerar Timeout em DeltaT
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+===== PAGE 19 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicação
+pontoa ponto•PL sobre FLL
+Modulo:
+FairLossPointToPointLinks
+Eventos de interface (usados pelo módulo superior):
+Request: [ fll, Send | q, m ]: solicita envio de m para q            
+Indicação: [ fll, Deliver | p, m ]: entrega mensagem m 
+enviada por p
+Propriedades
+FLL1: Perda Justa: se um processo p infinitamente sendsuma mensagem m 
+para um processo q, então q deliversa mensagem um número infinito de 
+vezes;
+FLL2: Duplicação finita: se a mensagem é enviada um numero finito de vezes 
+para p, entao p entrega um número finito de vezes
+FLL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+Modulo:
+PerfectPointToPointLinks, instancia pl
+Eventos de interface (usados pelo módulo superior):
+Request: [ pl, Send | q, m ]: solicita envio de m para q            
+Indicação: [ pl, Deliver | p, m ]: entrega mensagem m enviada por p
+Propriedades
+PL1: Entrega Confiável: se um processo sendsuma mensagem m para um 
+processo q, então q entregara (delivers)a mensagem em algum momento;
+PL2: Não Duplicação: uma mensagem não é entregue por um processo 
+mais de uma vez
+PL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+argumentação com
+o algoritmo proposto
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+===== PAGE 20 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicação
+pontoa ponto•PL sobre FLL
+Modulo:
+FairLossPointToPointLinks
+Eventos de interface (usados pelo módulo superior):
+Request: [ fll, Send | q, m ]: solicita envio de m para q            
+Indicação: [ fll, Deliver | p, m ]: entrega mensagem m 
+enviada por p
+Propriedades
+FLL1: Perda Justa: se um processo p infinitamente sendsuma mensagem m 
+para um processo q, então q deliversa mensagem um número infinito de 
+vezes;
+FLL2: Duplicação finita: se a mensagem é enviada um numero finito de vezes 
+para p, entao p entrega um número finito de vezes
+FLL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+Modulo:
+PerfectPointToPointLinks, instancia pl
+Eventos de interface (usados pelo módulo superior):
+Request: [ pl, Send | q, m ]: solicita envio de m para q            
+Indicação: [ pl, Deliver | p, m ]: entrega mensagem m enviada por p
+Propriedades
+PL1: Entrega Confiável: se um processo sendsuma mensagem m para um 
+processo q, então q entregara (delivers)a mensagem em algum momento;
+PL2: Não Duplicação: uma mensagem não é entregue por um processo 
+mais de uma vez
+PL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+===== PAGE 21 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicação
+pontoa ponto•PL sobre FLL
+Modulo:
+FairLossPointToPointLinks
+Eventos de interface (usados pelo módulo superior):
+Request: [ fll, Send | q, m ]: solicita envio de m para q            
+Indicação: [ fll, Deliver | p, m ]: entrega mensagem m 
+enviada por p
+Propriedades
+FLL1: Perda Justa: se um processo p infinitamente sendsuma mensagem m para um 
+processo q, então q deliversa mensagem um número infinito de vezes;
+FLL2: Duplicação finita: se a mensagem é enviada um numero finito de vezes para p, entao 
+p entrega um número finito de vezes
+FLL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+Modulo:
+PerfectPointToPointLinks, instancia pl
+Eventos de interface (usados pelo módulo superior):
+Request: [ pl, Send | q, m ]: solicita envio de m para q            
+Indicação: [ pl, Deliver | p, m ]: entrega mensagem m enviada por p
+Propriedades
+PL1: Entrega Confiável: se um processo sendsuma mensagem m para um processo q, 
+então q entregara (delivers)a mensagem em algum momento;
+PL2: Não Duplicação: uma mensagem não é entregue por um processo mais de uma vez
+PL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+p q
+FLL
+PL
+send
+send
+FLL
+PL
+send
+send deliver
+deliver
+deliver
+deliver
+Communicationabstraction
+Stub
+born
+send
+Stub
+born
+send deliverdeliver
+Modulo:
+StubbornPointToPointLinks, instancia sl
+Eventos de interface (usados pelo módulo superior):
+Request: [ sl, Send | q, m ]: solicita envio de m para q            
+Indicação: [ sl, Deliver | p, m ]: entrega mensagem m enviada por p
+Propriedades
+SL1: Entrega Repetida: se um processo sendsuma mensagem m para um processo q, 
+então q entregara (delivers)a mensagem um número infinito de vezes;
+SL2: Não criação: uma mensagem não é entregue se não tiver sido enviada
+===== PAGE 22 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•Stubborn links: algoritmo36 2 Basic Abstractions
+Algorithm 2.1:Retransmit Forever
+Implements:
+StubbornPointToPointLinks,instancesl.
+Uses:
+FairLossPointToPointLinks,instanceﬂl.
+upon event⟨sl,Init⟩do
+sent:=∅;
+starttimer(∆);
+upon event⟨Timeout⟩do
+forall(q, m)∈sentdo
+trigger⟨ﬂl,Send|q,m⟩;
+starttimer(∆);
+upon event⟨sl,Send|q,m⟩do
+trigger⟨ﬂl,Send|q,m⟩;
+sent:=sent∪{(q, m)};
+upon event⟨ﬂl,Deliver|p,m⟩do
+trigger⟨sl,Deliver|p,m⟩;
+Correctness.Thefair-lossproperty of the underlying fair-loss links instance ﬂl
+guarantees that, if the target process is correct, then every message that is sl-sent
+by every correct process will indeed be ﬂl-delivered inﬁnitely often by the target
+process. This is becausethe algorithm makes sure the sender process keeps ﬂl-
+sending those messages inﬁnitely often, unless the sender process itself crashes.
+Theno creationproperty is simply preserved by the underlying links.
+Performance.The algorithm is clearly not efﬁcient and its purpose is primarily ped-
+agogical. It is pretty clear that, within a practical application, it does not make much
+sense for a process to keep on, and at every step, retransmitting previously sent
+messages inﬁnitely often. There are at least two complementary ways to prevent
+that effect and, hence, to make the algorithm more practical. First, it is important to
+remember that the very notions of inﬁnity and inﬁnitely often are context-dependent:
+they basically depend on the algorithm making use of stubborn links. After the
+algorithm making use of those links has ended its execution, there is no need to
+keep on sending messages. Second, an acknowledgment mechanism can be added to
+notify a sender that it does not need to keep on sending a given set of messages any
+more. This mechanism can be performed whenever a target process has delivered
+(i.e., properly consumed) those messages, or has delivered messages that seman-
+tically subsume the previous ones, e.g., in stock exchange applications when new
+values might subsume old ones. Such a mechanism should however be viewed as
+an external algorithm, and cannot be integrated within our algorithm implementing
+stubborn links. Otherwise, the algorithm might not be implementing the stubborn
+link abstraction anymore, for the subsume notion is not a part of the abstraction.
+implementar estas propriedades
+utilizando estas propriedades
+===== PAGE 23 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+36 2 Basic Abstractions
+Algorithm 2.1:Retransmit Forever
+Implements:
+StubbornPointToPointLinks,instancesl.
+Uses:
+FairLossPointToPointLinks,instanceﬂl.
+upon event⟨sl,Init⟩do
+sent:=∅;
+starttimer(∆);
+upon event⟨Timeout⟩do
+forall(q, m)∈sentdo
+trigger⟨ﬂl,Send|q,m⟩;
+starttimer(∆);
+upon event⟨sl,Send|q,m⟩do
+trigger⟨ﬂl,Send|q,m⟩;
+sent:=sent∪{(q, m)};
+upon event⟨ﬂl,Deliver|p,m⟩do
+trigger⟨sl,Deliver|p,m⟩;
+Correctness.Thefair-lossproperty of the underlying fair-loss links instance ﬂl
+guarantees that, if the target process is correct, then every message that is sl-sent
+by every correct process will indeed be ﬂl-delivered inﬁnitely often by the target
+process. This is becausethe algorithm makes sure the sender process keeps ﬂl-
+sending those messages inﬁnitely often, unless the sender process itself crashes.
+Theno creationproperty is simply preserved by the underlying links.
+Performance.The algorithm is clearly not efﬁcient and its purpose is primarily ped-
+agogical. It is pretty clear that, within a practical application, it does not make much
+sense for a process to keep on, and at every step, retransmitting previously sent
+messages inﬁnitely often. There are at least two complementary ways to prevent
+that effect and, hence, to make the algorithm more practical. First, it is important to
+remember that the very notions of inﬁnity and inﬁnitely often are context-dependent:
+they basically depend on the algorithm making use of stubborn links. After the
+algorithm making use of those links has ended its execution, there is no need to
+keep on sending messages. Second, an acknowledgment mechanism can be added to
+notify a sender that it does not need to keep on sending a given set of messages any
+more. This mechanism can be performed whenever a target process has delivered
+(i.e., properly consumed) those messages, or has delivered messages that seman-
+tically subsume the previous ones, e.g., in stock exchange applications when new
+values might subsume old ones. Such a mechanism should however be viewed as
+an external algorithm, and cannot be integrated within our algorithm implementing
+stubborn links. Otherwise, the algorithm might not be implementing the stubborn
+link abstraction anymore, for the subsume notion is not a part of the abstraction.
+2.4 Abstracting Communication 35
+Fair-loss links are characterized by three properties. Thefair-lossproperty guar-
+antees that a link does not systematically drop every message. Therefore, if the
+sender process and the recipient process are both correct, and if the sender keeps
+retransmitting a message, the message is eventually delivered. The ﬁnite duplica-
+tionproperty intuitively ensures that the network does not repeatedly perform more
+retransmissions than that performed by the sending process. Finally, theno creation
+property ensures that no message is created or corrupted by the network.
+2.4.3 Stubborn Links
+We deﬁn e the abstractio n o fstubborn linksin Module2.2. This abstraction hides
+the lower-layer retransmission mechanisms used by the sender process, when using
+actual fair-loss links, to make sure its messages are eventually delivered by the
+destination process.
+Thestubborn deliveryproperty causes every message sent over the link to be
+delivered at the receiver an unbounded number of times. Theno creationproperty
+is the same as before and prevents the link from inventing messages.
+Module 2.2:Interface and properties of stubborn point-to-point links
+Module:
+Name:StubbornPointToPointLinks,instancesl.
+Events:
+Request:⟨sl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨sl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+SL1:Stubborn delivery:If a correct processpsends a messagemonce to a correct
+processq,t h e nqdeliversman inﬁnite number of times.
+SL2:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Retransmit Forever .Algorithm2.1,c a l l e d“ R e t r a n s m i tF o r e v e r , ”
+describes a very simple implementation of a stubborn link over a fair-loss link.
+As the name implies, the algorithm simply keeps on retransmitting all messages
+sent. This overcomes possible omissions in the links. Note that we assume here the
+availability of atimeoutservice that can be invoked using thestarttimerfunction
+and which triggers a⟨Timeout⟩event after a speciﬁed delay∆.T h et i m e o u ti s
+triggered again only after the next call ofstarttimer.T h i si sap u r e l yl o c a lm e c h a -
+nism, i.e., it can be implemented by a local counter and does not rely on any global
+synchronization mechanism.
+We discuss, in th e following, th e correctness of th e algorith m for a stubborn lin k
+instancesl,a sw e l la si t sp e r f o r m a n c e .
+Comunicaçãopontoa ponto
+34 2 Basic Abstractions
+perfect linksabstraction that deals with crash-recovery faults and anauthenticated
+linksabstraction that deals with arbitraryf a u l t sa r ep r e s e n t e da f t e r w a r d .
+We deﬁne the properties o f each of our link abstractions using two kinds of
+events: a⟨Send⟩request event to send a message and a ⟨Deliver⟩indication
+event that delivers a message. We prefer the term deliverover the more general
+termreceiveto emphasize that we are talking about a speciﬁc link abstraction to
+be implemented over the network. A message is typicallyreceivedat a given port
+of the network and stored within some buffer, and then some algorithm is executed
+to make sure the properties of the required link abstraction are satisﬁed, before the
+message is actuallydelivered.W h e nt h e r ei sn oa m b i g u i t y ,w ea l t e r n a t i v e l yu s et h e
+termreceiveto meandeliver.O nt h eo t h e rh a n d ,w h e ni m p l e m e n t i n gac o m m u n i c a -
+tion abstractionAover a communication abstractionB,w ew i l ls o m e t i m e su s et h e
+termdeliverforAandreceiveforBto disambiguate.
+Ap r o c e s si n v o k e st h esendrequest of a link abstraction to request the sending of
+am e s s a g eu s i n gt h a ta b s t r a c t i o n .W h e nt h ep r o c e s si n v o k e st h er e q u e s t ,w es a yt h a t
+the processsendsthe message. It is then up to the link abstraction to transmit the
+message to the target process, according to theactual speciﬁcation of the abstraction.
+Thedeliverindication is triggered by the algorithm implementing the abstraction on
+ad e s t i n a t i o np r o c e s s .W h e nt his event occurs on a processpfor a messagem,w e
+say thatpdeliversm.
+2.4.2 Fair-Loss Links
+Thefair-loss linksabstraction is the weakest variant of the link abstractions con-
+sidered here. Its interface is described by Module2.1and consists of two events: a
+request event, used to send messages, and an indication event, used to deliver the
+messages.
+Module 2.1:Interface and properties of fair-loss point-to-point links
+Module:
+Name:FairLossPointToPointLinks,instanceﬂl.
+Events:
+Request:⟨ﬂl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨ﬂl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+FLL1:Fair-loss:If a correct processpinﬁnitely often sends a messagemto a
+correct processq,t h e nqdeliversman inﬁnite number of times.
+FLL2:Finite duplication:If a correct processpsends a messagemaﬁ n i t en u m b e r
+of times to processq,t h e nmcannot be delivered an inﬁnite number of times byq.
+FLL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+===== PAGE 24 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+36 2 Basic Abstractions
+Algorithm 2.1:Retransmit Forever
+Implements:
+StubbornPointToPointLinks,instancesl.
+Uses:
+FairLossPointToPointLinks,instanceﬂl.
+upon event⟨sl,Init⟩do
+sent:=∅;
+starttimer(∆);
+upon event⟨Timeout⟩do
+forall(q, m)∈sentdo
+trigger⟨ﬂl,Send|q,m⟩;
+starttimer(∆);
+upon event⟨sl,Send|q,m⟩do
+trigger⟨ﬂl,Send|q,m⟩;
+sent:=sent∪{(q, m)};
+upon event⟨ﬂl,Deliver|p,m⟩do
+trigger⟨sl,Deliver|p,m⟩;
+Correctness.Thefair-lossproperty of the underlying fair-loss links instance ﬂl
+guarantees that, if the target process is correct, then every message that is sl-sent
+by every correct process will indeed be ﬂl-delivered inﬁnitely often by the target
+process. This is becausethe algorithm makes sure the sender process keeps ﬂl-
+sending those messages inﬁnitely often, unless the sender process itself crashes.
+Theno creationproperty is simply preserved by the underlying links.
+Performance.The algorithm is clearly not efﬁcient and its purpose is primarily ped-
+agogical. It is pretty clear that, within a practical application, it does not make much
+sense for a process to keep on, and at every step, retransmitting previously sent
+messages inﬁnitely often. There are at least two complementary ways to prevent
+that effect and, hence, to make the algorithm more practical. First, it is important to
+remember that the very notions of inﬁnity and inﬁnitely often are context-dependent:
+they basically depend on the algorithm making use of stubborn links. After the
+algorithm making use of those links has ended its execution, there is no need to
+keep on sending messages. Second, an acknowledgment mechanism can be added to
+notify a sender that it does not need to keep on sending a given set of messages any
+more. This mechanism can be performed whenever a target process has delivered
+(i.e., properly consumed) those messages, or has delivered messages that seman-
+tically subsume the previous ones, e.g., in stock exchange applications when new
+values might subsume old ones. Such a mechanism should however be viewed as
+an external algorithm, and cannot be integrated within our algorithm implementing
+stubborn links. Otherwise, the algorithm might not be implementing the stubborn
+link abstraction anymore, for the subsume notion is not a part of the abstraction.
+2.4 Abstracting Communication 35
+Fair-loss links are characterized by three properties. Thefair-lossproperty guar-
+antees that a link does not systematically drop every message. Therefore, if the
+sender process and the recipient process are both correct, and if the sender keeps
+retransmitting a message, the message is eventually delivered. The ﬁnite duplica-
+tionproperty intuitively ensures that the network does not repeatedly perform more
+retransmissions than that performed by the sending process. Finally, theno creation
+property ensures that no message is created or corrupted by the network.
+2.4.3 Stubborn Links
+We deﬁn e the abstractio n o fstubborn linksin Module2.2. This abstraction hides
+the lower-layer retransmission mechanisms used by the sender process, when using
+actual fair-loss links, to make sure its messages are eventually delivered by the
+destination process.
+Thestubborn deliveryproperty causes every message sent over the link to be
+delivered at the receiver an unbounded number of times. Theno creationproperty
+is the same as before and prevents the link from inventing messages.
+Module 2.2:Interface and properties of stubborn point-to-point links
+Module:
+Name:StubbornPointToPointLinks,instancesl.
+Events:
+Request:⟨sl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨sl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+SL1:Stubborn delivery:If a correct processpsends a messagemonce to a correct
+processq,t h e nqdeliversman inﬁnite number of times.
+SL2:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Retransmit Forever .Algorithm2.1,c a l l e d“ R e t r a n s m i tF o r e v e r , ”
+describes a very simple implementation of a stubborn link over a fair-loss link.
+As the name implies, the algorithm simply keeps on retransmitting all messages
+sent. This overcomes possible omissions in the links. Note that we assume here the
+availability of atimeoutservice that can be invoked using thestarttimerfunction
+and which triggers a⟨Timeout⟩event after a speciﬁed delay∆.T h et i m e o u ti s
+triggered again only after the next call ofstarttimer.T h i si sap u r e l yl o c a lm e c h a -
+nism, i.e., it can be implemented by a local counter and does not rely on any global
+synchronization mechanism.
+We discuss, in th e following, th e correctness of th e algorith m for a stubborn lin k
+instancesl,a sw e l la si t sp e r f o r m a n c e .
+Comunicaçãopontoa ponto
+34 2 Basic Abstractions
+perfect linksabstraction that deals with crash-recovery faults and anauthenticated
+linksabstraction that deals with arbitraryf a u l t sa r ep r e s e n t e da f t e r w a r d .
+We deﬁne the properties o f each of our link abstractions using two kinds of
+events: a⟨Send⟩request event to send a message and a ⟨Deliver⟩indication
+event that delivers a message. We prefer the term deliverover the more general
+termreceiveto emphasize that we are talking about a speciﬁc link abstraction to
+be implemented over the network. A message is typicallyreceivedat a given port
+of the network and stored within some buffer, and then some algorithm is executed
+to make sure the properties of the required link abstraction are satisﬁed, before the
+message is actuallydelivered.W h e nt h e r ei sn oa m b i g u i t y ,w ea l t e r n a t i v e l yu s et h e
+termreceiveto meandeliver.O nt h eo t h e rh a n d ,w h e ni m p l e m e n t i n gac o m m u n i c a -
+tion abstractionAover a communication abstractionB,w ew i l ls o m e t i m e su s et h e
+termdeliverforAandreceiveforBto disambiguate.
+Ap r o c e s si n v o k e st h esendrequest of a link abstraction to request the sending of
+am e s s a g eu s i n gt h a ta b s t r a c t i o n .W h e nt h ep r o c e s si n v o k e st h er e q u e s t ,w es a yt h a t
+the processsendsthe message. It is then up to the link abstraction to transmit the
+message to the target process, according to theactual speciﬁcation of the abstraction.
+Thedeliverindication is triggered by the algorithm implementing the abstraction on
+ad e s t i n a t i o np r o c e s s .W h e nt his event occurs on a processpfor a messagem,w e
+say thatpdeliversm.
+2.4.2 Fair-Loss Links
+Thefair-loss linksabstraction is the weakest variant of the link abstractions con-
+sidered here. Its interface is described by Module2.1and consists of two events: a
+request event, used to send messages, and an indication event, used to deliver the
+messages.
+Module 2.1:Interface and properties of fair-loss point-to-point links
+Module:
+Name:FairLossPointToPointLinks,instanceﬂl.
+Events:
+Request:⟨ﬂl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨ﬂl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+FLL1:Fair-loss:If a correct processpinﬁnitely often sends a messagemto a
+correct processq,t h e nqdeliversman inﬁnite number of times.
+FLL2:Finite duplication:If a correct processpsends a messagemaﬁ n i t en u m b e r
+of times to processq,t h e nmcannot be delivered an inﬁnite number of times byq.
+FLL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+===== PAGE 25 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•Perfect links: eliminaduplicatas
+2.4 Abstracting Communication 37
+2.4.4 Perfect Links
+With the stubborn links abstraction, it is up to the target process to check whether
+ag i v e nm e s s a g eh a sa l r e a d yb e e nd e l i v e r edo rn o t .A d d i n gm e c h a n i s m sf o rd e t e c t -
+ing and suppressing message duplicates, in addition to mechanisms for message
+retransmission, allows us to build an even higher-level primitive: the perfect links
+abstraction, sometimes also called thereliable linksabstraction. The perfect links
+abstraction speciﬁcation is captured by Module2.3.T h ei n t e r f a c eo ft h i sm o d u l e
+also consists of the same two events as the link abstractions introduced before:
+ar e q u e s te v e n t( f o rs e n d i n gm e s s a g e s )a n da ni n d i c a t i o ne v e n t( f o rd e l i v e r i n g
+messages).
+Perfect links are characterized by three properties. Thereliable deliveryproperty
+together with theno duplicationproperty ensures that every message sent by a cor-
+rect process is delivered by the receiver exactly once, if the receiver is also correct.
+The third property,no creation,i st h es a m ea si nt h eo t h e rl i n ka b s t r a c t i o n s .
+Module 2.3:Interface and properties of perfect point-to-point links
+Module:
+Name:PerfectPointToPointLinks,instancepl.
+Events:
+Request:⟨pl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨pl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+PL1:Reliable delivery:If a correct processpsends a messagemto a correct
+processq,t h e nqeventually deliversm.
+PL2:No duplication:No message is delivered by a process more than once.
+PL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Eliminate Duplicates.Algorithm2.2(“Eliminate Duplicates”) con-
+veys a very simple implementation of perfect links over stubborn ones. It simply
+keeps a record of all messages that have been delivered in the past; when a message
+is received, it is delivered only if it is not a duplicate. In the following, we discuss
+the correctness of the algorithm for a perfect point-to-point links instancepl,a sw e l l
+as its performance.
+Correctness.Consider thereliable deliveryproperty of perfect links. Let mbe
+any messagepl-sent by some processpto some processq,a n da s s u m et h a tt h e s e
+two processes are correct. According to the algorithm, processpsl-sendsmtoq
+===== PAGE 26 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+38 2 Basic Abstractions
+Algorithm 2.2:Eliminate Duplicates
+Implements:
+PerfectPointToPointLinks,instancepl.
+Uses:
+StubbornPointToPointLinks,instancesl.
+upon event⟨pl,Init⟩do
+delivered:=∅;
+upon event⟨pl,Send|q,m⟩do
+trigger⟨sl,Send|q,m⟩;
+upon event⟨sl,Deliver|p,m⟩do
+ifm̸∈deliveredthen
+delivered:=delivered∪{m};
+trigger⟨pl,Deliver|p,m⟩;
+using the underlying stubborn links abstractionsl.B e c a u s eo ft h estubborn deliv-
+eryproperty of that primitive,qeventuallysl-deliversm,a tl e a s to n c e ,a n dh e n c e
+pl-deliversm.T h eno duplicationproperty follows from the test performed by the
+algorithm whenever a message issl-delivered and beforepl-delivering that mes-
+sage. Theno creationproperty simply follows from theno creationproperty of the
+underlying stubborn links.
+Performance.Besides the performance considerations we discussed for our stub-
+born links implementation, i.e., Algorithm2.1(“Retransmit Forever”), and which
+clearly apply to the perfect links implementation of Algorithm 2.2(“Eliminate
+Duplicates”), there is an additional concern related to maintaining the ever grow-
+ing set of messages deliveredat every process, given actual physical memory
+limitations.
+At ﬁrst glance, one might think of a simple way to circumvent this issue by
+having the target process acknowledge messages periodically and the sender pro-
+cess acknowledge having received suchacknowledgments and promise not to send
+those messages anymore. There is no guarantee, however, that such messages are no
+longer in transit and will reach the target process afterward. The latter process might
+deliver the message again in this case, violating theno creationproperty. Additional
+mechanisms based on timestamps could be used, however, to recognize such old
+messages and to circumvent this problem.
+2.4.5 Logged Perfect Links
+With a crash-recovery process abstraction, the “Eliminate Duplicates” algorithm
+presented earlier is unsuitable for implementing the perfect links abstraction. The
+problem with the algorithm is its internal state to detect duplicates, which is main-
+tained in volatile memory. If a process crashes, the state is lost. Upon recovery, the
+Comunicaçãopontoa ponto
+2.4 Abstracting Communication 35
+Fair-loss links are characterized by three properties. Thefair-lossproperty guar-
+antees that a link does not systematically drop every message. Therefore, if the
+sender process and the recipient process are both correct, and if the sender keeps
+retransmitting a message, the message is eventually delivered. The ﬁnite duplica-
+tionproperty intuitively ensures that the network does not repeatedly perform more
+retransmissions than that performed by the sending process. Finally, theno creation
+property ensures that no message is created or corrupted by the network.
+2.4.3 Stubborn Links
+We deﬁn e the abstractio n o fstubborn linksin Module2.2. This abstraction hides
+the lower-layer retransmission mechanisms used by the sender process, when using
+actual fair-loss links, to make sure its messages are eventually delivered by the
+destination process.
+Thestubborn deliveryproperty causes every message sent over the link to be
+delivered at the receiver an unbounded number of times. Theno creationproperty
+is the same as before and prevents the link from inventing messages.
+Module 2.2:Interface and properties of stubborn point-to-point links
+Module:
+Name:StubbornPointToPointLinks,instancesl.
+Events:
+Request:⟨sl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨sl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+SL1:Stubborn delivery:If a correct processpsends a messagemonce to a correct
+processq,t h e nqdeliversman inﬁnite number of times.
+SL2:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Retransmit Forever .Algorithm2.1,c a l l e d“ R e t r a n s m i tF o r e v e r , ”
+describes a very simple implementation of a stubborn link over a fair-loss link.
+As the name implies, the algorithm simply keeps on retransmitting all messages
+sent. This overcomes possible omissions in the links. Note that we assume here the
+availability of atimeoutservice that can be invoked using thestarttimerfunction
+and which triggers a⟨Timeout⟩event after a speciﬁed delay∆.T h et i m e o u ti s
+triggered again only after the next call ofstarttimer.T h i si sap u r e l yl o c a lm e c h a -
+nism, i.e., it can be implemented by a local counter and does not rely on any global
+synchronization mechanism.
+We discuss, in th e following, th e correctness of th e algorith m for a stubborn lin k
+instancesl,a sw e l la si t sp e r f o r m a n c e .
+2.4 Abstracting Communication 37
+2.4.4 Perfect Links
+With the stubborn links abstraction, it is up to the target process to check whether
+ag i v e nm e s s a g eh a sa l r e a d yb e e nd e l i v e r edo rn o t .A d d i n gm e c h a n i s m sf o rd e t e c t -
+ing and suppressing message duplicates, in addition to mechanisms for message
+retransmission, allows us to build an even higher-level primitive: the perfect links
+abstraction, sometimes also called thereliable linksabstraction. The perfect links
+abstraction speciﬁcation is captured by Module2.3.T h ei n t e r f a c eo ft h i sm o d u l e
+also consists of the same two events as the link abstractions introduced before:
+ar e q u e s te v e n t( f o rs e n d i n gm e s s a g e s )a n da ni n d i c a t i o ne v e n t( f o rd e l i v e r i n g
+messages).
+Perfect links are characterized by three properties. Thereliable deliveryproperty
+together with theno duplicationproperty ensures that every message sent by a cor-
+rect process is delivered by the receiver exactly once, if the receiver is also correct.
+The third property,no creation,i st h es a m ea si nt h eo t h e rl i n ka b s t r a c t i o n s .
+Module 2.3:Interface and properties of perfect point-to-point links
+Module:
+Name:PerfectPointToPointLinks,instancepl.
+Events:
+Request:⟨pl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨pl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+PL1:Reliable delivery:If a correct processpsends a messagemto a correct
+processq,t h e nqeventually deliversm.
+PL2:No duplication:No message is delivered by a process more than once.
+PL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Eliminate Duplicates.Algorithm2.2(“Eliminate Duplicates”) con-
+veys a very simple implementation of perfect links over stubborn ones. It simply
+keeps a record of all messages that have been delivered in the past; when a message
+is received, it is delivered only if it is not a duplicate. In the following, we discuss
+the correctness of the algorithm for a perfect point-to-point links instancepl,a sw e l l
+as its performance.
+Correctness.Consider thereliable deliveryproperty of perfect links. Let mbe
+any messagepl-sent by some processpto some processq,a n da s s u m et h a tt h e s e
+two processes are correct. According to the algorithm, processpsl-sendsmtoq
+===== PAGE 27 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+36 2 Basic Abstractions
+Algorithm 2.1:Retransmit Forever
+Implements:
+StubbornPointToPointLinks,instancesl.
+Uses:
+FairLossPointToPointLinks,instanceﬂl.
+upon event⟨sl,Init⟩do
+sent:=∅;
+starttimer(∆);
+upon event⟨Timeout⟩do
+forall(q, m)∈sentdo
+trigger⟨ﬂl,Send|q,m⟩;
+starttimer(∆);
+upon event⟨sl,Send|q,m⟩do
+trigger⟨ﬂl,Send|q,m⟩;
+sent:=sent∪{(q, m)};
+upon event⟨ﬂl,Deliver|p,m⟩do
+trigger⟨sl,Deliver|p,m⟩;
+Correctness.Thefair-lossproperty of the underlying fair-loss links instance ﬂl
+guarantees that, if the target process is correct, then every message that is sl-sent
+by every correct process will indeed be ﬂl-delivered inﬁnitely often by the target
+process. This is becausethe algorithm makes sure the sender process keeps ﬂl-
+sending those messages inﬁnitely often, unless the sender process itself crashes.
+Theno creationproperty is simply preserved by the underlying links.
+Performance.The algorithm is clearly not efﬁcient and its purpose is primarily ped-
+agogical. It is pretty clear that, within a practical application, it does not make much
+sense for a process to keep on, and at every step, retransmitting previously sent
+messages inﬁnitely often. There are at least two complementary ways to prevent
+that effect and, hence, to make the algorithm more practical. First, it is important to
+remember that the very notions of inﬁnity and inﬁnitely often are context-dependent:
+they basically depend on the algorithm making use of stubborn links. After the
+algorithm making use of those links has ended its execution, there is no need to
+keep on sending messages. Second, an acknowledgment mechanism can be added to
+notify a sender that it does not need to keep on sending a given set of messages any
+more. This mechanism can be performed whenever a target process has delivered
+(i.e., properly consumed) those messages, or has delivered messages that seman-
+tically subsume the previous ones, e.g., in stock exchange applications when new
+values might subsume old ones. Such a mechanism should however be viewed as
+an external algorithm, and cannot be integrated within our algorithm implementing
+stubborn links. Otherwise, the algorithm might not be implementing the stubborn
+link abstraction anymore, for the subsume notion is not a part of the abstraction.
+38 2 Basic Abstractions
+Algorithm 2.2:Eliminate Duplicates
+Implements:
+PerfectPointToPointLinks,instancepl.
+Uses:
+StubbornPointToPointLinks,instancesl.
+upon event⟨pl,Init⟩do
+delivered:=∅;
+upon event⟨pl,Send|q,m⟩do
+trigger⟨sl,Send|q,m⟩;
+upon event⟨sl,Deliver|p,m⟩do
+ifm̸∈deliveredthen
+delivered:=delivered∪{m};
+trigger⟨pl,Deliver|p,m⟩;
+using the underlying stubborn links abstractionsl.B e c a u s eo ft h estubborn deliv-
+eryproperty of that primitive,qeventuallysl-deliversm,a tl e a s to n c e ,a n dh e n c e
+pl-deliversm.T h eno duplicationproperty follows from the test performed by the
+algorithm whenever a message issl-delivered and beforepl-delivering that mes-
+sage. Theno creationproperty simply follows from theno creationproperty of the
+underlying stubborn links.
+Performance.Besides the performance considerations we discussed for our stub-
+born links implementation, i.e., Algorithm2.1(“Retransmit Forever”), and which
+clearly apply to the perfect links implementation of Algorithm 2.2(“Eliminate
+Duplicates”), there is an additional concern related to maintaining the ever grow-
+ing set of messages deliveredat every process, given actual physical memory
+limitations.
+At ﬁrst glance, one might think of a simple way to circumvent this issue by
+having the target process acknowledge messages periodically and the sender pro-
+cess acknowledge having received suchacknowledgments and promise not to send
+those messages anymore. There is no guarantee, however, that such messages are no
+longer in transit and will reach the target process afterward. The latter process might
+deliver the message again in this case, violating theno creationproperty. Additional
+mechanisms based on timestamps could be used, however, to recognize such old
+messages and to circumvent this problem.
+2.4.5 Logged Perfect Links
+With a crash-recovery process abstraction, the “Eliminate Duplicates” algorithm
+presented earlier is unsuitable for implementing the perfect links abstraction. The
+problem with the algorithm is its internal state to detect duplicates, which is main-
+tained in volatile memory. If a process crashes, the state is lost. Upon recovery, the
+2.4 Abstracting Communication 35
+Fair-loss links are characterized by three properties. Thefair-lossproperty guar-
+antees that a link does not systematically drop every message. Therefore, if the
+sender process and the recipient process are both correct, and if the sender keeps
+retransmitting a message, the message is eventually delivered. The ﬁnite duplica-
+tionproperty intuitively ensures that the network does not repeatedly perform more
+retransmissions than that performed by the sending process. Finally, theno creation
+property ensures that no message is created or corrupted by the network.
+2.4.3 Stubborn Links
+We deﬁn e the abstractio n o fstubborn linksin Module2.2. This abstraction hides
+the lower-layer retransmission mechanisms used by the sender process, when using
+actual fair-loss links, to make sure its messages are eventually delivered by the
+destination process.
+Thestubborn deliveryproperty causes every message sent over the link to be
+delivered at the receiver an unbounded number of times. Theno creationproperty
+is the same as before and prevents the link from inventing messages.
+Module 2.2:Interface and properties of stubborn point-to-point links
+Module:
+Name:StubbornPointToPointLinks,instancesl.
+Events:
+Request:⟨sl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨sl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+SL1:Stubborn delivery:If a correct processpsends a messagemonce to a correct
+processq,t h e nqdeliversman inﬁnite number of times.
+SL2:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Retransmit Forever .Algorithm2.1,c a l l e d“ R e t r a n s m i tF o r e v e r , ”
+describes a very simple implementation of a stubborn link over a fair-loss link.
+As the name implies, the algorithm simply keeps on retransmitting all messages
+sent. This overcomes possible omissions in the links. Note that we assume here the
+availability of atimeoutservice that can be invoked using thestarttimerfunction
+and which triggers a⟨Timeout⟩event after a speciﬁed delay∆.T h et i m e o u ti s
+triggered again only after the next call ofstarttimer.T h i si sap u r e l yl o c a lm e c h a -
+nism, i.e., it can be implemented by a local counter and does not rely on any global
+synchronization mechanism.
+We discuss, in th e following, th e correctness of th e algorith m for a stubborn lin k
+instancesl,a sw e l la si t sp e r f o r m a n c e .
+2.4 Abstracting Communication 37
+2.4.4 Perfect Links
+With the stubborn links abstraction, it is up to the target process to check whether
+ag i v e nm e s s a g eh a sa l r e a d yb e e nd e l i v e r edo rn o t .A d d i n gm e c h a n i s m sf o rd e t e c t -
+ing and suppressing message duplicates, in addition to mechanisms for message
+retransmission, allows us to build an even higher-level primitive: the perfect links
+abstraction, sometimes also called thereliable linksabstraction. The perfect links
+abstraction speciﬁcation is captured by Module2.3.T h ei n t e r f a c eo ft h i sm o d u l e
+also consists of the same two events as the link abstractions introduced before:
+ar e q u e s te v e n t( f o rs e n d i n gm e s s a g e s )a n da ni n d i c a t i o ne v e n t( f o rd e l i v e r i n g
+messages).
+Perfect links are characterized by three properties. Thereliable deliveryproperty
+together with theno duplicationproperty ensures that every message sent by a cor-
+rect process is delivered by the receiver exactly once, if the receiver is also correct.
+The third property,no creation,i st h es a m ea si nt h eo t h e rl i n ka b s t r a c t i o n s .
+Module 2.3:Interface and properties of perfect point-to-point links
+Module:
+Name:PerfectPointToPointLinks,instancepl.
+Events:
+Request:⟨pl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨pl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+PL1:Reliable delivery:If a correct processpsends a messagemto a correct
+processq,t h e nqeventually deliversm.
+PL2:No duplication:No message is delivered by a process more than once.
+PL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+Algorithm: Eliminate Duplicates.Algorithm2.2(“Eliminate Duplicates”) con-
+veys a very simple implementation of perfect links over stubborn ones. It simply
+keeps a record of all messages that have been delivered in the past; when a message
+is received, it is delivered only if it is not a duplicate. In the following, we discuss
+the correctness of the algorithm for a perfect point-to-point links instancepl,a sw e l l
+as its performance.
+Correctness.Consider thereliable deliveryproperty of perfect links. Let mbe
+any messagepl-sent by some processpto some processq,a n da s s u m et h a tt h e s e
+two processes are correct. According to the algorithm, processpsl-sendsmtoq
+34 2 Basic Abstractions
+perfect linksabstraction that deals with crash-recovery faults and anauthenticated
+linksabstraction that deals with arbitraryf a u l t sa r ep r e s e n t e da f t e r w a r d .
+We deﬁne the properties o f each of our link abstractions using two kinds of
+events: a⟨Send⟩request event to send a message and a ⟨Deliver⟩indication
+event that delivers a message. We prefer the term deliverover the more general
+termreceiveto emphasize that we are talking about a speciﬁc link abstraction to
+be implemented over the network. A message is typicallyreceivedat a given port
+of the network and stored within some buffer, and then some algorithm is executed
+to make sure the properties of the required link abstraction are satisﬁed, before the
+message is actuallydelivered.W h e nt h e r ei sn oa m b i g u i t y ,w ea l t e r n a t i v e l yu s et h e
+termreceiveto meandeliver.O nt h eo t h e rh a n d ,w h e ni m p l e m e n t i n gac o m m u n i c a -
+tion abstractionAover a communication abstractionB,w ew i l ls o m e t i m e su s et h e
+termdeliverforAandreceiveforBto disambiguate.
+Ap r o c e s si n v o k e st h esendrequest of a link abstraction to request the sending of
+am e s s a g eu s i n gt h a ta b s t r a c t i o n .W h e nt h ep r o c e s si n v o k e st h er e q u e s t ,w es a yt h a t
+the processsendsthe message. It is then up to the link abstraction to transmit the
+message to the target process, according to theactual speciﬁcation of the abstraction.
+Thedeliverindication is triggered by the algorithm implementing the abstraction on
+ad e s t i n a t i o np r o c e s s .W h e nt his event occurs on a processpfor a messagem,w e
+say thatpdeliversm.
+2.4.2 Fair-Loss Links
+Thefair-loss linksabstraction is the weakest variant of the link abstractions con-
+sidered here. Its interface is described by Module2.1and consists of two events: a
+request event, used to send messages, and an indication event, used to deliver the
+messages.
+Module 2.1:Interface and properties of fair-loss point-to-point links
+Module:
+Name:FairLossPointToPointLinks,instanceﬂl.
+Events:
+Request:⟨ﬂl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨ﬂl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+FLL1:Fair-loss:If a correct processpinﬁnitely often sends a messagemto a
+correct processq,t h e nqdeliversman inﬁnite number of times.
+FLL2:Finite duplication:If a correct processpsends a messagemaﬁ n i t en u m b e r
+of times to processq,t h e nmcannot be delivered an inﬁnite number of times byq.
+FLL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+===== PAGE 28 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Links pontoa pontoperfeitos(pl)
+•Eventos
+–Request<pl, Send| q, m>
+Enviaumamensagemmparaprocessoq
+–Indication<pl, Deliver | p, m>
+Entrega(deliver) umamensagemmdo remetentep
+•Propriedades
+–PL1 (Reliability): se um processocorretoenviaa  
+mensagemmparaum processocorretoq, entãoq
+eventualmenteentregam.
+–PL2 (semduplicação): nenhumamensageméentregue
+maisde umavez.
+–PL3 (semcriação): se um processoentregaruma
+mensagemmcom o remetentep, entãopenvioum.
+===== PAGE 29 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Composição
+para PP2PLink
+34 2 Basic Abstractions
+perfect linksabstraction that deals with crash-recovery faults and anauthenticated
+linksabstraction that deals with arbitraryf a u l t sa r ep r e s e n t e da f t e r w a r d .
+We deﬁne the properties o f each of our link abstractions using two kinds of
+events: a⟨Send⟩request event to send a message and a ⟨Deliver⟩indication
+event that delivers a message. We prefer the term deliverover the more general
+termreceiveto emphasize that we are talking about a speciﬁc link abstraction to
+be implemented over the network. A message is typicallyreceivedat a given port
+of the network and stored within some buffer, and then some algorithm is executed
+to make sure the properties of the required link abstraction are satisﬁed, before the
+message is actuallydelivered.W h e nt h e r ei sn oa m b i g u i t y ,w ea l t e r n a t i v e l yu s et h e
+termreceiveto meandeliver.O nt h eo t h e rh a n d ,w h e ni m p l e m e n t i n gac o m m u n i c a -
+tion abstractionAover a communication abstractionB,w ew i l ls o m e t i m e su s et h e
+termdeliverforAandreceiveforBto disambiguate.
+Ap r o c e s si n v o k e st h esendrequest of a link abstraction to request the sending of
+am e s s a g eu s i n gt h a ta b s t r a c t i o n .W h e nt h ep r o c e s si n v o k e st h er e q u e s t ,w es a yt h a t
+the processsendsthe message. It is then up to the link abstraction to transmit the
+message to the target process, according to theactual speciﬁcation of the abstraction.
+Thedeliverindication is triggered by the algorithm implementing the abstraction on
+ad e s t i n a t i o np r o c e s s .W h e nt his event occurs on a processpfor a messagem,w e
+say thatpdeliversm.
+2.4.2 Fair-Loss Links
+Thefair-loss linksabstraction is the weakest variant of the link abstractions con-
+sidered here. Its interface is described by Module2.1and consists of two events: a
+request event, used to send messages, and an indication event, used to deliver the
+messages.
+Module 2.1:Interface and properties of fair-loss point-to-point links
+Module:
+Name:FairLossPointToPointLinks,instanceﬂl.
+Events:
+Request:⟨ﬂl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨ﬂl,Deliver|p,m⟩:D e l i v e r sm e s s a g emsent by processp.
+Properties:
+FLL1:Fair-loss:If a correct processpinﬁnitely often sends a messagemto a
+correct processq,t h e nqdeliversman inﬁnite number of times.
+FLL2:Finite duplication:If a correct processpsends a messagemaﬁ n i t en u m b e r
+of times to processq,t h e nmcannot be delivered an inﬁnite number of times byq.
+FLL3:No creation:If some processqdelivers a messagemwith senderp,t h e nm
+was previously sent toqby processp.
+===== PAGE 30 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Compunicaçãopontoa ponto
+•Logged Perfect links: registramsgsemlog
+–Útilno modelocrash-recovery40 2 Basic Abstractions
+Module 2.4:Interface and properties of logged perfect point-to-point links
+Module:
+Name:LoggedPerfectPointToPointLinks,instancelpl.
+Events:
+Request:⟨lpl,Send|q,m⟩:R e q u e s t st os e n dm e s s a g emto processq.
+Indication:⟨lpl,Deliver|delivered⟩:N o t i ﬁ e st h eu p p e rl a y e ro fp o t e n t i a lu p d a t e s
+to variabledeliveredin stable storage (which log-delivers messages according to
+the text).
+Properties:
+LPL1:Reliable delivery:If a process that never crashes sends a message mto a
+correct processq,t h e nqeventually log-deliversm.
+LPL2:No duplication:No message is log-delivered by a process more than once.
+LPL3:No creation:If some processqlog-delivers a messagemwith senderp,t h e n
+mwas previously sent toqby processp.
+log-deliversm.F o rt h i sr e a s o n ,t h ereliable deliveryproperty requires only that a
+message is eventually log-delivered if the sendernevercrashes (and not if the sender
+is merely correct, as for link abstractions with processes subject to crash faults).
+Algorithm: Log Delivered.Algorithm2.3(“Log Delivered”) isthe direct adapta-
+tion of the “Eliminate Duplicates” algorithm that implements perfect point-to-point
+links from stubborn links. It simply keeps a record of all messages that have been
+log-delivered in the past; however, here it stores this record in stable storage and
+exposes it also to the upper layer.
+Correctness.The correctness argument is the same as that for the “Eliminate Dupli-
+cates” algorithm, except for the fact that delivering here means logging the message
+in stable storage.
+Performance.In terms of messages, the performance of the “Log Delivered” algo-
+rithm is similar to that of the “Eliminate Duplicates” algorithm. However, algorithm
+“Log Delivered” requires one log operation every time a new message is received.
+2.4.6 Authenticated Perfect Links
+This section considers messages communicated in a network with Byzantine pro-
+cess abstractions. Recall that in this model, the communication links themselves
+may also behave arbitrarily. In principle, a link abstraction subject to arbitrary faults
+might simply not allowanycommunication. However, we assume that such denial-
+of-service attacks cannot prevent all communication between correct processes in a
+distributed system.
+===== PAGE 31 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Comunicaçãopontoa ponto
+•Logged Perfect links:2.4 Abstracting Communication 41
+Algorithm 2.3:Log Delivered
+Implements:
+LoggedPerfectPointToPointLinks,instancelpl.
+Uses:
+StubbornPointToPointLinks,instancesl.
+upon event⟨lpl,Init⟩do
+delivered:=∅;
+store(delivered);
+upon event⟨lpl,Recovery⟩do
+retrieve(delivered);
+trigger⟨lpl,Deliver|delivered⟩;
+upon event⟨lpl,Send|q,m⟩do
+trigger⟨sl,Send|q,m⟩;
+upon event⟨sl,Deliver|p,m⟩do
+if not exists(p′,m′)∈deliveredsuch thatm′=mthen
+delivered:=delivered∪{(p, m)};
+store(delivered);
+trigger⟨lpl,Deliver|delivered⟩;
+In the following, we assume that the processes may communicate with each other
+using a fair-loss point-to-point links abstraction according to Module2.1.N o t et h a t
+itsfair-lossproperty is sound with respect to a Byzantine process abstraction; but,
+itsﬁnite duplicationandno creationproperties permit that if there is only one faulty
+process, a correct process may deliver any legal message an unbounded number
+of times and without any correct process previously having sent it. This is simply
+because the Byzantine process may insert the messageinﬁnitely often and pretend
+that it originates from an arbitrary sender process.
+Furthermore, the fair-loss links abstraction can be extended to a stubborn links
+abstraction (Module2.2)i nt h ep r e s e n c eo fB y z a n t i n ep r o c e s s e s ,b yr e p e a t e d l y
+sending a broadcast message over the fair-loss links as in the “Retransmit Forever”
+algorithm. But, theno creationproperty of stubborn links cannot be ensured either.
+Af a i r - l o s sl i n k sa b s t r a c t i o no ras t u b b o r nl i n k sa b s t r a c t i o na l o n ei st h u sn o tv e r y
+useful with a Byzantine process abstraction. But cryptographic authentication can
+turn them into a more usefulauthenticated perfect linksprimitive, which eliminates
+the forgery of messages on the links between two correct processes. This abstraction
+is speciﬁed in Module2.5.I tu s e st h es a m ei n t e r f a c ea st h eo t h e rp o i n t - t o - p o i n tl i n k s
+abstractions. Thereliable deliveryandno duplicationproperties of authenticated
+links are the same as for perfect links. Only theauthenticityproperty for Byzantine
+processes is stronger than the corresponding no creationproperty for crash-stop
+processes.
+===== PAGE 32 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 2
+Difusões
+--- textos extraidos de imagens (OCR) ---
+Caso 2
+Difusões
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 33 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Difusões
+Coordenação entre N processos
+•todos se comunicando
+•broadcast:  envia para  todos
+•deliver: entrega uma mensagem
+p3
+Processes
+Communicationabstraction
+p2p1 pN
+===== PAGE 34 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+network
+PP2PLink
+chat-beb-
+test
+usuário
+PP2PLink
+chat-beb-
+test
+usuário
+difusãodifusão
+PP2PLink
+chat-beb-
+test
+usuário
+difusão
+...
+PP2PLink
+chat-beb-
+test
+usuário
+difusão
+......
+Difusões
+broadcast
+deliver
+===== PAGE 35 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+PP2PLink
+chat-beb-
+test
+usuário
+PP2PLink
+chat-beb-
+test
+usuário
+difusãodifusão
+PP2PLink
+chat-beb-
+test
+usuário
+difusão
+...
+PP2PLink
+chat-beb-
+test
+usuário
+difusão
+?...
+Difusões
+broadcast
+deliver
+Propriedades do
+algoritmo distribuído
+rede
+como é o 
+comportamento 
+distribuído destes eventos  ?
+===== PAGE 36 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+?...
+Difusões
+broadcast
+deliver
+Propriedades do
+algoritmo distribuído
+rede
+como é o 
+comportamento 
+distribuído destes eventos  ?
+•Propriedades
+•confiabilidade
+•ordem
+===== PAGE 37 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+?...
+Difusões
+broadcast
+deliver
+Propriedades do
+algoritmo distribuído
+rede
+como é o 
+comportamento 
+distribuído destes eventos  ?
+•Propriedades
+•confiabilidade
+•ordem 
+• confiabilidade
+• melhor esforço
+• confiável regular
+• confiável uniforme 
+• ordem
+• sem  ordem
+• ordem fifo
+• ordem causal
+• ordem total
+===== PAGE 38 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 2
+Difusões -Confiabilidade
+Best Effort Broadcast
+--- textos extraidos de imagens (OCR) ---
+Caso 2
+Difusões - Confiabilidade
+Best Effort Broadcast
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 39 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão 
+melhor 
+esforço
+broadcast
+deliver
+rede
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+broadcast deliver
+===== PAGE 40 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão 
+melhor 
+esforço
+broadcast
+deliver
+rede
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+===== PAGE 41 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Falhasde Processos
+•Existe uma taxonomia 
+de falhas
+•Com alta frequencia
+(interesse) considera-se
+falhas tipo
+–Crash    ou
+–Arbitrárias (Bizantinas)
+•Crash –um processopárade executar
+–esta parada pode ser avisada (detectada) ou não
+Omission
+Crash withRecovery
+Eavesdropping
+Arbitrary
+Crash
+===== PAGE 42 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Modelo de sistema combina
+–Modelo de processos
+–Canais
+–Possivelmente: detector de defeitos
+•Fail-stop:
+–Processos: determinísticos, podem crash, sem recuperação
+–Canais perfeitos
+–Detector perfeito
+•Fail-noisy:
+–Mesmo acima, com detector eventualmente perfeito (pode errar: noisy)
+•Fail-silent:
+–Mesmo acima, entretanto sem detector de defeito
+•Fail-recovery:
+–Processos sofrem crash e posteriormente recovery
+–Amnésia
+–Links stubborn e eventual leader election
+•Fail-arbitrary:
+–Falhas bizantinas
+•Randomized: 
+–Ortogonal:  processos podem fazer passos nao deterministicos, conforme probabilidades
+===== PAGE 43 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Processos corretos ou falhos/faltosos
+•Em uma execução (run) do algoritmo
+•um processo dito falhopode falhar em algum 
+ponto
+•um processo corretonão falha
+•pode-se restringir propriedades para corretos
+•qual o significado neste caso ?
+===== PAGE 44 =====
+Best-effort broadcast
+p1
+p2
+p3
+m
+m
+delivery
+delivery
+delivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+m
+Best-effort broadcast
+| delivery
+I delivery
+| delivery
+===== PAGE 45 =====
+Best-effort broadcast
+p1
+p2
+p3
+m
+m
+delivery
+delivery
+delivery
+crash
+m2 m2
+delivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+m
+Best-effort broadcast
+I delivery
+I delivery
+m2
+crash
+m2
+delivery
+m
+| delivery
+===== PAGE 46 =====
+Best-effort broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2 m2
+delivery
+delivery
+delivery
+delivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+ml
+Best-effort broadcast
+| delivery
+ly delivery
+m2
+crash
+m2
+I delivery
+ml
+delivery
+===== PAGE 47 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão 
+melhor 
+esforço
+broadcast
+deliver
+rede
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+===== PAGE 48 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão 
+melhor 
+esforço
+broadcast
+deliver
+rede
+3.2 Best-Effort Broadcast 75
+additionally provide all-or-nothing delivery semantics and totally ordered delivery,
+respectively.
+In this chapter, we will focus on best-effort and reliable broadcast abstractions.
+Stronger forms of broadcast will be considered in later chapters. The next three
+sections present broadcast abstractions with crash-stop process abstractions. More
+general process failures are considered afterward.
+3.2 Best-Effort Broadcast
+Ab r o a d c a s ta b s t r a c t i o ne n a b l e sap r o c e s st os e n dam e s s a g e ,i nao n e - s h o to p e r a t i o n ,
+to all processes in a system, including itself. We give here the speciﬁcation and an
+algorithm for a broadcast communication primitive with a weak form of reliability,
+calledbest-effort broadcast.
+3.2.1 Speciﬁcation
+With best-effort broadcast, the burden of ensuring reliability is only on the sender.
+Therefore, the remaining processes do not have to be concerned with enforcing
+the reliability of received messages. On the other hand, no delivery guarantees are
+offered in case the sender fails. Best-effort broadcast is characterized by the follow-
+ing three properties depicted in Module3.1:validityis a liveness property, whereas
+theno duplicationproperty and theno creationproperty are safety properties. They
+descend directly from the corresponding properties of perfect point-to-point links.
+Note that broadcast messages are implicitly addressed to all processes. Remember
+also that messages are unique, that is, no process ever broadcasts the same message
+twice and furthermore, no two processes ever broadcast the same message.
+Module 3.1:Interface and properties of best-effort broadcast
+Module:
+Name:BestEffortBroadcast,instancebeb.
+Events:
+Request:⟨beb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨beb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+BEB1:Va l i d i t y :If a correct process broadcasts a message m,t h e ne v e r yc o r r e c t
+process eventually deliversm.
+BEB2:No duplication:No message is delivered more than once.
+BEB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+===== PAGE 49 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 2
+Difusões -Confiabilidade
+(Regular) Reliable Broadcast
+--- textos extraidos de imagens (OCR) ---
+Caso 2
+Difusões - Confiabilidade
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+(Regular) Reliable Broadcast
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 50 =====
+Reliable broadcast (rb)
+3.3 Regular Reliable Broadcast 77
+Performance.For every message that is broadcast, the algorithm requires a single
+communication step and exchangesO(N)messages.
+3.3 Regular Reliable Broadcast
+Best-effort broadcast ensures the delivery of messages as long as the sender does not
+fail. If the sender fails, some processes might deliver the message and others might
+not deliver it. In other words, they do not agreeon the delivery of the message.
+Actually, even if the process sends a message to all processes before crashing, the
+delivery is not ensured because perfect links do not enforce the delivery when the
+sender fails. Ensuring agreement even when the sender fails is an important property
+for many practical applications thatrely on broadcast. The abstraction of(regular)
+reliable broadcastprovides exactly this stronger notion of reliability.
+3.3.1 Speciﬁcation
+Intuitively, the semantics of a reliable broadcast algorithm ensure that the correct
+processes agree on the set of messages they deliver, even when the senders of
+these messages crash during the transmission. It should be noted that a sender may
+crash before being able totransmit the message, in which case no process will del-
+iver it. The speciﬁcation of reliable broadcast in Module3.2extends the properties
+of the best-effort broadcast abstraction (Module3.1)w i t han e wl i v e n e s sp r o p e r t y
+calledagreement.T h eo t h e rp r o p e r t i e sr e m a i nu n c h a n g e d( b u ta r er e p e a t e dh e r e
+for completeness). The very fact thatagreementis a liveness property might seem
+Module 3.2:Interface and properties of (regular) reliable broadcast
+Module:
+Name:ReliableBroadcast,instancerb.
+Events:
+Request:⟨rb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨rb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+RB1:Va l i d i t y :If a correct processpbroadcasts a messagem,t h e npeventually
+deliversm.
+RB2:No duplication:No message is delivered more than once.
+RB3:No creation:If a process delivers a messagemwith senders,t h e nmwas
+previously broadcast by processs.
+RB4:Agreement:If a messagemis delivered by some correct process, thenmis
+eventually delivered by every correct process.
+análogas
+a beb-
+broadcast
+===== PAGE 51 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão Confiável
+broadcast
+deliver
+rede
+--- textos extraidos de imagens (OCR) ---
+Difusão Confiável
+broadcast
+deliver
+RB4: Agreement: If a message m is delivered by some correct process, then m is
+eventually delivered by every correct process.
+PUCRS -Г cola Politécnica - Fernando Luís Dotti
+•..
+•••
+difusão
+difusão
+difusão
+difusão
+1
+rede
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 52 =====
+p1
+p2
+p3
+m
+m
+delivery
+delivery
+delivery
+crash
+m2 m2
+delivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+delivery
+m
+I delivery
+crasn
+m2
+m2
+I delivery
+•| delivery
+===== PAGE 53 =====
+p1
+p2
+p3
+m
+m
+delivery
+delivery
+delivery
+crash
+m2 m2
+delivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+m
+deliver,
+I delivery
+m
+delivery
+deliver
+===== PAGE 54 =====
+Reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+m2
+delivery
+delivery
+delivery
+delivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+ml
+Reliable broadcast
+*crash
+ly delivery
+m2
+delivery
+m2
+ml
+delivery
+I delivery
+===== PAGE 55 =====
+Reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery
+delivery
+delivery
+--- textos extraidos de imagens (OCR) ---
+p2
+p3
+ml
+Reliable broadcast
+crash
+delivery
+m2
+delivery
+ml
+• delivery
+===== PAGE 56 =====
+Regular Reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery delivery m2
+crash
+delivery
+deliverydelivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+ml
+Regular Reliable broadcast
+delivery
+defively crash
+m2
+I delivery
+\ delivery
+, crash
+m2
+ml
+delivery
+===== PAGE 57 =====
+Regular Reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery delivery m2
+crash
+delivery
+deliverydelivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+ml
+Regular Reliable broadcast
+delivery
+defively crash
+m2
+I delivery
+delivery
+, crash
+m2
+ml
+delivery
+===== PAGE 58 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão Confiável
+broadcast
+deliver
+rede
+--- textos extraidos de imagens (OCR) ---
+Difusão Confiável
+broadcast
+deliver
+RB4: Agreement: If a message m is delivered by some correct process, then m is
+eventually delivered by every correct process.
+PUCRS -Г cola Politécnica - Fernando Luís Dotti
+•••
+difusão
+difusão
+difusão
+rede
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 59 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão Confiável
+broadcast
+deliver
+rede
+--- textos extraidos de imagens (OCR) ---
+PUCRS -Г cola Politécnica - Fernando Luís Dotti
+Difusão Confiável
+broadcast
+deliver
+RB4: Agreement: If a message m is delivered by some correct process, then m is
+eventually delivered by every correct process.
+•••
+difusão
+difusão
+rede
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 60 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 2
+Difusões -Confiabilidade
+Uniform Reliable Broadcast
+--- textos extraidos de imagens (OCR) ---
+Caso 2
+Difusões - Confiabilidade
+Uniform Reliable Broadcast
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 61 =====
+Uniform broadcast (urb)82 3 Reliable Broadcast
+Module 3.3:Interface and properties of uniform reliable broadcast
+Module:
+Name:UniformReliableBroadcast,instanceurb.
+Events:
+Request:⟨urb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨urb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+URB1–URB3:Same as properties RB1–RB3 in (regular) reliable broadcast (Mod-
+ule3.2).
+URB4:Uniform agreement:If a messagemis delivered by some process (whether
+correct or faulty), thenmis eventually delivered by every correct process.
+rb−deliverrb−broadcast
+p
+q
+r
+s
+rb−deliver
+Figure 3.3:Nonuniform reliable broadcast
+it, but crash before they are able to relay the message to the remaining processes.
+Still, processesrandsare consistent among themselves (neither hasrb-delivered
+the message).
+3.4.2 Fail-Stop Algorithm: All-Ack Uniform Reliable Broadcast
+Basically, our “Lazy Reliable Broadcast” and “Eager Reliable Broadcast” algo-
+rithms do not ensureuniform agreementbecause a process mayrb-deliver a message
+and then crash. Even if this process has relayed its message to all processes (through
+ab e s t - e f f o r tb r o a d c a s tp r i m i t i v e ) ,t h em e s s a g em i g h tn o tr e a c ha n yo ft h er e m a i n i n g
+processes. Note that even if we considered the same algorithms and replaced the
+best-effort broadcast abstraction with a reliable broadcast one, we would still not
+implement a uniform broadcast abstraction. This is because a process may deliver a
+message before relaying it to all processes.
+Algorithm3.4, named “All-Ack Uniform Reliable Broadcast,” implements uni-
+form reliable broadcast in the fail-stop model. Basically, in this algorithm, a process
+===== PAGE 62 =====
+Uniform reliable broadcast
+m1
+m1
+crashp1
+p2
+p3
+m2
+delivery delivery
+m2
+crash
+deliverydelivery
+deliverydelivery
+--- textos extraidos de imagens (OCR) ---
+pl
+p2
+p3
+ml
+Uniform reliable broadcast
+delivery
+delivery
+delivery
+ml
+X
+crash
+delivery
+X
+crash
+m2
+delivery, delivery
+===== PAGE 63 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+difusãodifusão
+ difusão
+...
+difusão
+...
+Difusão Confiável Uniforme
+broadcast
+deliver
+rede
+--- textos extraidos de imagens (OCR) ---
+PUCRS -Г cola Politécnica - Fernando Luís Dotti
+Difusão Confiável Uniforme
+broadcast
+deliver
+URB4: Uniform agreement: If a message m is delivered bycome process (whether
+correct or faulty), then m is eventually delivered by every correct process.
+•••
+difusão
+difusão
+1
+rede
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 64 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 3
+Difusões -Ordens
+--- textos extraidos de imagens (OCR) ---
+Caso 3
+Difusões - Ordens
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 65 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 3
+Difusões –Ordens
+FIFO
+--- textos extraidos de imagens (OCR) ---
+Caso 3
+Difusões - Ordens
+FIFO
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 66 =====
+FIFO -Broadcast
+Propriedade FIFO 
+Mensagens do mesmo originador , na ordem de envio102 3 Reliable Broadcast
+Module 3.8:Interface and properties of FIFO-order (reliable) broadcast
+Module:
+Name:FIFOReliableBroadcast,instancefrb.
+Events:
+Request:⟨frb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨frb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+FRB1–FRB4:Same as properties RB1–RB4 in (regular) reliable broadcast (Mod-
+ule3.2).
+FRB5:FIFO delivery:If some process broadcasts messagem1before it broadcasts
+messagem2,t h e nn oc o r r e c tp r o c e s sd e l i v e r sm2unless it has already deliveredm1.
+Algorithm 3.12:Broadcast with Sequence Number
+Implements:
+FIFOReliableBroadcast,instancefrb.
+Uses:
+ReliableBroadcast,instancerb.
+upon event⟨frb,Init⟩do
+lsn:=0;
+pending:=∅;
+next:=[1]N;
+upon event⟨frb,Broadcast|m⟩do
+lsn:=lsn+1;
+trigger⟨rb,Broadcast|[DATA,self,m ,lsn]⟩;
+upon event⟨rb,Deliver|p,[DATA,s, m, sn]⟩do
+pending:=pending∪{(s, m, sn)};
+while exists(s, m′,s n′)∈pendingsuch thatsn′=next[s]do
+next[s]:=next[s]+1;
+pending:=pending∩{(s, m′,s n′)};
+trigger⟨frb,Deliver|s,m′⟩;
+also maintains an arraynext,w h i c hc o n t a i n sa ne n t r yf o re v e r yp r o c e s spwith the
+sequence number of the next message to befrb-delivered from senderp.T h ep r o c e s s
+buffers all messages received via the reliable broadcast primitive in a setpendingand
+frb-delivers them according to the sequence number assigned per the sender. (The
+same mechanism is also found in the “LazyProbabilistic Broadcast” algorithm.)
+Correctness.Because the FIFO-order broadcast abstraction is an extension of
+reliable broadcast, and because the algorithm uses a reliable broadcast primitive
+===== PAGE 67 =====
+
+--- textos extraidos de imagens (OCR) ---
+===== OCR page-0068.png =====
+Caso 3
+Difusões - Ordens
+Causal
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 68 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 3
+Difusões –Ordens
+Causal
+===== PAGE 69 =====
+CO-Broadcast
+Causal order–relação de causa  (m1 causa,precede m2,  m1àm2)
+Um processo p broadcast m1 antes de (o mesmo p) broadcast m2
+Algum processo p deliver m1 e subsequentemente broadcast m2
+Existe alguma mensagem m’ tal que m1 -> m’  e m’->m2  (relação transitiva)
+3.9 FIFO and Causal Broadcast 103
+directly, the algorithm satisﬁes the four basic properties (FRB1–FRB4) that also
+deﬁne reliable broadcast.
+TheFIFO deliveryproperty follows directly from the assignment of sequence
+numbers to messages by every sender and from way that receivers buffer and frb-
+deliver messages according to the sequence number assigned by the sender.
+Performance.The algorithm does not add any messages to the reliable broadcast
+primitive and only increases the message size by a marginal amount.
+3.9.4 Causal-Order Speciﬁcation
+Thecausal orderproperty for a broadcast abstraction ensures that messages are
+delivered such that they respect all cause–effect relations. The happened-before
+relation described earlier in this book (Sect. 2.5.1)e x p r e s s e sa l ls u c hd e p e n d e n -
+cies. This relation is also called thecausal orderrelation, when applied to messages
+exchanged among processes and expressed by broadcast and delivery events. In this
+case, we say that a messagem1may havepotentially causedanother messagem2,
+denoted asm1→m2,i fa n yo ft h ef o l l o w i n gr e l a t i o n sa p p l y( s e eF i g .3.8):
+(a)some processpbroadcastsm1before it broadcastsm2;
+(b)some processpdeliversm1and subsequently broadcastsm2;o r
+(c)there exists some messagem′such thatm1→m′andm′→m2.
+Using the causal order relation, one can deﬁne a broadcast abstraction with a
+causal deliveryproperty, which states that all messages delivered by the broadcast
+abstraction are delivered according to the causal order relation. There must be no
+“holes” in the causal past, such that when a message is delivered, all messages that
+causally precede it have already been delivered.
+Thecausal-order (reliable) broadcastabstraction shown in Module 3.9is
+obtained from the (regular) reliable broadcast abstraction (Module3.2)b ye x t e n d -
+ing it with acausal deliveryproperty. A uniform variation of reliable broadcast with
+causal order can be stated analogously. Thecausal-order uniform (reliable) broad-
+castabstraction is shown in Module3.10and extends the uniform reliable broadcast
+abstraction (Module3.3)w i t ht h ecausal deliveryproperty. For brevity, we usually
+m2
+q
+r
+p
+m1 m1
+m’
+m2
+m1
+m2
+(a) (b) (c)
+Figure 3.8:Causal order of messages
+===== PAGE 70 =====
+CO-Broadcast104 3 Reliable Broadcast
+Module 3.9:Interface and properties of causal-order (reliable) broadcast
+Module:
+Name:CausalOrderReliableBroadcast,instancecrb.
+Events:
+Request:⟨crb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨crb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+CRB1–CRB4:Same as properties RB1–RB4 in (regular) reliable broadcast (Mod-
+ule3.2).
+CRB5:Causal delivery:For any messagem1that potentially caused a messagem2,
+i.e.,m1→m2,n op r o c e s sd e l i v e r sm2unless it has already deliveredm1.
+Module 3.10:Interface and properties of causal-order uniform (reliable) broadcast
+Module:
+Name:CausalOrderUniformReliableBroadcast,instancecurb.
+Events:
+Request:⟨curb,Broadcast|m⟩:B r o a d c a s t sam e s s a g emto all processes.
+Indication:⟨curb,Deliver|p,m⟩:D e l i v e r sam e s s a g embroadcast by processp.
+Properties:
+CURB1–CURB4:Same as properties URB1–URB4 in uniform reliable broadcast
+(Module3.3).
+CURB5:Same as property CRB5 in causal-order broadcast (Module3.9).
+skip the term “reliable” and call the ﬁrst onecausal-order broadcastand the second
+onecausal-order uniform broadcast.
+As is evident from the ﬁrst condition of causal order, thecausal deliveryproperty
+implies theFIFO orderproperty in Module3.8.H e n c e ,ac a u s a l - o r d e rb r o a d c a s t
+primitive provides also FIFO-order reliable broadcast.
+The reader might wonder at this point whether it also makes sense to consider
+acausal-order best-effort broadcastabstraction, combining the properties of best-
+effort broadcast with thecausal deliveryproperty. As we show through an exercise
+at the end of the chapter, this would inherently be also reliable.
+3.9.5 Fail-Silent Algorithm: No-Waiting Causal Broadcast
+Algorithm3.13,c a l l e d“ N o - W a i t i n gC a u s a lB r o a d c a s t , ”u s e sa nu n d e r l y i n gr e l i a b l e
+broadcast communication abstractionrb,a c c e s s e dt h r o u g ha nrb-broadcast request
+===== PAGE 71 =====
+CO-Broadcast
+3.9 FIFO and Causal Broadcast 109
+p
+q
+r
+s
+crb−deliver(m1)
+crb−deliver(m2)
+[0,0,0,0]
+crb−broadcast(m1)
+[1,0,0,0]
+crb−broadcast(m2)
+Figure 3.10:Sample execution of waiting causal broadcast
+many messages are missing from processs.P r o c e s spneeds tocrb-deliver all these
+messages before it cancrb-deliverm.
+As the name “Waiting Causal Broadcast” indicates a process may have to wait
+sometimes beforecrb-delivering a message that it has alreadyrb-delivered. This is
+the price to pay for limiting the size of the messages. Using the above description,
+it is indeed possible that processpcannot immediatelycrb-deliver messagemafter
+it isrb-delivered becauseW[rank(p′)]>V[rank(p′)]for some processp′(which
+might bes,i frb-delivered messages fromswere reordered). Hence, processpwaits
+until the messages fromp′that precedemin causal order have beenrb-delivered
+andcrb-delivered. On the other hand, it is possible that therb-delivery of a single
+message triggers thecrb-delivery of several messages that were already waiting to
+becrb-delivered.
+As before, we use the notation[x]Nfor any symbolxas an abbreviation for the
+N-vector[x, . . . , x].F o rc o m p a r i n gt w oN-vectors of integersvandw,w es a yt h a t
+v≤wwhenever it holds for everyi=1,...,Nthatv[i]≤w[i].
+Figure3.10shows an example of how a process has to wait. Processsrb-delivers
+messagem2before itrb-delivers messagem1.B u t ,i tc a n n o tcrb-deliverm2imme-
+diately and has to wait untilm1isrb-delivered. Messagesm1andm2are only then
+crb-delivered in causal order. The ﬁgure shows the vector clock values broadcast
+together with the message.
+Correctness.For thevalidityproperty, consider a messagemthat iscrb-broadcast
+by some correct process p.A c c o r d i n gt ot h ev a l i d i t yp r o p e r t yo ft h eu n d e r l y -
+ing reliable broadcast,pdirectlyrb-deliversm.C o n s i d e rt h ev e c t o rV′that is
+rb-delivered together withm,w h i c hi st a k e nf r o mt h ev e c t o rc l o c kVofpwhen it
+hasrb-broadcastm.S i n c eVmay only have increased meanwhile, it holdsV≥V′
+andmiscrb-delivered immediately.
+Theno duplicationandno creationproperties follow directly from the underlying
+reliable broadcast abstraction.
+To showagreement,c o n s i d e ram e s s a g emthat iscrb-delivered by some correct
+processp.B e c a u s eo ft h eagreementproperty of the underlying reliable broadcast,
+[1,1,0,0]
+--- textos extraidos de imagens (OCR) ---
+CO- Broadcast
+crb-broadcast(m1)
+[0,0,0,0]
+9
+crb-broadcast(m2)
+11,0,0,0
+S
+[1,1,0,0]
+crb-deliver(m1)
+crb-deliver(m2)
+Figure 3.10: Sample execution of waiting causal broadcast
+===== PAGE 72 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 3
+Difusões –Ordens
+Total Order Broadcast
+ou
+Atomic Broadcast
+--- textos extraidos de imagens (OCR) ---
+Caso 3
+Difusões - Ordens
+Total Order Broadcast
+OU
+Atomic Broadcast
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 73 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+TO-Broadcast –regular
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+TO-Broadcast - regular
+Module 6.1: Interface and properties of regular total-order broadcast
+Module:
+Name: TotalOrderBroadcast, instance tob.
+Events:
+Request: ( tob, Broadcast | m ): Broadcasts a message m to all processes.
+Indication: (tob, Deliver | p, m ): Delivers a message m broadcast by process p.
+Properties:
+delivers m.
+TOB1: Validity: If a correct process p broadcasts a message m, then p eventually
+TOB2: No duplication: No message is delivered more than once.
+TOB3: No creation: If a process delivers a message m with sender s, then m was
+previously broadcast by process s.
+TOB4: Agreement: If a message m is delivered by some correct process, then m is
+eventually delivered by every correct process.
+TOB5: Total order: Let m1 and m2 be any two messages and suppose p and q are
+any two correct processes that deliver m1 and m2. If p delivers m1 before m2, then
+ą delivers mı before mz.
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 74 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+TO-Broadcast -uniforme
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+TO-Broadcast - uniforme
+Module 6.2: Interface and properties of uniform total-order broadcast
+Module:
+Name: UniformTotalOrderBroadcast, instance utob.
+Events:
+Request: (utob, Broadcast | m): Broadcasts a message m to all processes.
+Indication: (utob, Deliver | p, m): Delivers a message m broadcast by process p.
+Properties:
+(Module 6.1).
+UTOB1-UTOB3: Same as properties TOB1-TOB3 in regular total-order broadcast
+UTOB4: Uniform agreement: If a message m is delivered by some process
+(whether correct or faulty), then m is eventually delivered by every correco process.
+UTOB5: Uniform total order: Let m1 and m2 be any two messages and suppose p
+and q are any two processes that deliver m1 and m2 Whether correct or faulty If
+p delivers mi before m2, then q delivers m1 before m2.
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 75 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Round aquiéuma
+instânciade consenso
+--- textos extraidos de imagens (OCR) ---
+to-broadcast(m1)
+9
+to-broadcast (m4)
+Reliable Broadcast
+r
+to-broadcast (m3)
+S
+to-broadcast (m2).
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 76 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Round aquiéuma
+instânciade consenso
+--- textos extraidos de imagens (OCR) ---
+to-broadcast(m1)
+9
+r
+to-broadcast (m4)
+Reliable Broadcast
+to-broadcast (m3)
+S
+to-broadcast (m2).
+:P
+m1
+m2
+•
+•
+m3, m4
+m2, m1
+m2
+m3, m4
+Consensus
+r
+m1
+m2, m3
+m3, m4
+Luís Dotti
+m2
+m2, m3
+m3, m4
+1 insunca de e unsenso
+Round 1
+Round 2
+Round 3
+PUCRS - Escola
+to-deliver(m1)
+to-deliver(m2)
+to-deliver(m3)
+to-deliver(m4)
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 77 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+TO-broadcast
+TO-broadcast
+Consenso
+BE-broadcast
+Perfect p2p links
+Reliable-
+broadcast
+to-broadcastto-deliver
+ordena
+aplicação 
+1
+2
+3
+4
+pending
+Failure 
+detector
+===== PAGE 78 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 4
+Multicast Atômico
+--- textos extraidos de imagens (OCR) ---
+Caso 4
+Multicast Atômico
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 79 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Multicast
+•fonte principal
+--- textos extraidos de imagens (OCR) ---
+Multicast
+• fonte principal
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+Total Order Broadcast and Multicast Algorithms:
+Taxonomy and Survey
+XAVIER DÉFAGO
+Japan Advanced Institute of Science and Technology and
+PRESTO, Japan Science and Technology Agency
+ANDRÉ SCHIPER
+Ecole Palytechnique Fédérale de Lausanne, Switzerland
+AND
+PÉTER URBÁN
+Japan Adcanced Institute of Science and Technology
+Total order broadeast and multicast (also called atomic broadeast/multicast) present an
+important problem in distributed systems, eapecially with respect to fault-tolerance. In
+short, the primitive ensures that meesages sent to a set of processes are, in turn,
+delivered by all those proceages in the same total order.
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 80 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Tópicos
+•Multicast
+–relação com broadcast
+–minimalidade, genuinidade
+--- textos extraidos de imagens (OCR) ---
+Tópicos
+• Multicast
+- relação com broadcast
+- minimalidade, genuinidade
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 81 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Propriedades do (uniform) Broadcast
+TOB1: validity
+TOB4: uniform agreement
+TOB2: no duplication
+TOB3: no creation
+TOB5: uniform total order
+===== PAGE 82 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Propriedades do Broadcast
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Broadcast
+(PREFIX ORDEr) For any two processes P
+and q, either hist(p) is a prefix of hist(q),
+or hist(q) is a prefix of hist(p), where
+hist(p) and hist (q) are the sequences of
+messages delivered by p and q, respec-
+tively.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+nming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 83 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Multicast
+•Multicast
+–mensagens diferentes podem ter conjuntos 
+diferentes de destinatários,  com possíveis 
+sobreposições
+===== PAGE 84 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Propriedades do Multicast
+•ordem com múltiplos grupos
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Multicast
+• ordem com múltiplos grupos
+(LOCAL TOTAL ORDER) If correct processes
+p and q both TO-deliver messages m
+and m' and Dest(m) = Dest(m'), then p
+TO-delivers m before m', if and only if q
+TO-delivers m before m'.
+(PAIRWISE TOTAL ORDEr) If two correct pro-
+cesses p and q both TO-deliver mes-
+sages m and m', then p TO-delivers m
+before m', if and only if q TO-delivers m
+before m'.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+nming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 85 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Propriedades do Multicast
+•ordem com 
+múltiplos grupos
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Multicast
+• ordem com
+múltiplos grupos
+Consider three processes Pi, Pi, Pk›
+and three messages m1, M2, m3 that are
+respectively sent to three different over-
+lapping groups G1 = (pi, Pi), Gz
+(p;, Pk), and G3 = {Pk, Pi). Pairwise To-
+tal Order allows the following histories on
+Pi, Pj, Ph:
+pi:...TO-deliver(m3) →...
+→ TO-deliver(m1) ...
+Pj:...1O-deliver(m1) →..
+→ TO-deliver(m2)...
+ph:...TO-deliver(m2)→...
+→ TO-deliver(m3)...
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+nming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 86 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Propriedades do Multicast
+•ordem com 
+múltiplos grupos
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Multicast
+• ordem com
+múltiplos grupos
+Consider three processes pi, Pj, Ph,
+and three messages m1, m2, m3 that are
+respectively sent to three different over-
+lapping groups G1 = (pi, Pi), Gz
+(p;, Pk), and G3 = {Pk, Pi). Pairwise To-
+tal Order allows the following histories on
+Pi, Pj, Ph:
+Pi:...TO-deliver(m3) →...
+→ TO-deliver(m1) ...
+Pj :...TO-deliver(m1) →...
+→ TO-deliver(m2) ...
+pr:..TO-deliver(m2)→...
+→ TO-deliver(m3)...
+PUCRS
+Escol
+olitécni
+ca -
+ernando
+Luis
+Dotti
+(GLOBAL TOTAL ORDER) The relation < is
+acyclic, where < is defined as follows:
+т < m' if and only if any correct pro-
+cess delivers m and m', in that order.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+nming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 87 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Propriedades do Multicast
+•genuinidade
+--- textos extraidos de imagens (OCR) ---
+Propriedades do Multicast
+• genuinidade
+PUCRS - Escola Politécnica - Fernando Luís
+(STRONG MINIMALITY) The execution of the
+algorithm implementing total order
+multicast for a message m involves
+only sender(m), and the processes in
+Dest(m).
+This property is often too strong: it disal-
+lows many interesting algorithms that use
+a small number of external processes for
+message-ordering (e.g., algorithms which
+isseminate messages along some propa-
+gation tree). A weaker property would al-
+ow an algorithm to involve a small set of
+external processes.
+Total Order Broadcast and Multicast Algorithms: Taxonomy and Survey
+ACM Computing Surveys, Vol. 36, No. 4, December 2004, pp. 372-421.
+nming
+Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 88 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Skeen
+--- textos extraidos de imagens (OCR) ---
+Algoritmo de Skeen
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 89 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+skeenskeen
+ skeen
+...
+skeen
+...
+rede
+Skeen's multicast
+•Validity: If a correct process multicasts a message 𝑚, then some correct 
+process in 𝑚.𝑑𝑠𝑡delivers 𝑚.
+•Agreement: If a process delivers a message 𝑚, then all correct processes in 
+𝑚.𝑑𝑠𝑡eventually deliver 𝑚.
+•Integrity: For any message 𝑚, every process 𝑝delivers 𝑚at most once, and 
+only if 𝑝∈𝑚.𝑑𝑠𝑡and 𝑚was previously multicast.
+•Global total order: 
+Define relation ≺on the set of messages processes deliver as follows: 
+𝑚≺𝑚' iff there exists a process that delivers 𝑚before 𝑚'. 
+The relation ≺is acyclic.
+===== PAGE 90 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Skeen
+--- textos extraidos de imagens (OCR) ---
+Algoritmo de Skeen
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Algorithm 1 Skeen's protocol at partition Px.
+1: clock + 0
+2: local[] < Ø
+3: final|] -Ø
+5: del <Ø
+6: multicast(m):
+7:
+send (START, m) to m.dst
+• p's logical clock
+• map from message to local timestamp at p
+• map from message to decided final timestamp
+• set of delivered messages
+8: when receive (START, m):
+9:
+10:
+11:
+clock + clock + 1
+local[m] - (clock, Px)
+send (LOCAL-TS, m, local [m]) to m.dst
+12: when receive (LOCAL-TS, m, ts) from all partitions m.dst:
+13:
+14:
+15:
+final [m] - maximum ts received for m
+clock + max (clock, final [m])
+tryDeliver()
+20: tryDeliver0:
+21:
+22:
+23:
+24:
+25:
+26:
+for each m E final \ del in final[m] order
+if Vm' E local \ del :
+(m' є final ^ final[m] < final[m']) V
+(final[m] < local[m']) then
+del + del U {m}
+deliver(m)
+Source sends m to m's destination processes
+Each destination proposes a unique timestamp
+to the message and sends it to m's destinations.
+When a process has received all timestamps for a
+message, it decides the final timestamp and tries
+to deliver it. Local clock is updated.
+Delivery of a message happens if:
+all messages with lower proposed timestamps
+are already decided and
+all messages with lower decided timestamps
+are already delivered.
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 91 =====
+Partition Px
+[ START, m ]
+local[m]=++clock
+final[m]=max...
+final[m]=max...
+final[m]=max...
+final[m]=max...
+local[m]=++clock
+local[m]=++clock
+local[m]=++clock
+[ LOCAL-TS, m,  local[m] ]
+[ LOCAL-TS, m,  local[m] ]
+[ LOCAL-TS, m,  local[m] ]
+[ LOCAL-TS, m,  local[m] ]
+multicast() deliver()
+Skeen’s atomic multicast
+client
+Partition Py
+Partition Pz
+Partition Pw
+m
+m
+m
+m
+m
+===== PAGE 92 =====
+Skeen’s atomic multicast
+local[ma]=++clock
+final[ma]=1
+local[ma]=++clock
+local[mb]=++clock
+local[ma]=++clock
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, mb,  1 ]
+[ LOCAL-TS, mb,  2 ]
+final[ma]=1
+final[ma]=1
+final[mb]=2local[mb]=
+++clock
+[ START, mb ]
+partition Px
+[ START, ma ]
+client  a
+partition Py
+partition Pz
+partition Pw
+client  b
+multicast() deliver()
+mb
+ma
+ma
+ma
+m
+mb
+final[mb]=2
+===== PAGE 93 =====
+Skeen’s atomic multicast
+p1
+p2
+p3
+p4
+ma
+[ START, ma ]
+local[ma]=++clock
+final[ma]=1
+local[ma]=++clock
+local[mb]=++clock
+local[ma]=++clock
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+mb
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, mb,  1 ]
+[ LOCAL-TS, mb,  2 ]
+final[ma]=1
+final[ma]=1
+final[mb]=2
+final[mb]=2local[mb]=
+++clock
+[ START, mb ]
+===== PAGE 94 =====
+Algoritmo
+de Skeen
+p
+1
+p
+2
+p
+3
+p
+4
+m
+[ START , m ]
+local[m]=++clock
+final[m]=max...
+final[m]=max...
+final[m]=max...
+final[m]=max...
+local[m]=++clock
+local[m]=++clock
+local[m]=++clock
+[ LOCAL-TS, m,  local[m] 
+]
+[ LOCAL-TS, m,  local[m] 
+]
+[ LOCAL-TS, m,  local[m] 
+]
+[ LOCAL-TS, m,  local[m] 
+]
+--- textos extraidos de imagens (OCR) ---
+1
+2
+3
+4
+Algoritmo
+de Skeen
+m
+[ START, m l
+local[m]=++clock
+final[m]=max..?
+[LOCAL-TS, m, local[m]
+local[m]=++clocki
+final[m]=max...
+Algorithm 1 Skeen's protocol at process Px-
+1: clock + 0
+2: locall] -Ø
+3: final|] <Ø
+4: del -Ø
+• p's logical clock
+• map from message to local timestamp at p
+• map from message to decided final timestamp
+• set of delivered messages
+5: To multicast(m):
+6:
+• send me to all destinations in m.dst
+7: Each process Px behaves as follows:
+8: when receive (START, m):
+9:
+clock + clock + 1
+10:
+local[m] - (clock, Px)
+11:
+send (LOCAL-TS, m, local [m]) to m.dst
+12: when receive (LOCAI-TS, m, ts) from all partitions m.dst:
+13:
+final m] + maximum ts received for m
+14:
+clock + max (clock, final[m])
+15:
+tryDeliver()
+16: tryDeliver0:
+17:
+for each m € final \ del in final [m] order
+18:
+if Vm' € local \ del:
+19:
+m' є final ^ final[m] < final[m' ]) \
+20:
+(final[m] < local[m' ]) then
+21:
+del < delU {m}
+22:
+deliver (m)
+[LOCAL-TS, m, local[m]
+local[m]=++clock'
+final[m]=max...
+→
+VLOCAL-TS, m, local [m]
+localim) =++clock
+final[m]=max...
+===== PAGE 95 =====
+Algoritmo de Skeen
+p1
+p2
+p3
+p4
+ma
+[ START , m ]
+local[ma]=++clock
+final[ma]=2
+local[mb]=++clock
+local[ma]=++clock
+[ LOCAL-TS, ma,  1 ]
+[ LOCAL-TS, ma,  1 ]
+mb
+[ LOCAL-TS, ma,  2 ]
+[ LOCAL-TS, mb,  1 ]
+[ LOCAL-TS, mb,  1 ]
+final[ma]=2
+final[ma]=2
+final[mb]=1
+local[mb]=1
+local[ma]=2 
+final[mb]=1
+--- textos extraidos de imagens (OCR) ---
+Algoritmo de Skeen
+ma
+p1
+local[ma]=++clock
+final[ma]=2
+[ START, m ]
+p2
+[LOCAL-TS, ma, 11
+LLOCAL-TS, ma, 1 finallma]=2 /
+Tocall ma)=++clockk
+p3
+p4
+local[mb]=1
+[LOCAL-TS, ma, 2]
+ocal[maj=2
+[ LOCAL-TS, mb, 1]
+[ LOCAL-TS, mb, 1] final[mb]=1
+local[mb]=++clock t
+final[ma]=2
+Talim6i-a
+===== PAGE 96 =====
+Algoritmo de Skeen
+p1
+p2
+p3
+ma
+[ START , ma ]
+final[ma]=2,p2
+final[mc]=2,p1
+[ LOCAL-TS, 
+ma,  1 ]
+[ LOCAL-TS, 
+ma,  2 ]
+mb
+[ START , mb ] [ LOCAL-TS, 
+mb,  1 ]
+[ LOCAL-TS, 
+mb,  2 ]
+mc
+[ START , mc ]
+[ LOCAL-TS, 
+mc,  2 ]
+[ LOCAL-TS, 
+mc,  1 ]
+final[ma]=2,p2
+final[mb]=2,p3
+final[mb]=2,p2
+final[mc]=2,p1
+mc, ma
+ma, mb
+mc, mb
+===== PAGE 97 =====
+Algoritmo de Skeen
+p
+1
+p
+2
+p
+3
+ma
+[ START, ma ]
+final[ma]=2,p2
+final[mc]=2,p1
+[ LOCAL-TS, 
+ma,  1 ]
+[ LOCAL-TS, 
+ma,  2 ]
+mb
+[ START, mb ] [ LOCAL-TS, 
+mb,  1 ]
+[ LOCAL-TS, 
+mb,  2 ]
+mc
+[ START, mc ]
+[ LOCAL-TS, 
+mc,  2 ]
+[ LOCAL-TS, 
+mc,  1 ]
+final[ma]=2,p2
+final[mb]=2,p3
+final[mb]=2,p2
+final[mc]=2,p1
+mc, ma
+ma, mb
+mc, mb
+===== PAGE 98 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Caso 5
+Exclusão mútua distribuída
+--- textos extraidos de imagens (OCR) ---
+Caso 5
+Exclusão mútua distribuída
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 99 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Ricart Agrawalla
+•Vamos supor
+•links perfeitos ponto a ponto
+•processos não falham
+•Algoritmo DiMex (distributed mutual exclusion)
+===== PAGE 100 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Visão Geral -Exclusão Mútua Distribuída
+Communicationabstraction
+p1
+PL
+send deliver
+DiMex
+entry
+exit resp
+App
+p2
+PL
+DiMex
+entry
+exit
+App
+p3
+PL
+DiMex
+entry
+exit
+App
+pN
+send deliver
+resp
+send deliver
+resp
+===== PAGE 101 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modulo:
+DistributedMutualExclusion, instânciadmx.
+Eventos:
+Request: [ dmx, Entry | r ]: solicita acesso a r
+Request: [ dmx, Exit | r ]: avisa fim de acesso a r
+Indicação: [ dmx, resp | r]: permite acesso
+Propriedades
+DMX1: (não-postergação e não bloqueio) se um processo solicita Entry, 
+decorrido um tempo ele entregará resp
+DMX2: (mutex) Se um processo p entregou resp, nenhum outro processo 
+entregará respantes que p sinalize solicite Exit;
+OBS.: Aqui assume-se que o módulo usuário da ExclMútua segue o protocolo:
+request Entry, aguarda resp, ao final request Exit
+Exclusão Mútua Distribuída -Propriedades
+===== PAGE 102 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modulo:
+DistributedMutualExclusion, instânciadmx.
+Eventos:
+Request: [ dmx, Entry | r ]: solicita acesso a r
+Request: [ dmx, Exit | r ]: avisa fim de acesso a r
+Indicação: [ dmx, resp | r]: permite acesso
+Propriedades
+DMX1: (não-postergação e não bloqueio) se um processo solicita Entry, 
+decorrido um tempo ele entregará resp
+DMX2: (mutex) Se um processo p entregou resp, nenhum outro processo 
+entregará respantes que p sinalize solicite Exit;
+Exclusão Mútua Distribuída -Propriedades
+Modulo:
+PerfectPointToPointLinks, instancia pl
+Eventos de interface (usados pelo módulo superior):
+Request: [ pl, Send | q, m ]: solicita envio de m para q            
+Indicação: [ pl, Deliver | p, m ]: entrega mensagem m enviada por p
+Propriedades
+PL1: Entrega Confiável: se um processo sendsuma mensagem m para um processo q, então q entregara (delivers)
+a mensagem em algum momento;
+PL2: Não Duplicação: uma mensagem não é entregue por um processo mais de uma vez
+PL3: Não criação: uma mensagem não é entregue se não tiver sido enviada
+===== PAGE 103 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Visão Geral -Exclusão Mútua Distribuída
+Communicationabstraction
+p1
+PL
+send deliver
+DiMex
+entry
+exit resp
+App
+p2
+PL
+DiMex
+entry
+exit
+App
+p3
+PL
+DiMex
+entry
+exit
+App
+pN
+send deliver
+resp
+send deliver
+resp
+===== PAGE 104 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de 
+Ricart / Agrawalla
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Algoritmo de
+Ricart / Agrawalla
+R. Stockton Gaines
+Operating Systems
+Editor
+An Optimal Algorithm
+for Mutual Exclusion
+in Computer Networks
+Communications
+of
+the ACM
+January 1981
+Volume 24
+Number 1
+Glenn Ricart
+National Institutes of Health
+Ashok K. Agrawala
+University of Maryland
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programı
+An algorithm is proposed that creates mutual exclu-
+sion by mesagee netdo not shae nemsorg. the algt-
+rithm sends only 2°(N - 1) messages, where N is the
+number of nodes in the network per critical section
+invocation. This number of messages is at a minimum if
+parallel, distributed, symmetric control is used; hence,
+the algorithm is optimal in this respect. The time needed
+to achieve mutual exclusion is also minimal under some
+general assumptions.
+As in Lamport's "bakery algorithm," unbounded se-
+quence numbers are used to provide first-come first-
+served priority into the critical section. It is shown that
+the number can be contained in a fixed amount of memory
+by storing it as the residue of a modulus. The number of
+messages required to implement the exclusion can be
+reduced by using sequential node-by-node processing, by
+using broadcast message techniques, or by sending infor-
+mation through timing channels. The "readers and
+writers" problem is solved by a simple modification of
+the algorithm and the modifications necessary to make
+the algorithm robust are described.
+Key Words and Phrases: concurrent programming,
+critical section, distributed algorithm, mutual exclusion,
+network, synchronization
+===== PAGE 105 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Ricart Agrawalla
+•ao receber req Entry da aplicação
+•processo pede a todos outros –msg REQUEST
+•quando recebeu resposta -msg REPLY -de todos outros
+•deliver resppara aplicação
+•ao receber req Exitda aplicação 
+•manda REPLY a processos que pediram 
+e estão esperando
+•ao receber REQUEST de outro processo p
+•responde REPLY:   se não quer SC ou 
+se quer mas ppediu antes
+•posterga (p espera):  se está na SC
+se quer e pediu antes de p
+reação à
+aplicação
+reação a
+outros 
+processos
+• antes ou depois dado por timestamp lógico composto de 
+relógio lógico e identificador do processo.
+===== PAGE 106 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo p com id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos   
+upon event [ pl, Init ] do
+upon event [ dmx, Entry ]  do
+...
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+...
+upon event [ dmx, Exit   ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+...
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+.....
+upon event [ pl, Deliver | q, [ respOk ] ]
+...
+trigger [ dmx, Deliver | resp ]
+===== PAGE 107 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+?
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo p com id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos   
+upon event [ pl, Init ] do
+upon event [ dmx, Entry ]  do
+...
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+...
+upon event [ dmx, Exit   ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+...
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+.....
+upon event [ pl, Deliver | q, [ respOk ] ]
+...
+trigger [ dmx, Deliver | resp ]
+===== PAGE 108 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+resp Exit
+[ respOk  ]
+[ respOk  ]
+[ respOk  ]
+===== PAGE 109 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry resp Exit
+[ ReqEntry, myTs  ]
+waiting+p4
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+[ respOk  ]
+Entry resp Exit
+[ respOk  ]
+[ respOk  ]
+[ respOk  ]
+===== PAGE 110 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+?
+?
+Ambos processos tem que decidir
+da mesma forma quem tem direito
+===== PAGE 111 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+?
+?
+lcl=1
+lcl=1
+pedidos de mesmo timestamp
+desambiguar por id do processo
+lcl=1, id=1
+<
+lcl=1, id=4
+lcl=1, id=4
+<
+lcl=1, id=1
+[ respOk  ]
+waiting+p4
+===== PAGE 112 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Algoritmo de Ricart Agrawalla
+p1
+p2
+p3
+p4
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+Entry
+[ ReqEntry, myTs  ]
+[ respOk  ]
+[ respOk  ]
+lcl=1
+lcl=1
+lcl=1, id=1
+<
+lcl=1, id=4
+lcl=1, id=4
+<
+lcl=1, id=1
+[ respOk  ]
+waiting+p4
+Exitfree2
+Access
+[ respOk  ]
+free2
+Access Exit
+waiting-p4
+===== PAGE 113 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Visão Geral -Exclusão Mútua Distribuída
+Communicationabstraction
+p1
+PL
+send deliver
+DiMex
+entry
+exit resp
+App
+p2
+PL
+DiMex
+entry
+exit
+App
+p3
+PL
+DiMex
+entry
+exit
+App
+pN
+send deliver
+resp
+send deliver
+resp
+===== PAGE 114 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+?
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo p com id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos   
+upon event [ pl, Init ] do
+upon event [ dmx, Entry ]  do
+...
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+...
+upon event [ dmx, Exit   ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+...
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+.....
+upon event [ pl, Deliver | q, [ respOk ] ]
+...
+trigger [ dmx, Deliver | resp ]
+===== PAGE 115 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+upon event [ dmx, Entry ]  do
+...
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+...
+upon event [ dmx, Exit   ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+...
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+....
+trigger [ pl, Send | q , [ respOk ]  ]
+.....
+upon event [ pl, Deliver | q, [ respOk ] ]
+...
+trigger [ dmx, Deliver | resp ]
+Algoritmo para DiMex, no processo p com id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos   
+waiting: sub-onjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+functionafter([ts1,id1], [ts2,id2]) : 
+return   (ts1 > ts2)   OR  (ts1 == ts2 AND id1 > id2)
+===== PAGE 116 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+upon event [ dmx, Entry ]  do
+lcl ++
+reqT s := lcl   
+nbrResps := 0 
+forall processes q != p
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+st := wantMX
+upon event [ dmx, Exit   ]  do
+forall  q  em waiting
+trigger [ pl, Send | q , [ respOk ]  ]
+st := noMX
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+if (st == noMX)   OR
+(st == wantMX AND  [reqT s,id] > [rts,rid])
+then  trigger [ pl, Send | q , [ respOk ]  ]
+else  waiting := waiting + [ q ]
+lcl := max(lcl, rts)
+upon event [ pl, Deliver | q, [ respOk ] ]
+nbrResps++
+if nbrResps == #processes -1
+then trigger [ dmx, Deliver | resp ]
+st := inMX
+Algoritmo para DiMex, no processo p com id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos   
+waiting: sub-onjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+functionafter([ts1,id1], [ts2,id2]) : 
+return   (ts1 > ts2)   OR  (ts1 == ts2 AND id1 > id2)
+===== PAGE 117 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo pcom id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos (addresses)  
+waiting: sub-conjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+functionafter([ts1,id1], [ts2,id2]) : 
+return   (ts1 > ts2)   OR  (ts1 == ts2 AND id1 > id2)
+upon event [ dmx, Entry ]  do
+lcl ++
+reqT s := lcl   
+nbrResps := 0 
+forall processes q != p
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+st := wantMX
+upon event [ dmx, Exit   ]  do
+forall  q  em waiting
+trigger [ pl, Send | q , [ respOk ]  ]
+st := noMX
+waiting := {}
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+if  (st == noMX)   OR
+(st == wantMX AND  after([reqT s,id], [rts,rid]) )
+then  trigger [ pl, Send | q , [ respOk ]  ]
+else waiting := waiting + [ q ]
+// if   (st == inMX) OR  (st == wantMX AND [rts,rid]> [reqTs,id])           
+// thenwaiting := waiting + [ q ]     else  // empty
+lcl := max(lcl, rts)
+upon event [ pl, Deliver | q, [ respOk ] ]
+nbrResps++
+if nbrResps == #processes -1
+then trigger [ dmx, Deliver | resp ]
+st := inMX
+===== PAGE 118 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo p com id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos   
+waiting: sub-onjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+functionafter([ts1,id1], [ts2,id2]) : 
+return   (ts1 > ts2)   OR  (ts1 == ts2 AND id1 > id2)
+upon event [ dmx, Entry ]  do
+lcl ++
+reqT s := lcl   
+nbrResps := 0 
+forall processes q != p
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+st := wantMX
+upon event [ dmx, Exit   ]  do
+forall  q  em waiting
+trigger [ pl, Send | q , [ respOk ]  ]
+st := noMX
+waiting := {}
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+if  (st == noMX)   OR
+(st == wantMX AND  after([reqT s,id], [rts,rid]) )
+then  trigger [ pl, Send | q , [ respOk ]  ]
+else waiting := waiting + [ q ]
+// if   (st == inMX) OR  (st == wantMX AND [rts,rid]> [reqTs,id])           
+// thenwaiting := waiting + [ q ]     else  // empty
+lcl := max(lcl, rts)
+upon event [ pl, Deliver | q, [ respOk ] ]
+nbrResps++
+if nbrResps == #processes -1
+then trigger [ dmx, Deliver | resp ]
+st := inMX
+c o p m p l e t o
+===== PAGE 119 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Mapeando algoritmo para 
+uma implementação em Go
+--- textos extraidos de imagens (OCR) ---
+Mapeando algoritmo para
+uma implementação em Go
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 120 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo pcom id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos (addresses)  
+waiting: sub-conjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+===== PAGE 121 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo pcom id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos (addresses)  
+waiting: sub-conjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+===== PAGE 122 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo pcom id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos (addresses)  
+waiting: sub-conjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+functionafter([ts1,id1], [ts2,id2]) : 
+return   (ts1 > ts2)   OR  (ts1 == ts2 AND id1 > id2)
+upon event [ dmx, Entry ]  do
+lcl ++
+reqT s := lcl   
+nbrResps := 0 
+forall processes q != p
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+st := wantMX
+upon event [ dmx, Exit   ]  do
+forall  q  em waiting
+trigger [ pl, Send | q , [ respOk ]  ]
+st := noMX
+upon event [ pl, Deliver | q, [ respOk ] ]
+nbrResps++
+if nbrResps == #processes -1
+then trigger [ dmx, Deliver | resp ]
+st := inMX
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+if  (st == noMX)   OR
+(st == wantMX AND  after([reqT s,id], [rts,rid]) )
+then  trigger [ pl, Send | q , [ respOk ]  ]
+else waiting := waiting + [ q ]
+// if   (st == inMX) OR  (st == wantMX AND [rts,rid]> [reqTs,id])           
+// thenwaiting := waiting + [ q ] 
+// else  // empty
+lcl := max(lcl, rts)
+===== PAGE 123 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo pcom id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos (addresses)  
+waiting: sub-conjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+functionafter([ts1,id1], [ts2,id2]) : 
+return   (ts1 > ts2)   OR  (ts1 == ts2 AND id1 > id2)
+upon event [ dmx, Entry ]  do
+lcl ++
+reqT s := lcl   
+nbrResps := 0 
+forall processes q != p
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+st := wantMX
+upon event [ dmx, Exit   ]  do
+forall  q  em waiting
+trigger [ pl, Send | q , [ respOk ]  ]
+st := noMX
+waiting := {}
+upon event [ pl, Deliver | q, [ respOk ] ]
+nbrResps++
+if nbrResps == #processes -1
+then trigger [ dmx, Deliver | resp ]
+st := inMX
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+if  (st == noMX)   OR
+(st == wantMX AND  after([reqT s,id], [rts,rid]) )
+then  trigger [ pl, Send | q , [ respOk ]  ]
+else waiting := waiting + [ q ]
+// if   (st == inMX) OR  (st == wantMX AND [rts,rid]> [reqTs,id])           
+// thenwaiting := waiting + [ q ] 
+// else  // empty
+lcl := max(lcl, rts)
+===== PAGE 124 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Exclusão Mútua Distribuída 
+algoritmo mono recurso
+Algoritmo para DiMex, no processo p com id:   
+implementa DistributedMutualExclusion
+Vars   
+processes: conjunto de processos   
+waiting: sub-onjunto de processos esperando
+st:   [ noMX, wantMX,  inMX ]
+lcl,  
+reqTs: timestamp
+nbrResps: int
+upon event [ pl, Init ] do
+st := noMX  
+lcl := 0           
+reqT s := 0 
+nbrResps := 0       
+waiting :={}
+functionafter([ts1,id1], [ts2,id2]) : 
+return   (ts1 > ts2)   OR  (ts1 == ts2 AND id1 > id2)
+upon event [ dmx, Entry ]  do
+lcl ++
+reqT s := lcl   
+nbrResps := 0 
+forall processes q != p
+trigger [ pl , Send | q, [ reqEntry, id, reqTs ]
+st := wantMX
+upon event [ dmx, Exit   ]  do
+forall  q  em waiting
+trigger [ pl, Send | q , [ respOk ]  ]
+st := noMX
+waiting := {}
+upon event [ pl, Deliver | q, [ reqEntry, rid, rts ]  do
+if  (st == noMX)   OR
+(st == wantMX AND  after([reqT s,id], [rts,rid]) )
+then  trigger [ pl, Send | q , [ respOk ]  ]
+else waiting := waiting + [ q ]
+// if   (st == inMX) OR  (st == wantMX AND [rts,rid]> [reqTs,id])           
+// thenwaiting := waiting + [ q ]     else  // empty
+lcl := max(lcl, rts)
+upon event [ pl, Deliver | q, [ respOk ] ]
+nbrResps++
+if nbrResps == #processes -1
+then trigger [ dmx, Deliver | resp ]
+st := inMX
+c o p m p l e t o

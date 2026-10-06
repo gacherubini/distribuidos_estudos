@@ -1,0 +1,49 @@
+===== PAGE 1 =====
+Disciplina:		Sistemas	Distribuídos	-			Curso:	Ciência	da	Computação	
+Prof.	Dotti	-	Escola	Politécnica	-	PUCRS	
+	
+Exercícios	
+	
+	
+1. Quais	os	fatores	que	fazem	com	que	relógios	físicos	não	sejam	perfeitamente	sincronizados,	mesmo	com	o	uso	de	
+algoritmos	de	sincronização	de	relógios	?	
+	
+2. Qual	a	diferença	de	informação	entre	relógios	de	Lamport	e	relógios	vetoriais,	quando	dois	eventos	são	
+comparados	tendo-se	um	ou	outro	tipo	de	relógio	?					Explique.	
+	
+3. O	que	significa	o	cone	de	causalidade	de	um	evento	em	um	sistema	distribuído	?	
+Qual	a	sua	relação	com	a	ordenação	causal	em	um	sistema	de	mensagens	?	
+	
+4. Suponha	um	sistema	composto	por	dois	processos,	que	logam	os	seguintes	eventos	com	relógios	vetoriais.	
+Monte	o	diagrama	de	estados	globais	possíveis.					Depois	disso,	monte	o	diagrama	de	tempo	e	trocas	de	
+mensagens.	
+P1:	(1,0)	,	(2,0)	,	(3,0)	,	(4,0)	,	(5,3)		
+P2:	(2,1)	,	(2,2)	,	(2,3)	,	(4,4)		
+	
+5. Por	que	com	com	a	suposição	de	fair-loss-links	pode-se	construir	um	link	perfeito	?	
+	
+6. a)	O	que	significa	um	sistema	ser	síncrono,	parcialmente	síncrono,	ou	assíncrono?	
+b)	Algoritmos	para	um	tipo	de	sistema	podem	ser	empregados	em	outro?			
+												Em	que	situação		e	por	que	?	
+	
+7. O	artigo	"Impossibility	of	Distributed	Consensus	with	one	faulty	process"	tem	um	nome	impactante.		Como	você	
+descreveria	da	forma	mais	exata	possível	o	resultado	da	impossibilidade.	
+	
+8. Argumente	que	o	resultado	da	impossibilidade	não	se	verifica	com	a	suposição	de	sincronia	parcial.			Que	parte	
+da	argumentação	no	artigio	FLP	seria	impactada	?	
+	
+9. 	Ao	assumir	detectores	de	defeitos	de	algum	tipo	dentro	da	taxonomia	de	Chandra	e	Toueg,	alguma	suposição	
+temporal	está	sendo	assumida	para	o	sistema.			Quais	seriam	as	suposições	subjascentes	para:	
+a. O	detector	perfeito	
+b. O	detector	eventualmente	perfeito	
+	
+10. Por	que	um	algoritmo	de	eleição	de	líder	pode	ser	reduzido	a	um	algoritmo	de	detecção	de	defeitos	?	
+	
+11. Qual	o	número	total	de	mensagens	ponto	a	ponto	deste	detector,	em	cada	janela	“delta”	de	tempo	?	
+	
+12. Como	a	suposição	de	sincronia	é	utilizada	para	provar	as	propriedades	do	detector	perfeito	?	
+	
+13. Como	o	algoritmo	2.7	do	livro		(detecção	de	defeitos	-	Increasing	Timeout)	garante	as	propriedades	do	detector	
+eventualmente	perfeito	?	
+	
+14. E	analogamente,	como	a	eleição	de	lider	ômega	garante	suas	propriedades	?

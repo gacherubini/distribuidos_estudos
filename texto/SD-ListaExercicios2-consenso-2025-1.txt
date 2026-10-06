@@ -1,0 +1,57 @@
+===== PAGE 1 =====
+Disciplina:		Sistemas	Distribuídos	-			Curso:	Ciência	da	Computação	
+Prof.	Dotti	-	Escola	Politécnica	-	PUCRS	
+	
+Exercícios	
+	
+1. Defina	de	forma	escrita,	da	forma	mais	precisa	possível,	o	problema	do	consenso.	
+	
+2. O	que	afirma	(prova),	exatamente,	o	resultado	da	impossibilidade,	de	Fischer,	Lynch	e	Paterson?	
+	
+3. Que	 pressupostos	 diferem	 entre	 consenso	 para	 o	 modelo	 fail-stop	 e	 consenso	 para	 o	 modelo	 fail-noisy	 ?	
+Que	implicações	apresentam	estes	diferentes	pressupostos	às	soluções	algoritmicas	?	
+	
+4. Argumente	 por	 escrito	 que	 a	 propriedade	 EP4	 Lock-in	 do	 consenso	 de	 época	 é	 garantida	 pelo	 seu	 algoritmo	
+estudado.	
+	
+5. Como	a	propriedade	de	terminação	é	garantida	pelo	algoritmo	"Leader	Driven	Consensus",	que	utiliza	épocas.	
+	
+6. Paxos	utiliza	tipos	diferentes	de	processos	(réplica,	líder,	acceptors).			Que	vantagens	apresenta	esta	organização	
+em	processos	com	papéis	diferentes?	
+	
+7. Qual	a	utilidade	da	primeira	fase	(primeiros	2	passos)	de	troca	de	mensagens	do	algoritmo	Paxos	?	
+	
+8. De	acordo	com	o	artigo	Paxos	Made	Moderately	Complex,	estudado	na	disciplina,	um	cliente	envia	suas	requisições	
+para	as	várias	réplicas,	e	as	várias	réplicas	tentam	propor	os	comandos	recebidos	para	slots	disponíveis	segundo	
+seu	controle	local.							Pergunta-se:	
+a. Então,	réplicas	diferentes	podem	propor	o	mesmo	comando	em	slots	diferentes?	
+b. Se	sim,	um	comando	pode	ser	aceito,	em	diferentes	slots,	duplicado	?				Justifique.	
+c. Como	se	garante	que	um	comando	não	executa	mais	de	uma	vez	na	'máquina	de	estados'	(aplicação)?	
+d. Como	se	garante	que	comandos	diferentes	não	sejam	aceitos	no	mesmo	slot	?	
+e. Supondo	 que	 um	 líder	 é	 estável	 no	 Paxos,	 quantos	 passos	 de	 comunicação	 (mensagens	 em	 sequencia	
+temporal	ou	causal)	são	necessários	desde	que	o	cliente	faz	uma	requisição	até	ele	receber	uma	resposta?	
+	
+9. Segundo	os	autores,	em	que	pontos	o	protocolo	Raft	é	mais	claro	que	outros	protocolos	de	consenso	?	
+	
+10. Como	RAFT	garante	safety	(corretude)	e	progresso	ao	mudar	o	líder	?					Safety	seria	eleger	somente	um	líder,	
+sendo	 que	este	 deve	ter	todas	 entradas	 do	 log	já	 efetivadas			Progresso	 seria	 que	 a	 eleição	acaba	 em	 algum	
+momento	-	elegendo	um	tal	processo.	
+	
+11. No	 protocolo	 RAFT	 o	 líder	 utiliza	 RPCs	 append	 request	 para	 replicar	 as	 entradas	 do	 log	 nos	 seguidores.			
+Considerando	que	um	RPC	usa	duas	mensagens	(requisicao	e	resposta	do	RPC),	quantos	passos	de	comunicação	
+(mensagens	 em	 sequencia	 temporal	 ou	 causal)	 são	 necessárias	 desde	 que	 o	 cliente	 faz	 uma	 requisição	 até	 ele	
+receber	uma	resposta	do	líder?			E	qual	o	número	total	de	mensagens	empregadas	(usando	N	como	o	número	de	
+processos)	?	
+	
+12. Faça	um	comparativo,	se	possível,	entre	época	(no	algoritmo	fail	noisy	"Leader	Driven	Consensus"	-	do	livro	texto),	
+ballot	em	Paxos,	e	termo	em	Raft	?				
+	
+13. Explique	a	razao	de	algoritmos	tolerantes	a	falhas	crash	tipicamente	limitarem	o	número	de	processos	faltosos	a	
+f	<	N/2.	
+	
+14. Explique	a	razao	de	algoritmos	BFT	tipicamente	limitarem	o	número	de	processos	desonestos	a	f	<	N/3.	
+	
+15. Explique	a	razão	de	cada	fase	de	comunicação	do	PBFT?	
+	
+16. Qual	a	razão	do	PBFT	ter	complexidade	de	'bits'	(volume	de	mensagens)	O(N3)	na	fase	de	mudança	de	visão	
+(viewchange)	?

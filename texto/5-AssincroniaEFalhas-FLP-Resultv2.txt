@@ -1,0 +1,707 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+Resultadoda Impossibilidade (FLP)
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Resultado da Impossibilidade (FLP)
+Fernando Luís Dotti - PUCRS
+PUCRS POLIA®
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP result
+Impossibility of Distributed Consensus with One Faulty 
+Process 
+MICHAEL J. FISCHER 
+Yale University, New Haven, Connecticut 
+NANCY A. LYNCH 
+Massachusetts Institute of Technology, Cambridge, Massachusetts 
+AND 
+MICHAEL S. PATERSON 
+University of Warwick, Coventry, England 
+Abstract. The consensus problem involves an asynchronous system of processes, some of which may be 
+unreliable. The problem is for the reliable processes to agree on a binary value. In this paper, it is shown 
+that every protocol for this problem has the possibility of nontermination, even with only one faulty 
+process. By way of contrast, solutions are known for the synchronous case, the “Byzantine Generals” 
+problem. 
+Categories and Subject Descriptors: C.2.2 [Computer-Communication Networks]: Network Protocols- 
+protocol architecture; C.2.4 [Computer-Communication Networks]: Distributed Systems-distributed 
+applications; distributed databases; network operating systems; C.4 [Performance of Systems]: Reliabil- 
+ity, Availability, and Serviceability; F. 1.2 [Computation by Abstract Devices]: Modes of Computation- 
+parallelism; H.2.4 [Database Management]: Systems-distributed systems; transaction processing 
+General Terms: Algorithms, Reliability, Theory 
+Additional Key Words and Phrases: Agreement problem, asynchronous system, Byzantine Generals 
+problem, commit problem, consensus problem, distributed computing, fault tolerance, impossibility 
+proof, reliability 
+I. Introduction 
+The problem of reaching agreement among remote processes is one of the most 
+fundamental problems in distributed computing and is at the core of many 
+Editing of this paper was performed by guest editor S. L. Graham. The Editor-in-Chief of JACM did 
+not participate in the processing of the paper. 
+This work was supported in part by the OBice of Naval Research under Contract NO00 14-82-K-O 154, 
+by the Office of Army Research under Contract DAAG29-79-C-0155, and by the National Science 
+Foundation under Grants MCS-7924370 and MCS-8 116678. 
+This work was originally presented at the 2nd ACM Symposium on Principles of Database Systems, 
+March 1983. 
+Authors’ present addresses: M. J. Fischer, Department of Computer Science, Yale University, P.O. Box 
+2 158, Yale Station, New Haven, CT 06520; N. A. Lynch, Laboratory for Computer Science, Massachu- 
+setts Institute of Technology, 545 Technology Square, Cambridge, MA 02 139; M. S. Paterson, Depart- 
+ment of Computer Science, University of Warwick, Coventry CV4 7AL, England 
+Permission to copy without fee all or part of this material is granted provided that the copies are not 
+made or distributed for direct commercial advantage, the ACM copyright notice and the title of the 
+publication and its date appear, and notice is given that copying is by permission of the Association for 
+Computing Machinery. To copy otherwise, or to republish, requires a fee and/or specific permission. 
+0 1985 ACM 0004-541 l/85/0400-0374 $00.75 
+Journal of the Assccktion for Computing Machinery, Vol. 32, No. 2, April 1985, pp. 374-382.
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+o problema do consenso
+um conjunto com nprocessos
+processos propõem valores para decisão
+o valor decidido deve ser um dos propostos
+todos processos devem adotar o mesmo valor
+deve terminar
+--- textos extraidos de imagens (OCR) ---
+FLP
+o problema do consenso
+um conjunto com n processos
+processos propõem valores para decisão
+o valor decidido deve ser um dos propostos
+todos processos devem adotar o mesmo valor
+deve terminar
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+o problema do consenso, 
+mais precisamente colocado
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+FLP
+o problema do consenso,
+mais precisamente colocado
+Module 5.1: Interface and properties of (regular) consensus
+Module:
+Name: Consensus, instance c.
+Events:
+Request: ( c, Propose | v): Proposes value v for consensus.
+Indication: (c, Decide | v): Outputs a decided value v of consensus.
+Properties:
+C1: Termination: Every correct process eventually decides some value.
+C2: Validity: If a process decides v, then v was proposed by some process.
+C3: Integrity: No process decides twice.
+C4: Agreement: No two correct processes decide differently.
+. Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP -o quê significa ?
+assumindo-se que:
+1 processo pode falhar
+systema assíncrono
+todo algoritmo para o consenso tem a 
+possibilidade de não terminar
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+FLP - o quê significa ?
+assumindo-se que:
+1 processo pode falhar
+systema assíncrono
+todo algoritmo para o consenso tem a
+possibilidade de não terminar
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP o quê significa ?
+"impossibilidade" –do quê?
+de criar/achar um algoritmo para o consenso 
+que garanta a terminação –não existe um tal 
+algoritmo 
+isto não significa que um algoritmo de consenso 
+não consiga decidir em algumas execuções
+significa que ele há (algumas) execuções em que 
+o algoritmo não decide
+então: não garante a terminação do consenso
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP –como chegou ao resultado ?
+•Intuição, ou visão informal
+•Estrutura da argumentação
+•Interessados devem ler artigo, 
+ver vídeos na página
+--- textos extraidos de imagens (OCR) ---
+FLP — como chegou ao resultado ?
+• Intuição, ou visão informal
+• Estrutura da argumentação
+• Interessados devem ler artigo,
+ver vídeos na página
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+"we show the surprising result that no 
+completely asynchronous
+consensus protocol can tolerate even 
+a single unannounced process death. 
+We do not consider Byzantine failures, and 
+we assume that the message system is reliable-
+it delivers all messages correctly and exactly 
+once. "
+"even with these assumptions, the stopping of a single process at an inopportune 
+time can cause any distributed commit protocol to fail to reach agreement." 
+[assumed] "processing is 
+completely asynchronous; that 
+is, we make no assumptions 
+about the relative speeds of 
+processesor about the delay 
+time in delivering a message. 
+we do not postulate the ability to 
+detect the death of a process, so 
+it is impossible for one process 
+to tell whether another has died 
+(stopped entirely) or is just 
+running very slowly. 
+Resultado:
+•não existe protocolo 
+assíncrono de consenso que 
+tolere a falha de um processo.
+•falha crash, não bizantina.
+•sistema de comunicação é 
+confiável.
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+"Our impossibility result applies to even a 
+very weak form of the consensus problem"
+"every process starts with an initial value in 
+{0,1}.
+A nonfaulty process decides on a value in {0, 
+1} by entering an appropriate decision state. 
+All nonfaulty processes that make a decision 
+are required to choose the same value.
+For the purpose of the impossibility proof, we 
+require only that some process eventually 
+make a decision. 
+The trivial solution ... is ruled out by stipulating 
+that both 0 and 1 are possible decision values, 
+although perhaps for different initial 
+configurations."
+Resultado demonstrado para 
+forma mais fraca de 
+consenso:
+•vale para todas outras
+•consenso binário
+•cada processo tem valor 
+inicial 0 ou 1 
+•Processos corretos 
+decidem ao entrar em 
+estado de decisão
+•To d o s  c o r r e t o s  e s c o l h e m  
+o mesmo valor
+•Para ap rpova requer-se 
+que apenas algum 
+processo decida
+•Ta n t o  0  q u a n t o  1  s ã o  
+valores possíveis de 
+decisão
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+A consensus protocol P is an asynchronous system of N processes(N >= 2). 
+Each process phas a one-bit input register xp, an output register yp with 
+values in {b, 0, 1},...
+The values in the input and output registers,together with the program 
+counter and internal storage, comprise the internal state.
+Initial states prescribe fixed starting values forall but the input register; in 
+particular, the output register starts with value b.
+The states in which the output register has value 0 or 1 are distinguished as 
+being decision states. 
+p acts deterministically according to a transition function. The transition 
+function cannot change the value of the output register once the process has 
+reached a decision state; that is, the output register is “write-once.” The 
+entire system P is specified by the transition functions associated with each 
+of the processes and the initial valuesof the input registers.
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+Processos modelados como autômatos
+–comunicam por mensagens
+–em um passo atômico processo pode
+•receber uma mensagem
+•realizar uma computação local
+•e mandar um conjunto finito de mensagens a outros 
+processos
+--- textos extraidos de imagens (OCR) ---
+FLP
+Processos modelados como autômatos
+- comunicam por mensagens
+- em um passo atômico processo pode
+• receber uma mensagem
+• realizar uma computação local
+• e mandar um conjunto finito de mensagens a outros
+processos
+PUCRS - Escola Politécnica - Fernando
+Luís
+Dotti
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+Rede modelada como um conjunto de 
+mensagens (buffer)
+–envio: inclui mensagem no buffer
+–recepção: copia mensagem do buffer
+•modela atraso: uma tentativa de receber pode não 
+suceder, mas eventuallyvai receber
+Every message is eventually delivered as long as the destination 
+process makes infinitely many attempts to receive, but messages 
+can be delayed, arbitrarily long, and delivered out of order.
+send(p, m): Places(p, m) in the message buffer;
+receive(p): Deletes some message(p, m) from the buffer and returns m, in which 
+case we say (p, m) is delivered,
+or returns the special null marker 0 and leaves the buffer unchanged (delay)
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+A configurationof the system consists of the internal state of each process, 
+together with the contents of the message buffer. An initial configuration 
+is one in which each process starts at an initial state and the message 
+buffer is empty. 
+A step takes one configuration to another and consists of a primitive step 
+by a single process p. 
+Let C be a configuration. The step occurs in two phases. 
+First, receive(p) is performed on the message buffer in C to obtain a value 
+m \in M \U (0). 
+Then, depending on p’s internal state in C and on m, p enters a new 
+internal state and sends a finite set of messages to other processes. Since 
+processes are deterministic, 
+the step is completely determined by the pair e = (p, m),
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+e = (p, m) we call an event.  (receipt of m by p.) 
+e(C) denotes the resulting configuration, and we say 
+that e can be applied to C. 
+A schedule from C is a finite or infinite sequence 
+sigma of events that can be applied, in turn, starting 
+from C. The associated sequence of steps is called a 
+run.
+If sigma is finite, we let sigma(C) denote the resulting 
+configuration, which is said to be reachable from C. A 
+configuration reachable from some initial 
+configuration is said to be accessible.
+Hereafter, all configurations mentioned are assumed 
+to be accessible.
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+--- textos extraidos de imagens (OCR) ---
+FLP
+The following lemma expresses a "commutativity" property of schedules.
+LEMMA 1. Suppose that from some configuration C, the schedules oi, o2 lead
+to configurations Ci, C2, respectively. If the sets of processes taking steps in o, and
+02, respectively, are disjoint, then oz can be applied to C, and o, can be applied to
+C2, and both lead to the same configuration C3. (See Figure 1.)
+PROOF. The result follows at once from the system definition, since o, and 02
+do not interact. D
+01
+2
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+(б)
+FIGURE 1
+02
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLPconfiguration C has decision value v if some process p is in a decision state 
+with yp = v. 
+consensus protocol is partially correct if it satisfies two conditions: 
+(1) Noaccessible configuration has more than one decision value.
+(2) For each v \in (0, I), some accessible configuration has decision value v.
+(1) em uma configuração não há mais de um valor de decisão entre os processos
+(2) é possível decidir ambos valores 
+A run is admissible provided that at most one process is faulty and that all 
+messages sent to nonfaulty processes are eventually received.
+A run is a deciding run provided that some process reaches a decision state 
+in that run. 
+A consensus protocol P is totally correct in spite of onefault if it is partially 
+correct, and every admissible run is a deciding run. 
+Our main theorem shows that every partially correct protocol for the 
+consensus problem has some admissible run that is not a deciding run.
+===== PAGE 17 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+recordando ...
+partial correctness of alg A: 
+SeA termina,        saindo de um estado onde as pré-condições são válidas, as 
+pós-condições são garantidas
+(safety !!!)
+total correctness of alg A:
+A termina     Eé parcialmente correto
+(+ liveness !!!)
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+base
+indução
+contradição
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+FLP
+3. Main Result
+THEOREM 1. No consensus protocol is totally correct in spite of one fault.
+PROOF. Assume to the contrary that P is a consensus protocol that is totally
+correct in spite of one fault. We prove a sequence of lemmas which eventually lead
+to a contradiction.
+The basic idea is to show circumstances under which the protocol remains
+forever indecisive. This involves two steps. Firsi, we arguê that there is some initiai
+configuration in which the decision is not already predetermined. Second, we
+construct an admissible run that avoids ever taking a step that would commit the
+system to a particular decision.
+contradição
+base
+indução
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+SejaCumaconfiguração.
+Voconjuntodeconfiguraçõesalcançáveis
+deC.
+Cébivalentese|V|=2:aindanãodecidiu
+Céunivalentese|V|=1:houvedecisão
+Cé[0,1]-valente:éunivalenteeovalorde
+decisãoérespectivamente0ou1.
+Aconfigurationofthesystemconsistsoftheinternal
+stateofeachprocess,togetherwiththecontentsofthe
+messagebuffer.Aninitialconfigurationisoneinwhich
+eachprocessstartsataninitialstateandthemessagebuffer
+isempty.
+C
+ca
+cc
+cb
+cy
+cz
+cx...
+Yca
+Ycc
+Ycb
+Ycy
+Ycz
+Ycx
+...
+1
+1
+0
+0 1
+0...
+0
+0
+0
+0
+0
+0...
+1
+1
+1
+1
+1
+1
+...
+alcançáveis
+de C
+projeção de
+valores de
+decisão
+bivalente
+univalente
+0-valente
+univalente
+1-valente
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C1
+xn ......xp ......xt
+[ 0, 0, 1, 1, 1 ]
+C0
+xn ......xp ......xt
+[ 0, 0, 0, 1, 1 ]
+C...
+xn ......xp ......xt
+[ 0, 0, 0, 0, 1 ]
+C...
+xn ......xp ......xt
+[ 0, 0, 0, 0, 0 ]
+C...
+xn ......xp ......xt
+[ 0, 1, 1, 1, 1 ]
+C...
+xn ......xp ......xt
+[ 1, 1, 1, 1, 1 ]
+C...
+xn ......xp ......xt
+[ 1, 0, 1, 1, 1 ]
+C...
+xn ......xp ......xt
+[ 0, 0, 0, 1, 0 ]
+... ...
+base
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C
+ca
+cc cy
+cz
+cx...
+da
+dc dy
+dz
+dx
+...
+sem aplicar
+aplica 
+e
+e eeeee
+C =
+bivalente
+então existe configuração bivalente em DD=
+passo 
+indutivo
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C
+ca
+cc cy
+cz
+cx...
+da
+dc dy
+dz
+dx...
+sem aplicar
+aplica 
+e
+e eeeee
+C =
+bivalente
+então existe configuração bivalente em DD=
+passo 
+indutivo
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C
+ca
+cc cy
+cz
+cx...
+da
+dc dy
+dz
+dx
+...
+sem aplicar
+aplica 
+e
+e eeeee
+C =
+D=
+Então  eé aplicável a toda
+configuração Eem C
+eé aplicável a C.
+Assuma que Dnão contém 
+configurações bivalentes.
+Então toda configuração
+Dem Dé univalente.
+Deriva-se uma contradição.
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C
+ca
+cc cy
+cz
+cx...
+da
+dc dy
+dz
+dx
+...
+sem aplicar
+aplica 
+e
+e eeeee
+C =
+D=
+Assuma que Dnão contém 
+configurações bivalentes.
+Deriva-se uma contradição.
+Sejam E0e E1configurações  0-e 1-valentes em C.   Elas existem pois C é bivalente.
+Sejam Fi= e(Ei)∈D, i= 0, 1      
+Sejam duas configurações vizinhas se uma resulta de outra em um passo.
+Existem vizinhasC0, C1∈Ctal que  Di = e(Ci)  é i-valente, para i=0, 1
+(by an easy induction ...)
+E0E1
+F0 F1
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C
+ca
+cc cy
+cz
+cx...
+da
+dc dy
+dz
+dx
+...
+sem aplicar
+aplica 
+e
+e eeeee
+C =
+D=
+Assuma que Dnão contém 
+configurações bivalentes.
+Deriva-se uma contradição.
+Sejam duas configurações vizinhas se uma resulta de outra em um passo.
+Existem vizinhas, C0, C1∈C, por e',tal que  Di= e(Ci)  é i-valente, para i=0, 1
+(by an easy induction ...)
+C0 C1
+D0 D1
+C1= e'(C0) e'
+D1= e'(D0) e'
+e'=(p',m') e=(p,m)
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C
+ca
+cc cy
+cz
+cx...
+da
+dc dy
+dz
+dx
+...
+sem aplicar
+aplica 
+e
+e eeeee
+C =
+D=
+AssumaqueDnãocontém
+configurações bivalentes.
+Deriva-seumacontradição.
+C0 C1
+D0 D1
+C1= e'(C0) e'
+D1= e'(D0) e'
+e'=(p',m') e=(p,m)  
+Existem vizinhas, C0, C1∈C, por e',tal que  
+Di= e(Ci)  é i-valente, para i=0, 1
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP
+C
+ca
+cc cy
+cz
+cx...
+da
+dc dy
+dz
+dx
+...
+sem aplicar
+aplica 
+e
+e eeeee
+C =
+D=
+AssumaqueDnãocontém
+configurações bivalentes.
+Deriva-seumacontradição.
+C0 C1
+D0 D1
+C1= e'(C0) e'
+D1= e'(D0) e'
+e'=(p',m') 
+e=(p,m)  
+Existem vizinhas, C0, C1∈C, por e',tal que  
+Di= e(Ci)  é i-valente, para i=0, 1
+𝐴=𝜎(𝐶!):deciding,Aéunivalente.
+PeloLemma1,𝜎podeseraplicadoa
+𝐷",levandoa𝐸"=𝜎(𝐷")
+TambémpeloLemma1𝑒(𝐴)=𝐸!e
+𝑒(𝑒′(𝐴))=𝐸#
+Assim,Aébivalente. Masissoé
+impossívelpois𝜎édecidingpor
+suposiçãoeAdeveriaserunivalente.
+===== PAGE 27 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Discussãode FLP
+•Apesarde considerarfalhas, o artigousasomenteas 
+possibilidadesde atrasode e
+•Partial correctness:
+–Se algoritmotermina, resultadoécorreto
+•Total correctness:
+–Algoritmotermina+ partial correctness
+–Ouseja: algoritmoterminae resultadoécorreto
+•Possível: 
+–existeum algoritmototalmentecorretoqueresolve o 
+problema
+•Impossível: not possível
+===== PAGE 28 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Discussãode FLP
+•FLP provaquetodoalgoritmotolerantea 
+falhasqueresolve consensotem execuções
+quenuncaacabam
+–Muitoimprováveis
+–Mas nãohásoluçãototalmentecorreta
+•Consensoimpossível,
+significanemsemprepossível
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Discussão de FLP
+• FLP prova que todo algoritmo tolerante a
+falhas que resolve consenso tem execuções
+que nunca acabam
+- Muito improváveis
+— Mas não há solução totalmente correta
+• Consenso impossível,
+significa nem sempre possível
+===== PAGE 29 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+AbstraçõesparaTempo
+•Suposiçõestemporaissãonecessáriasem
+muitossistemas
+•Como modelarestassuposições/restrições?
+–Opção:  introduzirrestriçõestemporaisno 
+funcionamentode processose canais
+–… complicaa especificação
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Abstrações para Tempo
+• Suposições temporais são necessárias em
+muitos sistemas
+• Como modelar estas suposições/restrições?
+- Opção: introduzir restrições temporais no
+funcionamento de processos e canais
+- ... complica a especificação
+===== PAGE 30 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+AbstraçõesparaTempo
+•Detectores de defeitos
+–Elemento adicional
+–Não necessita extensão de especificação de canais e 
+processos
+–Podemos raciocinar com propriedades axiomáticas, 
+sem usar o tempo explicitamente !
+•Funcionalidade
+–Provêinformaçãode quaisprocessossofreram
+colapsoe quaisestãocorretos
+–Estainformaçãonãoprecisaserexata(!!)

@@ -1,0 +1,175 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+Sincroniae AssincroniaemSD 
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Sincronia e Assincronia em SD
+Fernando Luís Dotti - PUCRS
+PUCRS
+ESCOLA
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+SistemasDistribuídos
+•Tempo:   2 aspectos
+–sobre a disponibilidade de uma noção temporal 
+para ordenar os eventos
+–sobre as possibilidade de assumir limites 
+temporais para ocorrência de enventos
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+SistemasDistribuídos
+•Tempo:   2 aspectos
+–sobre a disponibilidade de uma noção temporal 
+para ordenar os eventos
+–sobre as possibilidade de assumir limites 
+temporais para ocorrência de enventos
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+SincroniaemSistemasDistribuídos
+•Sincronia
+•Assincronia
+•SincroniaParcial
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti - Copvrizht- direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio
+Sincronia em Sistemas Distribuídos
+• Sincronia
+• Assincronia
+• Sincronia Parcial
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Sincronia
+•Assumirum sistemadistribuídosíncrono
+significa:
+–Assumirqueexistemlimitestemporaisconhecidos
+para
+tempos de comunicaçãoe
+tempos de processamento
+–Pode-se alternativamenteassumirqueexistem
+relógiose conhece-se o desviomáximode um 
+relógioemrelaçãoaotempo real (relógios
+sincronizados).
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Sincronia
+•Permite:
+–Detectarfalhascom limitestemporaisconhecidos
+–Mediratrasosde tráfego
+–Estimardesempenhodo piorcaso
+–Sincronizarrelógiosparaacessopelosprocessos
+–Fazercoordenaçãodo protocolobaseadoem
+tempo –usode timestapsemdecisõesdistribuídas
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Assincronia
+•Assumirum sistemadistribuídoassíncrono
+significa:
+–Nãofazernenhumasuposiçãosobretemposde 
+comunicaçãoe de 
+processamento
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Assincroniax Sincronia
+[De 
+WhatModelsAreGoodAndWhatAreGoodModels:]
+•Election problem
+–"A set of processes P1, P2, ..., Pnmust select a leader . 
+Each Pi has a unique identifier uid(i). Devise an 
+asynchronousand a synchronousprotocol so that 
+processes learn the identifier of the leader . 
+Processes start at the same time and communicate 
+using broadcast."
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Assincroniax Sincronia
+•Assíncrono: 
+–cada processo Pi :
+difunde (i, id(i)),
+espera a mensagem de cada outro processo,
+elege o processo com menor id(i)
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Assincroniax Sincronia
+•Síncrono: 
+–seja T uma constante maior que o maior atraso de 
+entrega de mensagens (assumindo execução local 
+não toma tempo, por simplicidade)
+cada processo Pi espera até que 
+•Pi recebe um broadcast, ou
+•T * id(i) unidades de tempo a partir do início passam,
+e neste momento Pi broadcast id(i)
+O primeiro processo a enviar o broadcast é eleito.
+(1 mensagem)
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+Assincronia
+•Tornaprotocolosmaiscomplexos
+•ainda veremos:
+consensoempresençade falhanãogarante
+terminação(FLP)
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica -
+Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reproducão e compartilhamenbtio
+Assincronia
+• Torna protocolos mais complexos
+• ainda veremos:
+consenso em presença de falha não garante
+terminação (FLP)
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+?
+•Sincronia: 
+ambientes muito difíceis de construir .
+Caros.   
+•Assincronia:
+complexidade de protocolos,
+impossibilidade de terminação do consenso.
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+?
+•Ambientesreais:
+–Tem comportamentopredizívelnamaiorparte do 
+tempo, entretanto…
+•Momentosde sobrecarganaredeounosnodos…
+tornamcomportamentonãopredizível
+–Construçãode sistemassíncronosécara, complexa
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+SincroniaParcial
+•Sincronia parcial assume:
+–Que suposições temporais ‘eventually’ são 
+satisfeitas, sem dizer exatamente quando.
+–Existe um tempo depois do qual as suposições 
+temporais são verdade, mas não se sabe quando
+•Eventually synchronous
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+SincroniaParcial
+•Captura o fato que :
+–Sistemas não são sempre síncronos,  tem comportamento 
+assíncrono
+entretanto, para seu funcionamento, é necessário que 
+eventualmente o comportamento assíncrono cesse 
+(ou seja, mensagens sejam entregues e processos 
+computem)
+•Algoritmosdevemserconstruídosparagarantirque
+–duranteassincronia-sistemakeeps safety
+–durantesincronia–sistemafazprogresso
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti    -Copyright –direitos reservados.  Para uso exclusivo do aluno. Proibida cópia, reprodução e compartilhamenbtio. 
+•Sistemas:
+–assíncronos, 
+–parcialmentesíncornose 
+–síncronos
+dãoorigema diferentesalgoritmosdistribuídos
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica -
+Fernando Luís Dotti
+- Copyright - direitos reservados. Para uso exclusivo do aluno. Proibida cópia, reproducão e compartilhamenbtio
+• Sistemas:
+- assincronos,
+- parcialmente síncornos e
+— sincronos
+dão origem a diferentes algoritmos distribuídos

@@ -1,0 +1,765 @@
+===== PAGE 1 =====
+AbstraçõesparaProgramaçãode 
+SistemasDistribuídosConfiáveis
+-Consensus –
+Paxos
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Abstrações para Programação de
+Sistemas Distribuídos Confiáveis
+- Consensus -
+Paxos
+Fernando Luís Dotti - PUCRS
+===== PAGE 2 =====
+Referências
+•Paxosdecretoúnico
+–The Part-Time Parliament.  Lamport
+–PaxosMade Simple. Lamport
+•Extensões
+–Multi-Paxos
+–Fast-Paxos
+–Generalized-Paxos
+•Lamport talk
+–The Paxos Algorithm or How to Win a Turing Award
+–https://www.youtube.com/watch?v=tw3gsBms-f8
+--- textos extraidos de imagens (OCR) ---
+Referências
+• Paxos decreto unico
+- The Part-Time Parliament. Lamport
+- Paxos Made Simple. Lamport
+• Extensões
+- Multi-Paxos
+- Fast-Paxos
+- Generalized-Paxos
+• Lamport talk
+- The Paxos Algorithm or How to Win a Turing Award
+- https://www.youtube.com/watch?v=tw3gsBms-f8
+===== PAGE 3 =====
+Referências
+•Paxos Made Moderately Complex
+–https://paxos.systems/how/
+--- textos extraidos de imagens (OCR) ---
+Referências
+• Paxos Made Moderately Complex
+- https://paxos.systems/how/
+Paxos Made Moderately Complex
+ROBBERT VAN RENESSE and DENIZ ALTINBUKEN, Cornell University
+This article explains the full reconfigurable multidecree Paxos (or multi-Paxos) protocol. Paxos is by no
+means a simple protocol, even though it is based on relatively simple invariants. We provide pseudocode
+and explain it guided by invariants. We initially avoid optimizations that complicate comprehension. Next
+we discuss liveness, list various optimizations that make the protocol practical, and present variants of the
+protocol.
+Categories and Subject Descriptors: C.2.4 [Computer-Communication Networks]: Distributed Syst-
+ems—Network operating systems; D.4.5 [Operating Systems]: Reliability—Fault-tolerance
+General Terms: Design, Reliability
+Additional Key Words and Phrases: Replicated state machines, consensus, voting
+ACM Reference Format:
+Robbert van Renesse and Deniz Altinbuken. 2015. Paxos made moderately complex. ACM Comput. Surv. 47,
+3, Article 42 (February 2015), 36 pages.
+DOI: http://dx.doi.org/10.1145/2673577
+===== PAGE 4 =====
+Referências
+•Paxos Made 
+Moderately 
+Complex
+https://paxos.systems/how/
+--- textos extraidos de imagens (OCR) ---
+Referências
+• Paxos Made
+Moderately
+Complex
+https://paxos.systems/how/
+Paxos Made Moderately Complex
+Paxos
+Variants
+Paper
+Code
+Glossa
+Paxos
+• Why is Paxos used in distributed systems?
+• How does Paxos work?
+• When does Paxos work? What are the limitations and practical issues of Paxos?
+Why is Paxos used in distributed systems?
+Paxos is a protocol for state machine replication in an asynchronous environment that admits crash
+failures.
+A replicated state machine works by having multiple state machines, also called replicas, working in
+parallel, maintaining the same state. When the replicas receive requests from a client they update
+their state by executing the command in the request and reply to the client. This way, the state is
+automatically replicated by the replicas and in the event of a failure the state does not get lost, makir
+the replicated state machine reliable.
+It is easy for replicas to execute client commands in the same order and remain in sync if there is onl
+one client or if multiple clients send their requests strictly sequentially as shown below:
+Client 1
+"1
+7!!!
+request
+•
+•
+Client 2
+RSM
+Client 3
+In this example replicas receive requests from clients in the same order, execute the commands in th
+same order and respond to the clients, in effect staying in sync. For simplicity, it is assumed that a
+client can ignore duplicated responses.
+===== PAGE 5 =====
+Paxos MMC –Introduction
+-asynchronous environment
+-crash failure
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Introduction
+—A state machine consists of a collection of states, a collection of transitions between
+states, and a current state. A transition to a new current state happens in response to
+an issued operation and produces an output. Transitions from the current state to the
+same state are allowed and are used to model read-only operations. In a deterministic
+state machine, for any state and operation, the transition enabled by the operation
+is unique and the output is a function only of the state and the operation. Logically,
+a deterministic state machine handles one operation at a time.
+- asynchronous environment
+- crash failure
+-State machine replication (SMR) [Lamport 1978; Schneider 1990] is a technique to
+mask failures, particularly crash failures. A collection of replicas of a deterministic
+state machine are created. The replicas are then provided with the same sequence
+of operations, so they go through the same sequence of state transitions and end up
+in the same state and produce the same sequence of outputs. It is assumed that at
+least one replica never crashes, but we do not know a priori which replica this is.
+===== PAGE 6 =====
+Paxos MMC –Introduction
+•This article gives an operational description of 
+a reconfigurable version of the multidecree 
+Paxos protocol, sometimes called multi-Paxos
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Introduction
+• This article gives an operational description of
+a reconfigurable version of the multidecree
+Paxos protocol, sometimes called multi-Paxos
+===== PAGE 7 =====
+Paxos MMC –How Paxos Works
+•Paxos employs leaders and acceptors—
+specialized processes that coordinate the 
+replicas.
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - How Paxos Works
+• Paxos employs leaders and acceptors—
+specialized processes that coordinate the
+replicas.
+Table I. Types of Processes in Paxos
+Process Type
+Description
+Maintains application state
+Receives requests from clients
+Asks leaders to serialize the requests so all replicas see
+Replica
+the same sequence
+Applies serialized requests to the application state
+Responds to clients
+Receives requests from replicas
+Leader
+Serializes requests and responds to replicas
+Acceptor
+Maintains the fault tolerant memory of Paxos
+Note: f is the number of failures tolerated.
+Minimum Number
+f+1
+f+1
+2f + 1
+===== PAGE 8 =====
+Paxos MMC –How Paxos Works
+•When a clientκ wants to execute a command 
+c = ⟨κ,cid,op⟩, its stub routine broadcasts a 
+⟨request,c⟩message to all replicas and waits 
+for a ⟨response, cid, result⟩message from one 
+of the replicas 
+–k     is the client id
+–cidis the command id          : pair ⟨κ,cid⟩is unique
+===== PAGE 9 =====
+Paxos MMC –How Paxos Works
+•replicascan be thought of as having a 
+sequence of slotsthat need to be filled with 
+commands that make up the inputs to the 
+state machine. 
+•on receipt of a ⟨request, c⟩message, a replica
+proposes command c for its lowest unused 
+slot. 
+•pair (s, c) is a proposal for slot s
+===== PAGE 10 =====
+Paxos MMC –How Paxos Works
+•with concurrently operating clients:
+different replicasmay end up proposing 
+different commands for the sameslot
+•a consensus protocol chooses a single 
+command from the proposals
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - How Paxos Works
+• with concurrently operating clients:
+different replicas may end up proposing
+different commands for the same slot
+• a consensus protocol chooses a single
+command from the proposals
+===== PAGE 11 =====
+Paxos MMC –How Paxos Works
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - How Paxos Works
+clients
+replicas
+P1
+P2
+leaders
+request
+propose
+Synod
+decision
+response
+===== PAGE 12 =====
+Paxos MMC –How Paxos Works
+•Leadersreceive proposed commands from 
+replicas and are responsible for deciding a 
+single command for the slot. 
+•A replicaawaits the decision before actually 
+updating its state and computing a response 
+to send back to the clientthat issued the 
+request.
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - How Paxos Works
+• Leaders receive proposed commands from
+replicas and are responsible for deciding a
+single command for the slot.
+• A replica awaits the decision before actually
+updating its state and computing a response
+to send back to the client that issued the
+request.
+===== PAGE 13 =====
+Paxos MMC –How Paxos Works
+•The consensus protocol runs between a set of 
+processes called the configurationof the slot. 
+The configurationcontains the leadersand the 
+acceptors(but not the replicas) 
+•Usually, the configurationfor consecutive slots 
+is the same.   When a process is suspected of 
+having crashed, it is useful to be able to 
+change the configuration.
+===== PAGE 14 =====
+Paxos MMC –How Paxos Works
+configuration
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - How Paxos Works
+configuration
+clients
+replicas
+P1
+leaders
+acceptors
+P2
+Pз
+-
+05
+Fig. 3. Communication pattern between types of processes in a setting where f = 2.
+===== PAGE 15 =====
+Leader
+•para sempre
+–inicia scout para "aprovar ballot" perante acceptors
+–se receber <propose, s, c> de uma réplica 
+•guarda em proposals
+(se está atitva já inicia commander para passar [ ballot, s,c ] )
+–se receber adopted do scout (ballot aprovado)
+•fica ativa 
+•para cada [comando, slot] memorizado em proposals 
+inicia commander para passar comando
+–se receber preepmted [ b', leader' ] a qualquer momento
+("apareceu" algum lider' com ballot maior b')
+•fica inativa, 
+•incrementa ballot b'+1 e inicia scout para aprovar novo ballot
+(continua querendo ser lider)
+===== PAGE 16 =====
+Scout –criado por lider
+•para todo acceptor, manda fase1A para ballot b
+•para sempre
+–se recebe p1b com ballot b'= b de uma maioria (aceitaram)
+ve se retornaram valor (mesmo que fase de leitura)
+manda para o lider adopted ballot e valores
+exit
+–se recebe p1b com ballot b' != b
+manda para lider preempted b'  (nao adotaram ballot)
+exit
+===== PAGE 17 =====
+Commander –criado por lider
+•para todo acceptor, manda fase2A para ballot b, s, c
+•para sempre
+–se recebe p2b com ballot b'= b de uma maioria (aceitaram)
+manda, para todas replicas, decisao s,c
+exit
+–else  ( ballot b' != b )
+manda para lider preempted b'  (nao adotaram ballot)
+exit
+--- textos extraidos de imagens (OCR) ---
+Commander - criado por lider
+• para todo acceptor, manda fase2A para ballot b, s, c
+• para sempre
+- se recebe p2b com ballot b'= b de uma maioria (aceitaram)
+manda, para todas replicas, decisao s,c
+exit
+- else (ballot b' != b )
+manda para lider preempted b' (nao adotaram ballot)
+exit
+===== PAGE 18 =====
+Paxos MMC –How Paxos Works
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - How Paxos Works
+client
+K
+replicas
+P1
+P2
+leader
+acceptors
+02
+scout
+pla
+p1b
+adopted
+request
+propose
+commander
+p2a
+p2b
+decision
+response
+Fig. 8. The time diagram shows a client, two replicas, a leader (with a scout and a commander), and three
+cceptors, with time progressing downward. Arrows represent messages. Dashed arrows are messages tha
+nd up being ignored. The leader first runs a scout to become active. Later, when a replica proposes
+command (in response to a client's request), the leader runs a commander, which notifies the replicas upon
+===== PAGE 19 =====
+Livelock ?
+•note que se cada líder sempre tenta um ballot maior e
+acceptors deixam de seguir ballot menor para seguir maior ...
+livelock?
+--- textos extraidos de imagens (OCR) ---
+Livelock ?
+• note que se cada líder sempre tenta um ballot maior e
+acceptors deixam de seguir ballot menor para seguir maior ...
+livelock?
+leaders
+acceptors
+leaders
+acceptors
+scout
+аз
+scout
+аз
+p1a, ‹0,2)
+p1b, (0,2),0
+p1b, (0,2.0
+→ commander
+p2a, (0,2),1,c
+scout
+p2b, (0.2)
+p1a, (0,2)
+p1b, (0,22,0
+p2b, (0,2)
+-preempted, (0,2).0
+_ adopted, (0,2),0
+commander
+p2a, (0,2),1,c'
+p2b, (0,2)
+p1a, (1,2)
+p1b, 1,2).0
+p1b, (1,2), 0
+adopted, 1,2,0 p2b, (1,2)
+preempted (1,2).0
+commander
+p2a, (1,2), 1,0
+scout
+p2b, (1,2), <0,2)
+p1a, (1,2)
+p1b, (1,2>.0
+p1b, (1.2).0)
+p2b, (1,1)
+-preempted, (1,2),0
+J adopted, (1,2).(
+commander
+p2a, (1,2), 1,0
+p2b, (1,2)
+Fig. 9. The time diagram shows two leaders and three acceptors, with time progressing downward; the time
+diagram on the right follows the one on the left. Arrows represent messages. Closed arrows are messages
+concerning the proposal from leader 1. Open arrows are messages concerning the proposal from leader 2.
+Leaders try to get their proposals accepted by a majority of acceptors, but in each round one leader prevents
+===== PAGE 20 =====
+Livelock ?
+•note que se cada líder sempre tenta um ballot maior e
+acceptors deixam de seguir ballot menor para seguir maior ...
+livelock?
+•solução para tal está fora da especificação de Paxos [crítica]
+–artigo:
+"A possible approach could be as follows: when a leader λ discovers (through a 
+preempted message) that there is a higher ballot with leader λʹ active, rather than 
+starting a new scout with an even higher ballot number, λ starts monitoring λʹ by pinging 
+it on a regular basis. As long as λʹ responds timely to pings, λ waits patiently. Only if λʹ 
+stops responding will λ selecta higher ballot number and start a scout."
+===== PAGE 21 =====
+ballots, slots, configurações
+mudança
+de líder
+decisões
+--- textos extraidos de imagens (OCR) ---
+ballots, slots, configurações
+mudança
+de líder
+ballots
+1,4, a a
+0, 23)
+-
+0, 1,
+0, 20
+configs
+1
+2
+3
+4
+5
+C¡
+slots
+decisões
+Fig. 5. In the Synod protocol, slot numbers and ballot numbers are orthogonal concepts. One ballot can be
+used to deside on multiple glot, like insult andits and sot male biten bidered aultiple ballots, such
+===== PAGE 22 =====
+Paxos MMC –How Paxos Works
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - How Paxos Works
+clients
+replicas
+leaders
+acceptors
+P2
+•
+•
+Fig. 3. Communication pattern between types of processes in a setting where f = 2.
+===== PAGE 23 =====
+Em mais detalhe ...
+===== PAGE 24 =====
+Replicas
+ request
+decision
+propose
+response
+--- textos extraidos de imagens (OCR) ---
+Replicas
+clients
+replicas
+P1
+request
+P2
+P3
+leaders
+acceptors
+propose
+Оз
+decision
+response
+process Replica (leaders, initial state)
+var state:= initial state, slot in := 1, slot out = 1;
+var requests := 0, proposals:= 0, decisions := D;
+function propose ()
+while slot in < slot out + WINDOW ^ Je: c E requests do
+if Jop: (slot in - WINDOW, (,, op)) € decisions 1 isreconfig (op) then
+leaders:= op leaders;
+end if
+if fe: (slot in, c) E decisions then
+requests:= requests ic};
+proposals := proposals U {(slot in, c)};
+Vl Eleaders: send (1,
+propose, slot in, c))
+end if
+slot in := slot in + 1;
+end while
+end function
+function perform ((k, cid, op))
+if (Es: s < slot out out (s, (k, cid, op)) € decisions) V isreconfig (op) then
+slot_out : = slot_out + 1;
+else
+(next, result) := op(state);
+atomic
+state:= next; slot out:= slot out + 1;
+end atomic
+send(k, response, cid, result));
+end if
+end function
+05
+for ever
+switch receive ()
+case (request, c)
+requests := requests U {c};
+end case
+fase (decision, s, c):
+decisions := decisions U {(s, c)};
+while Jc : (slot out, c) E decisions do
+if Ic" : (slot out, c") € proposals then
+proposals := proposals \{(slot out,c")};
+if c" ‡c'then
+requests := requests U{C};
+end it
+end if
+perform (c);
+end while
+end case
+end switch
+propose (;
+end for
+end process
+===== PAGE 25 =====
+Acceptor
+--- textos extraidos de imagens (OCR) ---
+Acceptor
+process Acceptor)
+var ballot num:= 1, accepted := Ø;
+Ior ever
+switch receive ()
+case (pla, 1,b) :
+if b > ballot num then
+ballot num := b;
+end if
+send (1, (plb, self), ballot num, accepted));
+end case
+client
+case (p2a, 1, (b, s, c)) :
+if b = ballot num then
+accepted := accepted U { (b, s, c)};
+end if
+send (1, (p2b, self(), ballot num));
+request
+end case
+end switch
+end for
+end process
+replicas
+P2
+leader
+scout
+a,
+acceptors
+02
+pla
+p1b
+propose
+adopted
+4
+commander
+p2a
+p2b
+decision
+response
+Fig. 4. Pseudocode for an acceptor.
+===== PAGE 26 =====
+Leader
+--- textos extraidos de imagens (OCR) ---
+Leader
+process Leader (acceptors, replicas)
+var ballot num = (0, selfO), active = false, proposals = Ø;
+spawn (Scout(self, acceptors, ballot num));
+for ever
+switch receive ()
+case (propose, s, c) :
+if fe : (s,c) E proposals then
+proposals := proposals U {(s, c)};
+if active then
+spawn Commander (self), acceptors, replicas, (ballot num, s, c));
+end if
+end if
+end case
+case (adopted, ballot num, puals) :
+roposals:= proposals 1pmax(puals);
+V(s, c) E proposals :
+spawn Commander (self), acceptors, replicas, (ballot num, s, c));
+active:= true;
+end case
+case (preempted, (r, 1)) :
+if (r'.
+', 1) > ballot num then
+active:= false;
+ballot num := (r' + 1, self());
+spawn (Scout (self), acceptors, ballot num));
+end if
+end case
+end switch
+end for
+end process
+leader
+scout
+pla
+p1b
+adopted
+propose
+commander
+p2a
+p2b
+decision
+===== PAGE 27 =====
+Scout -Commander
+--- textos extraidos de imagens (OCR) ---
+Scout - Commander
+process Commander, acceptors, replicas, (b, s, c)) process Scouts, acceptors, b)
+var waitfor := acceptors;
+var waitfor: = acceptors, pualues:= D;
+Va E acceptors: send(a, send(a, self ), (b, s, c)));
+Va E acceptors: send (a, (pla, self(), b));
+for ever
+for ever
+switch receive ()
+switch receive ()
+case (p2b, a, b) :
+case (pIb, a,b, r) :
+ifb'=b then
+if b'= b then
+waitfor := waitfor - {a};
+pualues := pualues Ur;
+if waitfor < acceptors /2 then
+waitfor := waitfor - {a};
+Vp E replicas :
+if |waitfor| < |acceptors|/2 then
+send(p, (decision, s, c));
+send (1, (adopted, b, pualues));
+exit ();
+exit ();
+end if
+end if
+else
+else
+send (1, (preempted, b));
+send (1, (preempted, b');
+exit ();
+exit();
+end if
+end if
+end case
+end case
+end switch
+end switch
+end for
+end for
+end process
+end process
+leader
+A.
+scout
+pla
+p1b
+adopted
+›pose
+- commander
+p2a
+p2b
+decision
+===== PAGE 28 =====
+Paxos MMC –Exercises
+•Exercises :
+–explain Paxos in failure free scenario
+–explain fig 9
+–show invariants (see next slides)
+–practical exercises (see slides)
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Exercises
+• Exercises :
+- explain Paxos in failure free scenario
+- explain fig 9
+- show invariants (see next slides)
+- practical exercises (see slides)
+===== PAGE 29 =====
+Paxos MMC –Invariants
+•Replica: 
+look at the algorithms and assumptions 
+and show that these invariants hold
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Invariants
+• Replica:
+look at the algorithms and assumptions
+and show that these invariants hold
+R1: There are no two different commands decided for the same slot:
+VS, PI, P2, CI, C2: (S, C1) E PI. decisions ^ (S, C2) E Pz decisions → C1 = c2.
+R2: All commands up to slot out are in the set of decisions:
+Vp, s: 1 ≤ s < p. slot_out → Ic: (s, c) E p.decisions.
+R3: For all replicas P, p.state is the result of applying the commands (s, Cs) € p.decisions
+to initial state for all s up to slot out, in order of slot number.
+R4: For each p, the variable p.slot out cannot decrease over time.
+R5: A replica proposes commands only for slots for which it knows the configuration:
+Vp: p.slot_in < p.slot_out + WINDOW.
+===== PAGE 30 =====
+Paxos MMC –Invariants
+•Acceptor: 
+look at the algorithms and assumptions 
+and show that these invariants hold
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Invariants
+• Acceptor:
+look at the algorithms and assumptions
+and show that these invariants hold
+A1: An acceptor can only adopt strictly increasing ballot numbers.
+A2: An acceptor a can only accept (b, s, c) if b = a.ballot num.
+A3: Acceptor a cannot remove pvalues from a accepted (we will modify this impractical
+restriction later).
+A4: Suppose that a and a' are acceptors, with (b, s, c) € a.accepted and (b, s, c') E
+a'.accepted. Then c = c'
+. Informally, given a particular ballot number and slot
+number, there can be at most one proposed command under consideration by the
+set of acceptors.
+A5: Suppose that for each a among a majority of acceptors, (b,s, c) E aaccepted. If
+b' > b and (b'
+" S, c') E d'.
+'accepted, then c = c'.
+===== PAGE 31 =====
+Paxos MMC –Invariants
+•Commander: 
+look at the algorithms and assumptions 
+and show that these invariants hold
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Invariants
+• Commander:
+look at the algorithms and assumptions
+and show that these invariants hold
+C1: For any ballot b and slot s, at most one command c is selected and at most one
+commander for (b, s, c) is spawned.
+C2: Suppose that for each a among a majority of acceptors, (b, s, c) E a accepted. If
+b' > b and a commander is spawned for (b'
+', s, c'), then c = c'
+===== PAGE 32 =====
+Paxos MMC –Practical Exercises
+•Practical Exercises:
+ see code base, what are the differences of
+state reduction and backoff variants  ?
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Practical Exercises
+• Practical Exercises:
+see code base, what are the differences of
+state reduction and backoff variants ?
+(1) Implement the state reduction techniques for acceptors and plb messages de-
+scribed in Section 4.1.
+(2) In the current implementation, ballot numbers are pairs of round numbers and
+leader process identifiers. If the set of leaders is fixed and ordered, then we can
+simplify ballot numbers. For example, if the leaders are (21, ...,An), then the bal-
+lot numbers for leader 1; could be i, i + n, i + 2n,... Ballot number L could be
+represented as 0. Modify the Python code accordingly.
+(3) Implement a simple replicated bank application. The bank service maintains a set
+of client records; a set of accounts (a client can have zero or more accounts); and
+operations such as deposit, withdraw, transfer, and inquiry.
+(4) In the Python implementation, all processes run as threads within the same Python
+machine and communicate using message queues. Allow processes to run in dif-
+ferent machines and have them communicate over TCP connections. Hint: Do not
+consider TCP connections as reliable. If they break, have them periodically try to
+reconnect until successful.
+(5) Implement the failure detection scheme of Section 3 so that most of the time only
+one leader is active.
+===== PAGE 33 =====
+Paxos MMC –Practical Exercises
+•Practical Exercises:
+--- textos extraidos de imagens (OCR) ---
+Paxos MMC - Practical Exercises
+• Practical Exercises:
+(6) Colocate leaders and replicas as suggested in Section 4.4, and garbage collect un-
+necessary leader state, that is, leaders can forget about proposals for commands
+that have already been decided. Upon becoming active, leaders do not have to start
+commanders for such slots either.
+(7) To increase fault tolerance, the state of acceptors and leaders can be kept on stable
+storage (disk). This would allow such processes to recover from crashes. Implement
+this. Take into consideration that a process may crash partway during saving its
+state.
+8) Acceptors can garbage collect pvalues for decided commands that have been learned
+y all replicas. Implement this.
+(9) Implement the leasing scheme to optimize read-only operations as suggested in
+Section 4.5.

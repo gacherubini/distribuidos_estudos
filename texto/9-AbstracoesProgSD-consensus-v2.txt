@@ -1,0 +1,4140 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+Consenso
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Consenso
+Fernando Luís Dotti - PUCRS
+PUCRS POLIA®
+POLITÉCNICA
+===== PAGE 2 =====
+Material baseadono livro
+Introduction to Reliable and Secure Distributed Programming   
+Christian Cachin, RachidGerraoui, LuísRodrigues 
+e emmaterial didáticodisponibilizadopelosautores
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro
+Introduction to Reliable and Secure Distributed Programming
+Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+e em material didático disponibilizado pelos autores
+===== PAGE 3 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Tópicos
+•Consenso
+–Definiçãodo problema
+–ConsensoRegular
+–ConsensoUniforme
+–Algoritmosfail stop (perfect failure detector)
+•Flooding
+•Hierárquico
+•Flooding Uniforme
+•HierárquicoUniforme
+–Algoritmobaseadoemlider: modelofail-noisy 
+(eventual liderdetector)
+–Rotating coordinator
+===== PAGE 4 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+•Um dos problemasmaisfundamentaisde 
+sistemasdistribuídos
+•Um conjuntode processosprecisamdecidirum
+entre osvalorespropostosentre eles, e todos
+processosdevemadotarestevalor
+•Resoverconsensoécentral pararesolver muitos
+problemasrelevantesemcomputaçãodistribuída
+•Apesarde problemaaparentementesimples, 
+consensopodenãosertrivial (vide FLP)
+===== PAGE 5 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consenso(regular)
+•Abstraçãoespecificadaatravésde doiseventos
+•Propose
+•Decide
+•Cadaprocessotem um valorinicialv queelepropõe
+atravésde um propose request
+•Todosprocessoscorretospropõemvalores
+•Este valoréprivadodo processoe o atode propostaé
+local
+•Este request provocatrocasde mensagensentre os
+processosparticipantes
+===== PAGE 6 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consenso(regular)
+•Todosprocessoscorretosdevemchegarao
+acordo:
+•Decidiro mesmovalorcom um decide 
+indicationcarregandoo valorv
+•O valordecididodeveserum dos propostos
+•Verpropriedadesno modulo 5.1 –consenso
+regular
+===== PAGE 7 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consenso5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+===== PAGE 8 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+•Como vocêimplementariaum protocolopara
+resolver o consenso?
+proposta decisao  d
+proposta decisao d
+proposta decisao d
+v1
+v2
+v3
+d in 
+{v1,v2,v3}
+===== PAGE 9 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+proposta decisao  d
+proposta decisao d
+proposta decisao d
+v1
+v2
+v3
+d in 
+{v1,v2,v3}
+?
+--- textos extraidos de imagens (OCR) ---
+Consenso
+proposta\
+v1
+/ decisao d
+proposta \
+v2
+proposta \
+v3
+?
+/decisao d
+d in
+{v1,v2,v3}
+/decisao d
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 10 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+proposta decisao  d
+proposta decisao d
+proposta decisao d
+v1
+v2
+v3
+d in 
+{v1,v2,v3}
+--- textos extraidos de imagens (OCR) ---
+Consenso
+proposta
+v1
+/decisao d
+d in
+{v1,v2,v3}
+proposta
+v2
+/decisao d
+proposta
+/decisao d
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 11 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+•Como vocêimplementariaum protocolopara
+resolver o consenso?
+--- textos extraidos de imagens (OCR) ---
+Consenso
+• Como você implementaria um protocolo para
+resolver o consenso ?
+P/A)
+yer.
+1 l4)
+A
+14
+AV
+*E| x,
+VAL
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 12 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso•Como vocêimplementariaum protocolopara
+resolver o consenso?
+proposta decisao
+proposta decisao
+proposta decisao
+--- textos extraidos de imagens (OCR) ---
+Consenso
+• Como você implementaria um protocolo para
+resolver o consenso ?
+proposta
+propostad
+( decisao
+decisao
+decisao
+Agua
+Vinho
+proposta e
+Suco
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 13 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+•Quesuposiçõesestãoportrásdas suas
+soluções/propostas?
+--- textos extraidos de imagens (OCR) ---
+Consenso
+• Que suposições estão por trás das suas
+soluções/propostas ?
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 14 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+•Quesuposiçõesestãoportrásdas suas
+soluções/propostas?
+–replicação de valores
+–função determinística distribuída de escolha
+–ou um líder recolhe valores, decide e informa
+–...
+===== PAGE 15 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+–...
+–e falhas?
+•como fazer com que todos processos façam a mesma 
+escolha? -> como evitar que eles tenham conjuntos 
+diferentes de valores para aplicar a função de escolha
+•havendo um líder, o que fazer se o líder falha no meio 
+de uma escolha ?
+===== PAGE 16 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consenso
+–SistemasSíncronos
+–SistemasAssíncronos
+–Falhas
+--- textos extraidos de imagens (OCR) ---
+Consenso
+— Sistemas Síncronos
+- Sistemas Assincronos
+- Falhas
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 17 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consenso(regular)
+•Teminaçãoe integridadeimplicamqueos
+processosdecidemsomenteumavez
+•Validade-o processode consensonãoinventa
+um valor
+•Acordo: principal característica–quaisquerdois
+processoscorretosquedecidem, decidemo 
+mesmovalor
+===== PAGE 18 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consensus
+p1
+p2
+p3
+propose(0)
+decide(1)propose(1)
+propose(0) decide(0)
+crash
+decide(0)
+--- textos extraidos de imagens (OCR) ---
+Consensus
+propose(0)
+decide(0)
+pl
+propose(1)
+p2 -
+propose (0)
+decide (1)
+crash
+decide(0)
+p3
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 19 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+5.2 Uniform Consensus 211
+pbecausepis correct, every other process remains in roundiuntil it receives the
+DECIDEDmessage frompcontainingv.T h i si sg u a r a n t e e db yt h estrong accuracy
+property of the perfect failure detector. Hence, every process will adoptvin roundi.
+Furthermore, after roundi,a n yo t h e rp r o c e s sd i s r e g a r d sp r o p o s a l sf r o mp r o c e s s e s
+with more important ranks than processpand any other proposal that it may receive
+and adopt is alsov.T h i sm e a n st h a ta l lp r o c e s s e sd e c i d ev.
+Performance.The algorithm requiresNcommunication steps to terminate and
+exchangesO(N)messages in each round. Clearly, the algorithm can be optimized
+to use fewer messages. For example, a process does not need to send a message to
+processes with a more important rank because no highly ranked process even looks
+at a DECIDEDmessage from a process with a less important rank (in this sense, the
+algorithm is reminiscent of some hierarchies among people).
+5.2 Uniform Consensus
+5.2.1 Speciﬁcation
+As with reliable broadcast, we can deﬁne auniform variant of consensus. Uniform
+consensus ensures that no two processes decide different values, whether they are
+correct or not. The uniform speciﬁcation is presented in Module 5.2.I t suniform
+agreementproperty eliminates the restriction to the decisions of the correct pro-
+cesses and requires that every process, whether it later crashes or not, decides the
+same value. All other properties of uniform consensus are the same as in (regular)
+consensus.
+None of the consensus algorithms we presented so far ensure uniform agreement.
+Roughly speaking, this is because some ofthe processes decide too early, without
+making sure that their decision has been seen by enough processes. Should such an
+Module 5.2:Interface and properties of uniform consensus
+Module:
+Name:UniformConsensus,instanceuc.
+Events:
+Request:⟨uc,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨uc,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+UC1–UC3:Same as properties C1–C3 in (regular) consensus (Module5.1).
+UC4:Uniform agreement:No two processes decide differently.
+===== PAGE 20 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+p1
+p2
+p3
+propose(0)
+decide(0)propose(1)
+propose(0) decide(0)
+crash
+decide(0)
+Uniform consensus
+--- textos extraidos de imagens (OCR) ---
+Uniform consensus
+propose(0)
+decide(0)
+pl
+propose(1)
+decide ()
+p2
+crash
+decide(O)
+propose(0)
+p3
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 21 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Modulosde um processo
+propose
+decide
+deliver
+suspect
+broadcast
+--- textos extraidos de imagens (OCR) ---
+Modulos de um processo
+Applications
+decide
+propose
+Consensus
+broadcast
+deliver
+suspect
+(RU)Reliable broadcast
+Fallure detector
+Channels
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 22 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: 
+algoritmosfail-stop 
+–Assume:
+•Detector perfeito
+•f < N
+--- textos extraidos de imagens (OCR) ---
+Consenso regular:
+algoritmos fail-stop
+-Assume:
+• Detector perfeito
+9410
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 23 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+--- textos extraidos de imagens (OCR) ---
+Consenso regular: flooding
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 24 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+Processos executam rounds sequenciais
+Cada processo mantém o conjunto de propostas que 
+ele viu, inicialmente só a sua proposta
+Em cada round, todo processo dissemina seu 
+conjunto de propostas em uma mensagem proposal 
+a todos os processos (beb) –repassa todas 
+propostas vistas em todos os rounds até aqui
+Processos fazem merges dos proposals recebidos 
+com os seus conjuntos de proposals
+===== PAGE 25 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+Um round termina em um processo p quando p recebeu uma mensagem 
+de cada outro processo que não foi detectado falho
+Em um round onde uma falha é detectada, o processo p não tem certeza 
+de ter recebido o mesmo conjunto de valores de outro processo.   Isso 
+pode acontecer se o processo falho mandou mensagem para outros 
+processos mas nao p.
+Um processo decide quando ele teve um round no qual ele reuniu todas 
+as propostas que ele possa ver , de qualquer processo correto.
+Se um round termina em p com o mesmo conjunto de processos corretos 
+que o round anterior , então processos que possam decidir
+concorrentementeterão os mesmos valores.Os que não podem decidir 
+vão para um novo round.    
+Se um processo decide em um round, outros processos em outro round 
+acatam a decisão.
+===== PAGE 26 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+===== PAGE 27 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+--- textos extraidos de imagens (OCR) ---
+Consenso regular: flooding
+V
+L X
+yas
+crash
+Slash
+X
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 28 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+206 5C o n s e n s u s
+Algorithm 5.1:Flooding Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+receivedfrom:=[∅]N;
+proposals:=[∅]N;
+receivedfrom[0]:=Π;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨c,Propose|v⟩do
+proposals[1]:=proposals[1]∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposals[1]]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩do
+receivedfrom[r]:=receivedfrom[r]∪{p};
+proposals[r]:=proposals[r]∪ps;
+uponcorrect⊆receivedfrom[round]∧decision=⊥do
+ifreceivedfrom[round]=receivedfrom[round−1]then
+decision:=min(proposals[round]);
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+else
+round:=round+1;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposals[round−1]]⟩;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩such thatp∈correct∧decision=⊥do
+decision:=v;
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+Ap r o c e s spknows that it is safe to decide when it has seen all proposed val-
+ues that will ever be seen by the correct processes and be considered for decision.
+In a round where a new failure is detected, process pis not sure of having ex-
+actly the same set of values as the other processes. This might happen when the
+crashed process(es) have broadcast some value(s) to the other processes but not
+top.E v e r yp r o c e s sr e c o r d si nreceivedfrom[r]from which processes it has received
+ap r o p o s a li nr o u n dr;o b s e r v et h a tp r o c e s s e si nreceivedfrom[r]have not crashed up
+to roundr.I far o u n dt e r m i n a t e sw i t ht h es a m ee s t i m a t eo fc o r r e c tp r o c e s s e sa st h e
+206 5C o n s e n s u s
+Algorithm 5.1:Flooding Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+receivedfrom:=[∅]N;
+proposals:=[∅]N;
+receivedfrom[0]:=Π;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨c,Propose|v⟩do
+proposals[1]:=proposals[1]∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposals[1]]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩do
+receivedfrom[r]:=receivedfrom[r]∪{p};
+proposals[r]:=proposals[r]∪ps;
+uponcorrect⊆receivedfrom[round]∧decision=⊥do
+ifreceivedfrom[round]=receivedfrom[round−1]then
+decision:=min(proposals[round]);
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+else
+round:=round+1;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposals[round−1]]⟩;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩such thatp∈correct∧decision=⊥do
+decision:=v;
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+Ap r o c e s spknows that it is safe to decide when it has seen all proposed val-
+ues that will ever be seen by the correct processes and be considered for decision.
+In a round where a new failure is detected, process pis not sure of having ex-
+actly the same set of values as the other processes. This might happen when the
+crashed process(es) have broadcast some value(s) to the other processes but not
+top.E v e r yp r o c e s sr e c o r d si nreceivedfrom[r]from which processes it has received
+ap r o p o s a li nr o u n dr;o b s e r v et h a tp r o c e s s e si nreceivedfrom[r]have not crashed up
+to roundr.I far o u n dt e r m i n a t e sw i t ht h es a m ee s t i m a t eo fc o r r e c tp r o c e s s e sa st h e
+===== PAGE 29 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+206 5C o n s e n s u s
+Algorithm 5.1:Flooding Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+receivedfrom:=[∅]N;
+proposals:=[∅]N;
+receivedfrom[0]:=Π;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨c,Propose|v⟩do
+proposals[1]:=proposals[1]∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposals[1]]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩do
+receivedfrom[r]:=receivedfrom[r]∪{p};
+proposals[r]:=proposals[r]∪ps;
+uponcorrect⊆receivedfrom[round]∧decision=⊥do
+ifreceivedfrom[round]=receivedfrom[round−1]then
+decision:=min(proposals[round]);
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+else
+round:=round+1;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposals[round−1]]⟩;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩such thatp∈correct∧decision=⊥do
+decision:=v;
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+Ap r o c e s spknows that it is safe to decide when it has seen all proposed val-
+ues that will ever be seen by the correct processes and be considered for decision.
+In a round where a new failure is detected, process pis not sure of having ex-
+actly the same set of values as the other processes. This might happen when the
+crashed process(es) have broadcast some value(s) to the other processes but not
+top.E v e r yp r o c e s sr e c o r d si nreceivedfrom[r]from which processes it has received
+ap r o p o s a li nr o u n dr;o b s e r v et h a tp r o c e s s e si nreceivedfrom[r]have not crashed up
+to roundr.I far o u n dt e r m i n a t e sw i t ht h es a m ee s t i m a t eo fc o r r e c tp r o c e s s e sa st h e
+isso é necessário?
+razão ?
+se p falhou, então 
+algum outro processo 
+pode não ter recebido 
+Decided de p.
+assim, este processo 
+continua mais um 
+round, para ele então 
+decidir e enviar
+decided aos demais.
+===== PAGE 30 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+206 5C o n s e n s u s
+Algorithm 5.1:Flooding Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+receivedfrom:=[∅]N;
+proposals:=[∅]N;
+receivedfrom[0]:=Π;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨c,Propose|v⟩do
+proposals[1]:=proposals[1]∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposals[1]]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩do
+receivedfrom[r]:=receivedfrom[r]∪{p};
+proposals[r]:=proposals[r]∪ps;
+uponcorrect⊆receivedfrom[round]∧decision=⊥do
+ifreceivedfrom[round]=receivedfrom[round−1]then
+decision:=min(proposals[round]);
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+else
+round:=round+1;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposals[round−1]]⟩;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩such thatp∈correct∧decision=⊥do
+decision:=v;
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+Ap r o c e s spknows that it is safe to decide when it has seen all proposed val-
+ues that will ever be seen by the correct processes and be considered for decision.
+In a round where a new failure is detected, process pis not sure of having ex-
+actly the same set of values as the other processes. This might happen when the
+crashed process(es) have broadcast some value(s) to the other processes but not
+top.E v e r yp r o c e s sr e c o r d si nreceivedfrom[r]from which processes it has received
+ap r o p o s a li nr o u n dr;o b s e r v et h a tp r o c e s s e si nreceivedfrom[r]have not crashed up
+to roundr.I far o u n dt e r m i n a t e sw i t ht h es a m ee s t i m a t eo fc o r r e c tp r o c e s s e sa st h e
+206 5C o n s e n s u s
+Algorithm 5.1:Flooding Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+receivedfrom:=[∅]N;
+proposals:=[∅]N;
+receivedfrom[0]:=Π;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨c,Propose|v⟩do
+proposals[1]:=proposals[1]∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposals[1]]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩do
+receivedfrom[r]:=receivedfrom[r]∪{p};
+proposals[r]:=proposals[r]∪ps;
+uponcorrect⊆receivedfrom[round]∧decision=⊥do
+ifreceivedfrom[round]=receivedfrom[round−1]then
+decision:=min(proposals[round]);
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+else
+round:=round+1;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposals[round−1]]⟩;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩such thatp∈correct∧decision=⊥do
+decision:=v;
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+Ap r o c e s spknows that it is safe to decide when it has seen all proposed val-
+ues that will ever be seen by the correct processes and be considered for decision.
+In a round where a new failure is detected, process pis not sure of having ex-
+actly the same set of values as the other processes. This might happen when the
+crashed process(es) have broadcast some value(s) to the other processes but not
+top.E v e r yp r o c e s sr e c o r d si nreceivedfrom[r]from which processes it has received
+ap r o p o s a li nr o u n dr;o b s e r v et h a tp r o c e s s e si nreceivedfrom[r]have not crashed up
+to roundr.I far o u n dt e r m i n a t e sw i t ht h es a m ee s t i m a t eo fc o r r e c tp r o c e s s e sa st h e
+5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+===== PAGE 31 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+5.1 Regular Consensus 207
+p
+q
+r
+s
+Round 1
+c−decide(w)
+c−decide(w)
+{x,y,z}
+{x,y,z}
+c−propose(w)
+c−propose(x)
+c−propose(y)
+c−propose(z)
+c−decide(w=min{w,x,y,z})
+Round 2
+Figure 5.1:Sample execution of ﬂooding consensus
+previous round, that is, if PROPOSALmessages from the same set of processes have
+been received in two consecutive rounds then a decision can be made. This follows
+because all the messages broadcast by all processes that moved to the current round
+did reach their destination. Notethat a process executes at mostNrounds.
+To make a decision, the processes can apply any deterministic function to their
+accumulated proposal set, provided this function is agreed upon in advance and
+is the same at all processes. In our case, the process decides the minimum value
+(through functionminin the algorithm); we implicitly assume here that the set of
+all possible proposals is totally ordered and the order is known by all processes.
+Ap r o c e s st h a td e c i d e sd i s s e m i n a t e st h edecision to all processes using the best-
+effort broadcast abstraction.
+An execution of the “Flooding Consensus” algorithm is illustrated in Fig.5.1.
+Processpcrashes during round 1 after broadcasting its proposal. Only process q
+sees that proposal. No other process crashes. As process qreceives proposals in
+round 1 from all processes and this set is equal to the set of processes at the start of
+the algorithm in round 0, processqcan decide. It selects the minimum value among
+the proposals and decides valuew.
+Processesrandsdetect the crash ofpand cannot decide in round 1. So they
+advance to round 2. If processrorswould decide based on the proposal set after
+round 1, they would have decided differently, because the minimum in their proposal
+sets is, say,x(different fromw). But asqhas decided, it disseminates its decision
+through best-effort broadcast. When the decision is delivered, processesrandsalso
+decidew.
+Correctness.Thevalidityandintegrityproperties follow from the algorithm and
+from the properties of the broadcast abstraction.
+Theterminationproperty follows from the fact that in roundN,a tt h el a t e s t ,a l l
+processes decide. This is because (1) processes that do not decide keep moving from
+round to round due to thestrong completenessproperty of the failure detector, (2)
+at least one process needs to fail per round, in order to force the execution of a new
+round without decision, and (3) there are onlyNprocesses in the system.
+===== PAGE 32 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+Validade e integridade: pelo algoritmo e 
+proriedades do broadcast
+Te r m i n a ç ã o  -no máximo na rodada N todos 
+decidem pois: 
+(1) processos que não decidem avançam na 
+rodada devido a completude forte do detector; 
+(2) a execução de um round sem decisão exige a 
+falha de ao menos um processo; 
+(3) só existem N processos no sistema
+Acordo –decisão de pjpelo valor v   (pi origem de uma msg e pk outro processo):
+pj decide depois de receber mensagens nos rounds r-1 e r do mesmo subconjunto 
+de processos.  Se um processo pi mandou em dois rounds consecutivos, ele não 
+falhou entre o primeiro e o segundo, então todos processos receberão  a primeira 
+mensagem de pi.  Resta a pi a possibilidade de falhar durante o segundo envio. 
+Um pk diferente de pj pode receber a mensagem e não detectar pi, caso em que 
+também decide por v; 
+OU pk detecta pi e entao vai para r+1, caso em que receberá mensagem de 
+decisao de pj.
+===== PAGE 33 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+Se não há falhas, em quantos rounds o algoritmo acaba ?
+No pior caso, quantos rounds são necessários ?
+Quantas mensagens sao trocadas em cada round ?
+Quantas mensagens em caso de decisao ?
+Considerando o pior caso, em que em cada round um processo falha, quantas 
+mensagens ?
+===== PAGE 34 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding
+Se não há falhas, em quantos rounds o algoritmo acaba ?
+1 –vide valores iniciais
+No pior caso, quantos rounds são necessários ?
+Considerando que N-1 processos falham em sequencia:   N
+Quantas mensagens sao trocadas em cada round ?
+O(N^2)
+Quantas mensagens em caso de decisao ?
+O(N^2)
+Considerando o pior caso, em que em cada round um processo falha, quantas 
+mensagens ?
+O(N^3)
+===== PAGE 35 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+===== PAGE 36 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierárquico
+--- textos extraidos de imagens (OCR) ---
+Consenso regular: hierárquico
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 37 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierárquico
+Usa menos mensagens que flooding
+Permite um processo decidir sem trocar mensagens 
+Mas precisa de N passos de comunicação –mesmo 
+sem falhas
+Ranking entre processos –valor entre 1 (maior) e N 
+(menor rank)
+Algoritmo garante que processo correto de maior 
+ranking possa impor seu valor para os demais 
+processos
+===== PAGE 38 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierárquico
+Se processo p com rank 1 nao falha, ele impõe seu 
+valor em uma mensagem Decided
+Se p falha o processo q com rank 2 é correto, a 
+decisão por q é assegurada
+Oalgoritmo trata a situacao em que p falha somente 
+depois de mandar algumas mensagens Decided e q é 
+correto.
+Como isso é tratado ?    Veja o algoritmo e 
+responda.
+===== PAGE 39 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierárquico
+•…
+•Oalgoritmo trata a situacao em que p falha 
+somente depois de mandar algumas mensagens 
+Decided e q é correto.
+•Suponha que r com rank 3 recebe decided de p, 
+mas q com rank 2 não.   
+•Como isso é tratado ?    Veja o algoritmo e 
+responda.
+===== PAGE 40 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierárquico
+•Oalgoritmo trata a situacao em que p falha 
+somente depois de mandar algumas mensagens 
+Decided e q é correto.
+•Suponha que r com rank 3 recebe decided de p, 
+mas q com rank 2 não.   
+•Como isso é tratado ?    Veja o algoritmo e 
+responda.
+respera que q sinalize a decisão ou ou falhe, e 
+assim sucessivamente para processos de rank 
+menos importante
+===== PAGE 41 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: 
+hierarquico
+5.1 Regular Consensus 209
+Algorithm 5.2:Hierarchical Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+detectedranks:=∅;
+round:=1;
+proposal:=⊥;proposer:=0;
+delivered:=[FALSE]N;
+broadcast:= FALSE;
+upon event⟨P,Crash|p⟩do
+detectedranks:=detectedranks∪{rank(p)};
+upon event⟨c,Propose|v⟩such thatproposal=⊥do
+proposal:=v;
+uponround=rank(self)∧proposal̸=⊥∧broadcast=FALSEdo
+broadcast:= TRUE;
+trigger⟨beb,Broadcast|[DECIDED,proposal]⟩;
+trigger⟨c,Decide|proposal⟩;
+uponround∈detectedranks∨delivered[round]=TRUEdo
+round:=round+1;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩do
+r:=rank(p);
+ifr<rank(self)∧r>proposerthen
+proposal:=v;
+proposer:=r;
+delivered[r]:= TRUE;
+heart of the algorithm addresses the case, where pis faulty but crashes only after
+sending some DECIDEDmessages andqis correct. A problematic situation would
+occur when the DECIDEDmessage frompreaches the processswith rank 3 and
+could cause it to decide, but processq,w h i c hh a sr a n k2 ,m i g h ti n s t e a dd e t e c tt h a t
+phas crashed and go on to impose its value on the other processes. The solution is
+for processsto wait with deciding until it has heard something fromq,e i t h e rf r o m
+the failure detector thatqhas crashed or fromqitself in the form of a DECIDED
+message.
+The “Hierarchical Consensus” algorithm works in rounds and relies on a best-
+effort broadcast abstraction and on a p erfect failure detector abstraction P.
+In roundi,t h ep r o c e s spwith rankidecides its proposal and broadcasts it to all
+processes in a DECIDEDmessage. All other processes that reach roundiwait before
+taking any actions, until they deliver this message or untilPdetects the crash ofp.
+rank(): númeroúnicoentre 1 e N, 
+paracadaprocesso
+N: númerode processos
+Processoscorretoscom rank mais
+importante(iniciandoem1) tentam
+imporseuvalor de decisão.
+===== PAGE 42 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: 
+hierarquico
+5.1 Regular Consensus 209
+Algorithm 5.2:Hierarchical Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+detectedranks:=∅;
+round:=1;
+proposal:=⊥;proposer:=0;
+delivered:=[FALSE]N;
+broadcast:= FALSE;
+upon event⟨P,Crash|p⟩do
+detectedranks:=detectedranks∪{rank(p)};
+upon event⟨c,Propose|v⟩such thatproposal=⊥do
+proposal:=v;
+uponround=rank(self)∧proposal̸=⊥∧broadcast=FALSEdo
+broadcast:= TRUE;
+trigger⟨beb,Broadcast|[DECIDED,proposal]⟩;
+trigger⟨c,Decide|proposal⟩;
+uponround∈detectedranks∨delivered[round]=TRUEdo
+round:=round+1;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩do
+r:=rank(p);
+ifr<rank(self)∧r>proposerthen
+proposal:=v;
+proposer:=r;
+delivered[r]:= TRUE;
+heart of the algorithm addresses the case, where pis faulty but crashes only after
+sending some DECIDEDmessages andqis correct. A problematic situation would
+occur when the DECIDEDmessage frompreaches the processswith rank 3 and
+could cause it to decide, but processq,w h i c hh a sr a n k2 ,m i g h ti n s t e a dd e t e c tt h a t
+phas crashed and go on to impose its value on the other processes. The solution is
+for processsto wait with deciding until it has heard something fromq,e i t h e rf r o m
+the failure detector thatqhas crashed or fromqitself in the form of a DECIDED
+message.
+The “Hierarchical Consensus” algorithm works in rounds and relies on a best-
+effort broadcast abstraction and on a p erfect failure detector abstraction P.
+In roundi,t h ep r o c e s spwith rankidecides its proposal and broadcasts it to all
+processes in a DECIDEDmessage. All other processes that reach roundiwait before
+taking any actions, until they deliver this message or untilPdetects the crash ofp.
+210 5C o n s e n s u s
+p
+q
+r
+s
+(w)
+(x)
+c−propose(w)
+c−propose(x)
+c−propose(z)
+(x)
+c−decide(x)
+c−decide(x)
+c−decide(x)
+Round 1 Round 2 Round 3 Round 4 
+c−propose(y)
+Figure 5.2:Sample execution of hierarchical consensus
+No other process thanpbroadcasts any message in roundi.Ap r o c e s sc o l l e c t st h e
+ranksof the processes detected to have crashed by Pin a variabledetectedranks
+(and not theidentitiesof the potentially correct ones, as in Algorithm5.1).
+When a processqwith rankjreceives the proposal ofpandqis in roundi<j
+thenqadopts this proposal as its own proposal. But, ifpcrashed, thenqmay already
+have progressed past roundibecausePdetected the crash. In this case, when the
+DECIDEDmessage frompreachesqonly after it has adopted a proposal from a
+process with a less important rank thani,t h a ti s ,t a k e nf r o maDECIDEDmessage
+in a later round thani,t h e nqmust ignore the message frompand not change its
+proposal.
+Consider the example depicted in Fig.5.2.P r o c e s spdecideswand broadcasts
+its proposal to all processes, but crashes. Processesqandrdetect the crash before
+they deliver the proposal ofpand advance to the next round. Processsdelivers the
+message frompand changes its own proposal accordingly, i.e.,sadopts the valuew.
+In round2,p r o c e s sqdecides its own proposalxand broadcasts this value. This
+causessto change its proposal again and now to adopt the value xfromq.F r o m
+this point on, there are no further failures and the processes decide in sequence
+the same value, namelyx,t h ep r o p o s a lo fq.E v e ni ft h em e s s a g ef r o mpreaches
+processrmuch later, the process no longer adopts the value frompbecause it has
+already adopted a value from process with a less important rank.
+Correctness.Thevalidityandintegrityproperties follow directly from the algo-
+rithm and from the use of the underlying best-effort broadcast abstraction. The
+terminationproperty follows from thestrong completenessproperty of the perfect
+failure detector and from the validityproperty of best-effort broadcast: no pro-
+cess will remain indeﬁnitely blocked in a round and every correct process pwill
+eventually reach roundrank(p)and decide in that round.
+Consider now theagreementproperty. Letpbe the correct process with the most
+important rank that decides, and suppose it decides some valuev.A c c o r d i n gt ot h e
+algorithm, every processqwith a rankj>ialso decidesv.A sn op r o c e s ss u s p e c t s
+===== PAGE 43 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierarquico
+5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+Validade e integridade: pelo algoritmo e 
+proriedades do broadcast
+Te r m i n a ç ã o  –strong completeness (detector) e 
+validade do broadcast.
+* um processo não fica indefinidamente 
+bloqueado em um round e
+* todo processo correto eventualmente alcança 
+round rank(p) e decide  
+Acordo –seja p o processo correto com rank mais importante, que decide v.  T odo 
+processo com rank maior também decide v.
+Se p correto nenhum outro processo detecta e assim aguarda v e adota v.
+Se p falha, q, o próximo do rank:
+Se recebeu mensagem de p, então adotou valor v de p e repete decisão no 
+seu round
+Se não recebeu mensagem de p, q impõe seu valor .  Demais seguem.
+Em qualquer caso, processos corretos adotam mesmo valor .
+===== PAGE 44 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierarquico
+Quantas mensagens ?
+Otimizações para usar menos mensagens ?
+--- textos extraidos de imagens (OCR) ---
+Consenso regular: hierarquico
+« Quantas mensagens ?
+Otimizações para usar menos mensagens ?
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 45 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: hierarquico
+Quantas mensagens ?
+(sempre) N rounds de comunicação 
+com O(N) mensagens em cada
+Otimizações para usar menos mensagens ?
+Processos de menor rank nem precisam mandar 
+mensagens para processos de maior rank, já que estes 
+nem olham as mesmas
+===== PAGE 46 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme
+--- textos extraidos de imagens (OCR) ---
+Consenso uniforme
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 47 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consenso uniforme
+5.2 Uniform Consensus 211
+pbecausepis correct, every other process remains in roundiuntil it receives the
+DECIDEDmessage frompcontainingv.T h i si sg u a r a n t e e db yt h estrong accuracy
+property of the perfect failure detector. Hence, every process will adoptvin roundi.
+Furthermore, after roundi,a n yo t h e rp r o c e s sd i s r e g a r d sp r o p o s a l sf r o mp r o c e s s e s
+with more important ranks than processpand any other proposal that it may receive
+and adopt is alsov.T h i sm e a n st h a ta l lp r o c e s s e sd e c i d ev.
+Performance.The algorithm requiresNcommunication steps to terminate and
+exchangesO(N)messages in each round. Clearly, the algorithm can be optimized
+to use fewer messages. For example, a process does not need to send a message to
+processes with a more important rank because no highly ranked process even looks
+at a DECIDEDmessage from a process with a less important rank (in this sense, the
+algorithm is reminiscent of some hierarchies among people).
+5.2 Uniform Consensus
+5.2.1 Speciﬁcation
+As with reliable broadcast, we can deﬁne auniform variant of consensus. Uniform
+consensus ensures that no two processes decide different values, whether they are
+correct or not. The uniform speciﬁcation is presented in Module 5.2.I t suniform
+agreementproperty eliminates the restriction to the decisions of the correct pro-
+cesses and requires that every process, whether it later crashes or not, decides the
+same value. All other properties of uniform consensus are the same as in (regular)
+consensus.
+None of the consensus algorithms we presented so far ensure uniform agreement.
+Roughly speaking, this is because some ofthe processes decide too early, without
+making sure that their decision has been seen by enough processes. Should such an
+Module 5.2:Interface and properties of uniform consensus
+Module:
+Name:UniformConsensus,instanceuc.
+Events:
+Request:⟨uc,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨uc,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+UC1–UC3:Same as properties C1–C3 in (regular) consensus (Module5.1).
+UC4:Uniform agreement:No two processes decide differently.
+===== PAGE 48 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+===== PAGE 49 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: flooding
+--- textos extraidos de imagens (OCR) ---
+Consenso uniforme: flooding
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 50 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: flooding
+Mesma idéia do consenso regular 
+Entretanto, como garantir uniformidade ?
+No algoritmo regular um processo pode ter 
+decidido e crashed antes que seu proposal ou 
+decisão chege a outros processos
+Ver algoritmo ...
+===== PAGE 51 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: flooding
+Mesma idéia do consenso regular 
+Entretanto, como garantir uniformidade ?
+No algoritmo regular um processo pode ter 
+decidido e crashed antes que seu proposal ou 
+decisão chege a outros processos
+Processo não pode decidir ...
+Até quando ?
+Algoritmo roda sempre N rodadas, decide so no 
+round N.  Intuitivamente, permite que um 
+processo falhe em cada round.
+===== PAGE 52 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: flooding5.2 Uniform Consensus 213
+Algorithm 5.3:Flooding Uniform Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨uc,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+proposalset:=∅;
+receivedfrom:=∅;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨uc,Propose|v⟩do
+proposalset:=proposalset∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposalset]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩such thatr=rounddo
+receivedfrom:=receivedfrom∪{p};
+proposalset:=proposalset∪ps;
+uponcorrect⊆receivedfrom∧decision=⊥do
+ifround=Nthen
+decision:=min(proposalset);
+trigger⟨uc,Decide|decision⟩;
+else
+round:=round+1;
+receivedfrom:=∅;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposalset]⟩;
+holds because all processes that reach roundNhave the same set of values in their
+variableproposalset.
+Performance.The algorithm requiresNcommunication steps andO(N3)mes-
+sages for all correct processes to decide.
+5.2.3 Fail-Stop Algorithm: Hierarchical Uniform Consensus
+Algorithm5.4,c a l l e d“ H i e r a r c h i c a lU n i f o r mC o n sensus,” solves uniform consensus
+in the fail-stop model using a hierarchy among the processes and a series of rounds,
+similar to our “Hierarchical Consensus” algorithm (Algorithm5.2). Every process
+maintains a single proposal value that it broadcasts in the round corresponding to its
+rank. When it receives a proposal from a more importantly ranked process, it adopts
+the value.
+5.2 Uniform Consensus 213
+Algorithm 5.3:Flooding Uniform Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨uc,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+proposalset:=∅;
+receivedfrom:=∅;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨uc,Propose|v⟩do
+proposalset:=proposalset∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposalset]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩such thatr=rounddo
+receivedfrom:=receivedfrom∪{p};
+proposalset:=proposalset∪ps;
+uponcorrect⊆receivedfrom∧decision=⊥do
+ifround=Nthen
+decision:=min(proposalset);
+trigger⟨uc,Decide|decision⟩;
+else
+round:=round+1;
+receivedfrom:=∅;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposalset]⟩;
+holds because all processes that reach roundNhave the same set of values in their
+variableproposalset.
+Performance.The algorithm requiresNcommunication steps andO(N3)mes-
+sages for all correct processes to decide.
+5.2.3 Fail-Stop Algorithm: Hierarchical Uniform Consensus
+Algorithm5.4,c a l l e d“ H i e r a r c h i c a lU n i f o r mC o n sensus,” solves uniform consensus
+in the fail-stop model using a hierarchy among the processes and a series of rounds,
+similar to our “Hierarchical Consensus” algorithm (Algorithm5.2). Every process
+maintains a single proposal value that it broadcasts in the round corresponding to its
+rank. When it receives a proposal from a more importantly ranked process, it adopts
+the value.
+===== PAGE 53 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensoregular: flooding206 5C o n s e n s u s
+Algorithm 5.1:Flooding Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+receivedfrom:=[∅]N;
+proposals:=[∅]N;
+receivedfrom[0]:=Π;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨c,Propose|v⟩do
+proposals[1]:=proposals[1]∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposals[1]]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩do
+receivedfrom[r]:=receivedfrom[r]∪{p};
+proposals[r]:=proposals[r]∪ps;
+uponcorrect⊆receivedfrom[round]∧decision=⊥do
+ifreceivedfrom[round]=receivedfrom[round−1]then
+decision:=min(proposals[round]);
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+else
+round:=round+1;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposals[round−1]]⟩;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩such thatp∈correct∧decision=⊥do
+decision:=v;
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+Ap r o c e s spknows that it is safe to decide when it has seen all proposed val-
+ues that will ever be seen by the correct processes and be considered for decision.
+In a round where a new failure is detected, process pis not sure of having ex-
+actly the same set of values as the other processes. This might happen when the
+crashed process(es) have broadcast some value(s) to the other processes but not
+top.E v e r yp r o c e s sr e c o r d si nreceivedfrom[r]from which processes it has received
+ap r o p o s a li nr o u n dr;o b s e r v et h a tp r o c e s s e si nreceivedfrom[r]have not crashed up
+to roundr.I far o u n dt e r m i n a t e sw i t ht h es a m ee s t i m a t eo fc o r r e c tp r o c e s s e sa st h e
+206 5C o n s e n s u s
+Algorithm 5.1:Flooding Consensus
+Implements:
+Consensus,instancec.
+Uses:
+BestEffortBroadcast,instancebeb;
+PerfectFailureDetector,instanceP.
+upon event⟨c,Init⟩do
+correct:=Π;
+round:=1;
+decision:=⊥;
+receivedfrom:=[∅]N;
+proposals:=[∅]N;
+receivedfrom[0]:=Π;
+upon event⟨P,Crash|p⟩do
+correct:=correct∩{p};
+upon event⟨c,Propose|v⟩do
+proposals[1]:=proposals[1]∪{v};
+trigger⟨beb,Broadcast|[PROPOSAL,1,proposals[1]]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,r, ps]⟩do
+receivedfrom[r]:=receivedfrom[r]∪{p};
+proposals[r]:=proposals[r]∪ps;
+uponcorrect⊆receivedfrom[round]∧decision=⊥do
+ifreceivedfrom[round]=receivedfrom[round−1]then
+decision:=min(proposals[round]);
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+else
+round:=round+1;
+trigger⟨beb,Broadcast|[PROPOSAL,round,proposals[round−1]]⟩;
+upon event⟨beb,Deliver|p,[DECIDED,v]⟩such thatp∈correct∧decision=⊥do
+decision:=v;
+trigger⟨beb,Broadcast|[DECIDED,decision]⟩;
+trigger⟨c,Decide|decision⟩;
+Ap r o c e s spknows that it is safe to decide when it has seen all proposed val-
+ues that will ever be seen by the correct processes and be considered for decision.
+In a round where a new failure is detected, process pis not sure of having ex-
+actly the same set of values as the other processes. This might happen when the
+crashed process(es) have broadcast some value(s) to the other processes but not
+top.E v e r yp r o c e s sr e c o r d si nreceivedfrom[r]from which processes it has received
+ap r o p o s a li nr o u n dr;o b s e r v et h a tp r o c e s s e si nreceivedfrom[r]have not crashed up
+to roundr.I far o u n dt e r m i n a t e sw i t ht h es a m ee s t i m a t eo fc o r r e c tp r o c e s s e sa st h e
+===== PAGE 54 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: flooding
+Se não há falhas, em quantos rounds o algoritmo acaba ?
+No pior caso, quantos rounds são necessários ?
+Quantas mensagens sao trocadas em cada round ?
+Quantas mensagens sao trocadas ao todo ?
+===== PAGE 55 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: flooding
+Uniforme
+Se não há falhas, em quantos rounds o algoritmo acaba ?
+N
+No pior caso, quantos rounds são necessários ?
+N
+Quantas mensagens sao trocadas em cada round ?
+N^2
+Quantas mensagens sao trocadas ao todo ?
+N^3
+Qual o preço da uniformidade ?
+Regular
+Se não há falhas, em quantos rounds o algoritmo acaba ?
+1 –vide valores iniciais
+No pior caso, quantos rounds são necessários ?
+Considerando que N-1 processos falham em sequencia:   N
+Quantas mensagens sao trocadas em cada round ?
+O(N^2)
+Quantas mensagens em caso de decisao ?
+O(N^2)
+Considerando o pior caso, em que em cada round um processo falha, quantas mensagens ?
+O(N^3)
+===== PAGE 56 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: hierárquico
+--- textos extraidos de imagens (OCR) ---
+Consenso uniforme: hierárquico
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 57 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: hierárquico
+Em cada round, o processo com rank igual a round é 
+o líder
+Um round tem dois passos de comunicacao
+Broadcast da proposta pelo lider
+Ack de todos processos corretos
+Lider pode decidir se tiver ack de todos que nao 
+estiverem falhos, segundo o detector
+Se um lider falha, proximo no rank detecta e 
+continua para o próximo round
+O novo lider manda um proposal somente se nao 
+entregou a decisao pelo reliable broadcast
+===== PAGE 58 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensouniforme: hierárquico214 5C o n s e n s u s
+Algorithm 5.4:Hierarchical Uniform Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb;
+ReliableBroadcast,instancerb;
+PerfectFailureDetector,instanceP.
+upon event⟨uc,Init⟩do
+detectedranks:=∅;
+ackranks:=∅;
+round:=1;
+proposal:=⊥;decision:=⊥;
+proposed:=[⊥]N;
+upon event⟨P,Crash|p⟩do
+detectedranks:=detectedranks∪{rank(p)};
+upon event⟨uc,Propose|v⟩such thatproposal=⊥do
+proposal:=v;
+uponround=rank(self)∧proposal̸=⊥∧decision=⊥do
+trigger⟨beb,Broadcast|[PROPOSAL,proposal]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,v]⟩do
+proposed[rank(p)]:=v;
+ifrank(p)≥roundthen
+trigger⟨pl,Send|p,[ ACK]⟩;
+uponround∈detectedranksdo
+ifproposed[round]̸=⊥then
+proposal:=proposed[round];
+round:=round+1;
+upon event⟨pl,Deliver|q,[ ACK]⟩do
+ackranks:=ackranks∪{rank(q)};
+upondetectedranks∪ackranks={1,...,N}do
+trigger⟨rb,Broadcast|[DECIDED,proposal]⟩;
+upon event⟨rb,Deliver|p,[DECIDED,v]⟩such thatdecision=⊥do
+decision:=v;
+trigger⟨uc,Decide|decision⟩;
+The “Hierarchical Uniform Consensus”algorithm uses a perfect failure-detector
+abstractionP,ab e s t - e f f o r tb r o a d c a s ta b s t r a c t i o nt od i s s e m i n a t et h ep r o p o s a l ,a
+perfect links abstraction to acknowledgethe receipt of a proposal, and a reliable
+214 5C o n s e n s u s
+Algorithm 5.4:Hierarchical Uniform Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb;
+ReliableBroadcast,instancerb;
+PerfectFailureDetector,instanceP.
+upon event⟨uc,Init⟩do
+detectedranks:=∅;
+ackranks:=∅;
+round:=1;
+proposal:=⊥;decision:=⊥;
+proposed:=[⊥]N;
+upon event⟨P,Crash|p⟩do
+detectedranks:=detectedranks∪{rank(p)};
+upon event⟨uc,Propose|v⟩such thatproposal=⊥do
+proposal:=v;
+uponround=rank(self)∧proposal̸=⊥∧decision=⊥do
+trigger⟨beb,Broadcast|[PROPOSAL,proposal]⟩;
+upon event⟨beb,Deliver|p,[PROPOSAL,v]⟩do
+proposed[rank(p)]:=v;
+ifrank(p)≥roundthen
+trigger⟨pl,Send|p,[ ACK]⟩;
+uponround∈detectedranksdo
+ifproposed[round]̸=⊥then
+proposal:=proposed[round];
+round:=round+1;
+upon event⟨pl,Deliver|q,[ ACK]⟩do
+ackranks:=ackranks∪{rank(q)};
+upondetectedranks∪ackranks={1,...,N}do
+trigger⟨rb,Broadcast|[DECIDED,proposal]⟩;
+upon event⟨rb,Deliver|p,[DECIDED,v]⟩such thatdecision=⊥do
+decision:=v;
+trigger⟨uc,Decide|decision⟩;
+The “Hierarchical Uniform Consensus”algorithm uses a perfect failure-detector
+abstractionP,ab e s t - e f f o r tb r o a d c a s ta b s t r a c t i o nt od i s s e m i n a t et h ep r o p o s a l ,a
+perfect links abstraction to acknowledgethe receipt of a proposal, and a reliable
+===== PAGE 59 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+algoritmosatéagora: fail-stop
+(perfect detection)
+Consensono modelofail-noisy
+(detector: eventually perfect -
+podecometererros)
+--- textos extraidos de imagens (OCR) ---
+algoritmos até agora: fail-stop
+(perfect detection)
+Consenso no modelo fail-noisy
+(detector: eventually perfect -
+pode cometer erros)
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 60 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Recordando:  Eventual LiderElection
+•Implementaçãode eventualeleiçãode lídera partirde 
+eventualdetector de defeito
+56 2 Basic Abstractions
+any correct process that was wrongly suspecting some correct process will revise its
+suspicion, and no correct process will ever be suspected by a correct process.
+Performance.Analogously to the perfect failure detector, the time to detect a failure
+depends on the timeout delay. The difference here is that the initial timeout can be
+set more aggressively so that✸Preacts faster to failures thanP.T h i sm a yl e a d
+to false suspicions, but as the speciﬁcation of✸Ppermits them, they do no harm,
+unlike in the case ofP.
+2.6.5 Eventual Leader Election
+As we discussed earlier, instead of focusing on faulty processes, it may be better to
+look at correct ones. In particular, it is sometimes convenient to elect a correct pro-
+cess that will perform certain computations on behalf of the others. With a perfect
+failure detector, one could implement a perfect leader-election abstraction with the
+properties of Module2.7.T h i si si m p o s s i b l ew i t ha ne v e n t u a l l yp e r f e c tf a i l u r ed e t e c -
+tor (see the exercises at the end of the chapter). Instead, we can implement a weaker
+notion of leader election, which ensures the uniqueness of the leader only eventu-
+ally.A sw ew i l ls e el a t e ri nt h eb o o k ,t h i sa b s t r a c t i o ni su s e f u lw i t h i nc o n s e n s u s
+algorithms. An eventual leader-election abstraction can also be implemented with
+crash-recovery and arbitrary-fault processa b s t r a c t i o n s .I nt h i ss e c t i o n ,w ec o n s i d e r
+only crash-stop and crash-recover process abstractions; the next section describes
+leader election withByzantine processes.
+Speciﬁcation.Theeventual leader-detectorabstraction, with theeventual accu-
+racyandeventual agreementproperties stated in Module2.9,a n dd e n o t e db yΩ,
+encapsulates a leader-election primitive which ensures that eventuallythe correct
+processes will elect the same correct process as their leader. Nothing precludes the
+possibility for leaders to change in an arbitrary manner and for an arbitrary period
+of time. Moreover, many leaders might be elected during the same period of time
+without having crashed. Once a unique leader is determined, and does not change
+Module 2.9:Interface and properties of the eventual leader detector
+Module:
+Name:EventualLeaderDetector,instanceΩ.
+Events:
+Indication:⟨Ω,Trust|p⟩:I n d i c a t e st h a tp r o c e s spis trusted to be leader.
+Properties:
+ELD1:Eventual accuracy:There is a time after which every correct process trusts
+some correct process.
+ELD2:Eventual agreement:There is a time after which no two correct processes
+trust different correct processes.
+===== PAGE 61 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+•protocolosanterioresusavamdetector 
+perfeito
+•comogarantirsafety
+se o failure detector podecometererros?
+===== PAGE 62 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Recordando: Eventual LiderElection
+Implementaçãode
+eventualeleiçãode líder
+a partirde 
+eventualdetector de defeito
+2.6 Abstracting Time 57
+again, we say that the leader hasstabilized.S u c has t a b i l i z a t i o ni sg u a r a n t e e db yt h e
+speciﬁcation of Module2.9.T h ea b s t r a c t i o ni sd e ﬁ n e di nt e r m so fas i n g l ei n d i c a -
+tion event⟨Trust|p⟩, which carries the identity of the leader process. Process p
+is said to betrustedafterward until an indication event with another leader process
+occurs.
+Algorithm: Monarchical Eventual Leader Detection.With a crash-stop process
+abstraction, an eventual leader detector can be obtained directly from✸P.A l g o -
+rithm2.8,c a l l e d“ M o n a r c h i c a lE v e n t u a lL e a d e rD e t e c t i o n , ”i m p l e m e n t sΩusing
+the same approach as used in Algorithm2.6(“Monarchical Leader Election”), with
+the only difference that deaths in the royal family are not ﬁnal. The algorithm main-
+tains the set of processes that are suspected by✸Pand declares the nonsuspected
+process with the highest rank to be the leader. Eventually, and provided at least one
+process is correct, the same correct processw i l lb et r u s t e db ya l lc o r r e c tp r o c e s s e s .
+Algorithm 2.8:Monarchical Eventual Leader Detection
+Implements:
+EventualLeaderDetector,instanceΩ.
+Uses:
+EventuallyPerfectFailureDetector,instance✸P.
+upon event⟨Ω,Init⟩do
+suspected:=∅;
+leader:=⊥;
+upon event⟨✸P,Suspect|p⟩do
+suspected:=suspected∪{p};
+upon event⟨✸P,Restore|p⟩do
+suspected:=suspected∩{p};
+uponleader̸=maxrank(Π∩suspected)do
+leader:=maxrank(Π∩suspected);
+trigger⟨Ω,Trust|leader⟩;
+Correctness.Theeventual accuracyproperty of the eventual leader detector fol-
+lows from thestrong completenessproperty of✸Pbecause a process does not
+trust a process that it suspects and because there is a time after which a process
+permanently suspects every processt h a tc r a s h e s .T o g e t h e rw i t ht h eeventual strong
+accuracyproperty of✸P,t h i si m p l i e sa l s ot h eeventual agreementproperty because
+every correct process eventually suspectse x a c t l yt h es e to fc r a s h e dp r o c e s s e s .
+Performance.The algorithm uses only local operations and is therefore immediate.
+The time to react to a failure and become then e wl e a d e rd i r e c t l yd e p e n d so nt h e
+latency of the failure detector in the same way as for Algorithm2.6.
+Algorithm: Elect Lower Epoch.The eventual leader detectorΩcan also be im-
+plemented with the crash-recovery process abstraction. Algorithm2.9(“Elect Lower
+// se p ésuspeito
+// marcap comosuspeito…
+// deixade suspeitar…
+// se naoexisteliderentre osnaosuspeitos
+// define lider
+// avisa
+===== PAGE 63 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+–Época
+período em que um lídertenta coordenar para 
+chegar ao consenso
+–Epoch change
+acontece toda vez que um líder podeter falhado
+–Epoch consensus
+tentativa de chegar ao consenso dentro de uma 
+época
+===== PAGE 64 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+•UsaEventual leader detector [ ~ eventual failure detector]
+•Assume maioriade processoscorretos, N > 2f
+•Sucessãode épocas
+–Cadaépocaéiniciadacom um líderdesignado-par [época,lider]
+–Se líderfalha, muda-se de época–quemdetectoudisparanova 
+época
+–Se próximaépocainicia, processosabortamépocaatuale invocam
+a próxima(mesmoquealgumprocessojátenhadecididonaépoca
+corrente) –fixandovalor da épocaanterior, se houver
+•Algoritmogaranteque
+–épocassubsequentesrespeitamo consensouniforme–
+se um processojádecidiuemumaépoca, entãodemaisprocessos
+terãoqueconvergirparao mesmovalor
+===== PAGE 65 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+Leader driven consensus (uniform)
+Epoch consensusEpoch 
+Change
+BE-broadcastEventual lider
+detector
+startEpoch
+(l,ts)
+abort
+aborted
+(state) decide
+suspect
+propose
+ decide
+Perfect p2p links
+restore
+Eventual FD
+trust
+instan
+cia
+(state)
+...
+prop
+===== PAGE 66 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+p1 p2 p3 p4 p5
+--- textos extraidos de imagens (OCR) ---
+Consenso no modelo fail-noisy
+p1
+p2
+p3
+p4
+p5
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 67 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+p1
+p2 p3 p4 p5
+--- textos extraidos de imagens (OCR) ---
+Consenso no modelo fail-noisy
+p1
+p3
+p4
+p5
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 68 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+p1
+p2 p3
+p4
+p5
+Consensono modelofail-noisy
+--- textos extraidos de imagens (OCR) ---
+Consenso no modelo fail-noisy
+p1
+p4
+p2
+p3
+p5
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 69 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+p1
+p2 p3
+p4
+p5
+--- textos extraidos de imagens (OCR) ---
+Consenso no modelo fail-noisy
+p1
+p4
+p2
+p3
+p5
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 70 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+Leader driven consensus (uniform)
+Epoch consensusEpoch 
+Change
+BE-broadcastEventual lider
+detector
+startEpoch
+(l,ts)
+abort
+aborted
+(state) decide
+suspect
+propose
+ decide
+Perfect p2p links
+restore
+Eventual FD
+trust
+instan
+cia
+(state)
+...
+prop
+===== PAGE 71 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+5.3 Uniform Consensus in the Fail-Noisy Model 219
+Algorithm 5.5:Leader-Based Epoch-Change
+Implements:
+EpochChange,instanceec.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb;
+EventualLeaderDetector,instanceΩ.
+upon event⟨ec,Init⟩do
+trusted:=ℓ0;
+lastts:=0;
+ts:=rank(self);
+upon event⟨Ω,Trust|p⟩do
+trusted:=p;
+ifp=selfthen
+ts:=ts+N;
+trigger⟨beb,Broadcast|[NEWEPOCH,ts]⟩;
+upon event⟨beb,Deliver|ℓ,[NEWEPOCH,newts]⟩do
+ifℓ=trusted∧newts>lasttsthen
+lastts:=newts;
+trigger⟨ec,StartEpoch|newts,ℓ⟩;
+else
+trigger⟨pl,Send|ℓ,[NACK]⟩;
+upon event⟨pl,Deliver|p,[NACK]⟩do
+iftrusted=selfthen
+ts:=ts+N;
+trigger⟨beb,Broadcast|[NEWEPOCH,ts]⟩;
+Theeventual leadershipproperty is based on the properties of the leader-detector
+abstraction. Letqbe the correct process that is eventually trusted by all correct
+processes. At the last time whenΩcauses processqto trust itself,qbroadcasts a
+NEWEPOCHmessage with some timestampqtsthat should cause all processes to
+start an epoch with leaderqand timestampqts.C o n s i d e ra n yc o r r e c tp r o c e s spthat
+receives this message:peither last trustedqandqtsis bigger than its variablelastts
+and, therefore,pstarts epoch(qts, t);o rt h ec o n d i t i o nd o e sn o th o l da n dpsends a
+NACKmessage toq. In the latter case, this message causesqto increment its vari-
+abletsand to broadcast another NEWEPOCHmessage. The properties ofΩensure
+that eventually all correct processes trustqforever, therefore onlyqincrements itsts
+variable and all other processes have stopped broadcasting NEWEPOCHmessages.
+Hence,qeventually broadcasts a NEWEPOCHmessage with a timestamp bigger than
+thelasttsvariable ofp.B e c a u s eptrustsqwhen it receives this message,peventu-
+ally starts some epoch with timestampqts∗and leaderq.A n db e c a u s eqis correct
+and broadcasts the NEWEPOCHmessage with timestampqts∗to all processes, every
+correct process eventually starts this epoch and stops sending NACKmessages.
+2
+Page 219, Algorithm 5.5 and paragraph below (major)
+There was an omission that could cause the algorithm to violate theeventual leader-
+shipproperty. In Algorithm 5.5, change the second event handler, which starts with
+upon eventh⌦,Trust|pidoto this
+upon eventh⌦,Trust|pido
+ifp6=trustedthen
+triggerhpl,Send|trusted,[NACK]i;
+trusted:=p;
+ifp=selfthen
+ts:=ts+N;
+triggerhbeb,Broadcast|[NEWEPOCH,ts]i;
+In the paragraph below Algorithm 5.5, line 5, change the text starting from “Con-
+sider any . . . ” until the end of the paragraph on the next page to
+Consider any correct processpthat receives this message. We distinguish
+two cases: (1) Supposeplast trustedqandqts >lastts, wherelasttsde-
+notes the variable ofp. Thenpstarts epoch(q, qts)as required. One of
+two things may happen now. If (1a)pcontinues to trustqforever, thenp
+may not start any further epoch with a different leader according to the al-
+gorithm; hence, the property holds. However, it may be (1b) that ptrusts
+some processr6=qlater, which is a prerequisite for it to start any epoch
+with a leader different fromq. But then,psends a NACKmessage toqat
+least once, according to the revised algorithm. This message causes qto
+increment its variabletsand to broadcast another NEWEPOCHmessage.
+Whenpreceives it, thenpeither trustsqand starts the epoch with leaderq,
+and the property holds; orpsends another NACKmessage toqand the
+NACK/NEWEPOCHexchange withqrepeats. Sinceqtrusts itself forever
+andpeventually trustsqforever, this process may terminate only by p
+starting an epoch with leaderqas required. This ensures that the last epoch
+started byphas leaderq.
+On the other hand (2), processpmay not trustqorqtslasttswhenpde-
+livers the NEWEPOCHmessage with timestampqts. Then it sends a NACK
+message toqand theeventual leadershipproperty follows analogous to
+case (1b) before.
+It remains to show that every process eventually startssomelast epoch. The
+properties of⌦ensure that eventually all correct processes trustqforever;
+after this time, onlyqmay increment itstsvariable and no other process
+broadcasts NEWEPOCHmessages. Consider the last NACKmessage that
+is delivered toq. Then,qbroadcasts a NEWEPOCHmessage with a time-
+stampqts⇤to all processes. Becauseqis correct, all correct processes de-
+liver this message and the epoch with timestampqts⇤is the last epoch that
+every correct process starts.
+Leader driven consensus (uniform)
+Epoch consensusEpoch 
+Change
+BE-broadcastEventual lider
+detector
+startEpoch
+(l,ts)
+abort
+ aborted
+(state) decide
+suspect
+propose
+ decide
+Perfect p2p links
+restore
+Eventual FD
+trust
+instan
+cia
+(state)
+..
+.
+prop
+===== PAGE 72 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+P2
+P1
+P3
+P4
+P5
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 73 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+P2
+P1
+P3
+P4
+P5
+--- textos extraidos de imagens (OCR) ---
+===== OCR page-0074.png =====
+p1
+p4
+p2
+p3
+p5
+P1
+P2
+P3
+P4
+P5
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 74 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+P2
+P1
+P3
+P4
+P5
+P2
+P1
+P3
+P4
+P5
+P2
+P1
+P3
+P4
+P5
+P2
+P1
+P3
+P4
+P5
+P2
+P1
+P3
+P4
+P5
+p1
+p2 p3 p4 p5
+p1
+p2 p3
+p4
+p5
+===== PAGE 75 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+trocade época218 5C o n s e n s u s
+Module 5.3:Interface and properties of epoch-change
+Module:
+Name:EpochChange,instanceec.
+Events:
+Indication:⟨ec,StartEpoch|ts,ℓ⟩:S t a r t st h ee p o c hi d e n t i ﬁ e db yt i m e s t a m pts
+with leaderℓ.
+Properties:
+EC1:Monotonicity:If a correct process starts an epoch(ts,ℓ)and later starts an
+epoch(ts′,ℓ′),t h e nts′>t s.
+EC2:Consistency:If a correct process starts an epoch(ts,ℓ)and another correct
+process starts an epoch(ts′,ℓ′)withts=ts′,t h e nℓ=ℓ′.
+EC3:Eventual leadership:There is a time after which every correct process has
+started some epoch and starts no further epoch, such that the last epoch started at
+every correct process is epoch(ts,ℓ)and processℓis correct.
+Fail-Noisy Algorithm: Leader-Based Epoch-Change.Our implementation of the
+epoch-change abstraction is shown in Algorithm 5.5and called “Leader-Based
+Epoch-Change.” It relies on an eventual leader detectorΩ(Module2.9).
+The epoch-change algorithm is quite simple. Every processpmaintains two time-
+stamps: a timestamplasttsof the last epoch that it started (i.e., for which it triggered
+a⟨StartEpoch⟩event), and the timestamptsof the last epoch that it attempted
+to start with itself as leader (i.e., for which it broadcast a N EWEPOCHmessage,
+as described next). Initially, the process sets tsto its rank. Whenever the leader
+detector subsequently makesptrust itself,paddsNtotsand sends a NEWEPOCH
+message withts.W h e np r o c e s spreceives a NEWEPOCHmessage with a param-
+eternewts>lasttsfrom some processℓandpmost recently trustedℓ,t h e nt h e
+process triggers a⟨StartEpoch⟩event with parametersnewtsandℓ.O t h e r w i s e ,t h e
+process informs the aspiring leaderℓwith a NACKmessage that the new epoch could
+not be started. When a process receives a NACKmessage and still trusts itself, it in-
+crementstsbyNand tries again to start anepoch by sending another NEWEPOCH
+message.
+Correctness.We argue th at Algorith m5.5implements epoch-change withfcrash
+faults forN> f.
+Ap r o c e s splocally maintains the timestamplasttsof the most recently started
+epoch and compares it to the timestamp in every NEWEPOCHmessage. Hence, the
+algorithm ensures thatponly starts further epochs with higher timestamps. This
+establishes themonotonicityproperty of epoch-change.
+For theconsistencyproperty, note that the space of epoch timestamps is parti-
+tioned among theNprocesses because every initializeststo its rank and increments
+it byNwhen it broadcasts a NEWEPOCHmessage. Hence, no two distinct processes
+broadcast a NEWEPOCHmessage with the same timestamp value.
+===== PAGE 76 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+trocade época
+–Ωindicaprocessoa confiar(eventotrust)
+–Se um processopassaa serconfiado, eletentainiciar
+“sua” nova época–estatem um timestamp únicoe 
+eleéo líderda época
+–Processosqueconfiamnestelíder(peloseuΩ) e cuja
+épocapropostatenhatimestamp maior, aceitam-no, 
+istoé, aceitam(entramna) a época. Casocontrário
+negamo líder(época)
+•Garantetimestamps crescentesnasépocas
+–Processoquese consideralídere recebenegativas
+aumentaseutimestamp e tentase imporcomolíder
+===== PAGE 77 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+trocade época
+–… processoquese consideralídere recebe
+negativasaumentaseutimestamp e tentase impor
+comolíder
+•Podegerarduelosentre processosquese considerem
+lideres
+•Épocase instalaentre (sub)conjuntode processosque
+confiamno mesmolíder
+•Subconjuntosde processosemépocascom diferentes
+líderessãopossíveis
+•Podemacontecerdecisõesdivergentesnestesmomentos
+?  O quegarantequeo protocolopreservasafety ?
+===== PAGE 78 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+trocade época
+–… Subconjuntosde processosemépocascom 
+diferenteslíderessãopossíveis
+•Podemacontecerdecisõesdivergentesnestesmomentos
+?  O quegarantequeo protocolopreservasafety ?
+•Decisãoprecisade maioria.   Quaisquerdoislíderes
+precisarãode apoiode algumprocessonaintersecção.  
+Este processoapóiasomenteum líder.
+===== PAGE 79 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+trocade época
+–Assimqueumaépocase instalecom maioriade processos, uma
+decisãoépossível
+•Podemosterprocessosquejádecidiramemumaépoca, e outros que
+nãodecidiram
+–Pelaspropriedadesdo detector Ω
+existiráum momentoemqueosprocessoscorretosconfiarão
+emum mesmoprocessocorretocomolíder–ouseja, existirá
+umaépocaquereunirátodosprocessos
+–Para queelesconvirjamparamesmovalor, o valor decidido
+deveserpropagadode épocaparaépoca
+–Enquantoisso, existea possibilidadede outrasmaiorias, mas 
+nãototalidade, acreditarememum lidere decidirem.  Como o 
+valor da primeiradecisãoépropagadoe quaisquerduas
+maioriastem intersecçãonãovaziao valor decididoéo mesmo
+===== PAGE 80 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono 
+modelofail-noisy
+troca de época
+5.3 Uniform Consensus in the Fail-Noisy Model 219
+Algorithm 5.5:Leader-Based Epoch-Change
+Implements:
+EpochChange,instanceec.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb;
+EventualLeaderDetector,instanceΩ.
+upon event⟨ec,Init⟩do
+trusted:=ℓ0;
+lastts:=0;
+ts:=rank(self);
+upon event⟨Ω,Trust|p⟩do
+trusted:=p;
+ifp=selfthen
+ts:=ts+N;
+trigger⟨beb,Broadcast|[NEWEPOCH,ts]⟩;
+upon event⟨beb,Deliver|ℓ,[NEWEPOCH,newts]⟩do
+ifℓ=trusted∧newts>lasttsthen
+lastts:=newts;
+trigger⟨ec,StartEpoch|newts,ℓ⟩;
+else
+trigger⟨pl,Send|ℓ,[NACK]⟩;
+upon event⟨pl,Deliver|p,[NACK]⟩do
+iftrusted=selfthen
+ts:=ts+N;
+trigger⟨beb,Broadcast|[NEWEPOCH,ts]⟩;
+Theeventual leadershipproperty is based on the properties of the leader-detector
+abstraction. Letqbe the correct process that is eventually trusted by all correct
+processes. At the last time whenΩcauses processqto trust itself,qbroadcasts a
+NEWEPOCHmessage with some timestampqtsthat should cause all processes to
+start an epoch with leaderqand timestampqts.C o n s i d e ra n yc o r r e c tp r o c e s spthat
+receives this message:peither last trustedqandqtsis bigger than its variablelastts
+and, therefore,pstarts epoch(qts, t);o rt h ec o n d i t i o nd o e sn o th o l da n dpsends a
+NACKmessage toq. In the latter case, this message causesqto increment its vari-
+abletsand to broadcast another NEWEPOCHmessage. The properties ofΩensure
+that eventually all correct processes trustqforever, therefore onlyqincrements itsts
+variable and all other processes have stopped broadcasting NEWEPOCHmessages.
+Hence,qeventually broadcasts a NEWEPOCHmessage with a timestamp bigger than
+thelasttsvariable ofp.B e c a u s eptrustsqwhen it receives this message,peventu-
+ally starts some epoch with timestampqts∗and leaderq.A n db e c a u s eqis correct
+and broadcasts the NEWEPOCHmessage with timestampqts∗to all processes, every
+correct process eventually starts this epoch and stops sending NACKmessages.
+2
+Page 219, Algorithm 5.5 and paragraph below (major)
+There was an omission that could cause the algorithm to violate theeventual leader-
+shipproperty. In Algorithm 5.5, change the second event handler, which starts with
+upon eventh⌦,Trust|pidoto this
+upon eventh⌦,Trust|pido
+ifp6=trustedthen
+triggerhpl,Send|trusted,[NACK]i;
+trusted:=p;
+ifp=selfthen
+ts:=ts+N;
+triggerhbeb,Broadcast|[NEWEPOCH,ts]i;
+In the paragraph below Algorithm 5.5, line 5, change the text starting from “Con-
+sider any . . . ” until the end of the paragraph on the next page to
+Consider any correct processpthat receives this message. We distinguish
+two cases: (1) Supposeplast trustedqandqts >lastts, wherelasttsde-
+notes the variable ofp. Thenpstarts epoch(q, qts)as required. One of
+two things may happen now. If (1a)pcontinues to trustqforever, thenp
+may not start any further epoch with a different leader according to the al-
+gorithm; hence, the property holds. However, it may be (1b) that ptrusts
+some processr6=qlater, which is a prerequisite for it to start any epoch
+with a leader different fromq. But then,psends a NACKmessage toqat
+least once, according to the revised algorithm. This message causes qto
+increment its variabletsand to broadcast another NEWEPOCHmessage.
+Whenpreceives it, thenpeither trustsqand starts the epoch with leaderq,
+and the property holds; orpsends another NACKmessage toqand the
+NACK/NEWEPOCHexchange withqrepeats. Sinceqtrusts itself forever
+andpeventually trustsqforever, this process may terminate only by p
+starting an epoch with leaderqas required. This ensures that the last epoch
+started byphas leaderq.
+On the other hand (2), processpmay not trustqorqtslasttswhenpde-
+livers the NEWEPOCHmessage with timestampqts. Then it sends a NACK
+message toqand theeventual leadershipproperty follows analogous to
+case (1b) before.
+It remains to show that every process eventually startssomelast epoch. The
+properties of⌦ensure that eventually all correct processes trustqforever;
+after this time, onlyqmay increment itstsvariable and no other process
+broadcasts NEWEPOCHmessages. Consider the last NACKmessage that
+is delivered toq. Then,qbroadcasts a NEWEPOCHmessage with a time-
+stampqts⇤to all processes. Becauseqis correct, all correct processes de-
+liver this message and the epoch with timestampqts⇤is the last epoch that
+every correct process starts.
+//   ßver errata dos autores
+//          neste evento (aqui já corrigido)
+===== PAGE 81 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+Leader driven consensus (uniform)
+Epoch consensusEpoch 
+Change
+BE-broadcastEventual lider
+detector
+startEpoch
+(l,ts)
+abort
+aborted
+(state) decide
+suspect
+propose
+ decide
+Perfect p2p links
+restore
+Eventual FD
+trust
+instan
+cia
+(state)
+...
+prop
+===== PAGE 82 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+5.3 Uniform Consensus in the Fail-Noisy Model 225
+Algorithm 5.7:Leader-Driven Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+EpochChange,instanceec;
+EpochConsensus (multiple instances).
+upon event⟨uc,Init⟩do
+val:=⊥;
+proposed:= FALSE;decided:= FALSE;
+Obtain the leaderℓ0of the initial epoch with timestamp 0 from epoch-change inst.ec;
+Initialize a new instanceep.0of epoch consensus with timestamp 0,
+leaderℓ0,a n ds t a t e(0,⊥);
+(ets,ℓ):=(0,ℓ0);
+(newts, newℓ):=(0,⊥);
+upon event⟨uc,Propose|v⟩do
+val:=v;
+upon event⟨ec,StartEpoch|newts′,n e wℓ′⟩do
+(newts, newℓ):=(newts′,n e wℓ′);
+trigger⟨ep.ets,Abort⟩;
+upon event⟨ep.ts,Aborted|state⟩such thatts=etsdo
+(ets,ℓ):=(newts, newℓ);
+proposed:= FALSE;
+Initialize a new instanceep.etsof epoch consensus with timestampets,
+leaderℓ,a n ds t a t estate;
+uponℓ=self∧val̸=⊥∧proposed=FALSEdo
+proposed:= TRUE;
+trigger⟨ep.ets,Propose|val⟩;
+upon event⟨ep.ts,Decide|v⟩such thatts=etsdo
+ifdecided=FALSEthen
+decided:= TRUE;
+trigger⟨uc,Decide|v⟩;
+5.3.4 Fail-Noisy Algorithm: Leader-Driven Consensus
+This section introduces our “Leader-Driven Consensus” algorithm, implemented
+from the epoch-change and epoch consensus abstractions. The algorithm provides
+uniform consensus in a fail-noisy model and runs through a sequence of epochs.
+The pseudo code in Algorithm5.7distinguishes the instances of epoch consensus
+by their timestamp.
+Intuitively, the value that is decided by the consensus algorithm is the value that
+isep-decided by one of the underlying epoch consensus instances. The algorithm
+5.3 Uniform Consensus in the Fail-Noisy Model 225
+Algorithm 5.7:Leader-Driven Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+EpochChange,instanceec;
+EpochConsensus (multiple instances).
+upon event⟨uc,Init⟩do
+val:=⊥;
+proposed:= FALSE;decided:= FALSE;
+Obtain the leaderℓ0of the initial epoch with timestamp 0 from epoch-change inst.ec;
+Initialize a new instanceep.0of epoch consensus with timestamp 0,
+leaderℓ0,a n ds t a t e(0,⊥);
+(ets,ℓ):=(0,ℓ0);
+(newts, newℓ):=(0,⊥);
+upon event⟨uc,Propose|v⟩do
+val:=v;
+upon event⟨ec,StartEpoch|newts′,n e wℓ′⟩do
+(newts, newℓ):=(newts′,n e wℓ′);
+trigger⟨ep.ets,Abort⟩;
+upon event⟨ep.ts,Aborted|state⟩such thatts=etsdo
+(ets,ℓ):=(newts, newℓ);
+proposed:= FALSE;
+Initialize a new instanceep.etsof epoch consensus with timestampets,
+leaderℓ,a n ds t a t estate;
+uponℓ=self∧val̸=⊥∧proposed=FALSEdo
+proposed:= TRUE;
+trigger⟨ep.ets,Propose|val⟩;
+upon event⟨ep.ts,Decide|v⟩such thatts=etsdo
+ifdecided=FALSEthen
+decided:= TRUE;
+trigger⟨uc,Decide|v⟩;
+5.3.4 Fail-Noisy Algorithm: Leader-Driven Consensus
+This section introduces our “Leader-Driven Consensus” algorithm, implemented
+from the epoch-change and epoch consensus abstractions. The algorithm provides
+uniform consensus in a fail-noisy model and runs through a sequence of epochs.
+The pseudo code in Algorithm5.7distinguishes the instances of epoch consensus
+by their timestamp.
+Intuitively, the value that is decided by the consensus algorithm is the value that
+isep-decided by one of the underlying epoch consensus instances. The algorithm
+Consensono 
+modelofail-noisy
+===== PAGE 83 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+Leader driven consensus (uniform)
+Epoch consensusEpoch 
+Change
+BE-broadcastEventual lider
+detector
+startEpoch
+(l,ts)
+abort
+aborted
+(state) decide
+suspect
+propose
+ decide
+Perfect p2p links
+restore
+Eventual FD
+trust
+instan
+cia
+(state)
+...
+prop
+===== PAGE 84 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono 
+modelo
+fail-noisy
+consenso 
+de época
+5.3 Uniform Consensus in the Fail-Noisy Model 221
+Module 5.4:Interface and properties of epoch consensus
+Module:
+Name:EpochConsensus,instanceep,w i t ht i m e s t a m ptsand leader processℓ.
+Events:
+Request:⟨ep,Propose|v⟩:P r o p o s e sv a l u evfor epoch consensus. Executed only
+by the leaderℓ.
+Request:⟨ep,Abort⟩:A b o r t se p o c hc o n s e n s u s .
+Indication:⟨ep,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof epoch consensus.
+Indication:⟨ep,Aborted|state⟩:S i g n a l st h a te p o c hc o n s e n s u sh a sc o m p l e t e dt h e
+abort and outputs internal statestate.
+Properties:
+EP1:Va l i d i t y :If a correct processep-decidesv,t h e nvwasep-proposed by the
+leaderℓ′of some epoch consensus with timestampts′≤tsand leaderℓ′.
+EP2:Uniform agreement:No two processesep-decide differently.
+EP3:Integrity:Every correct processep-decides at most once.
+EP4:Lock-in:If a correct process hasep-decidedvin an epoch consensus with
+timestampts′<t s,t h e nn oc o r r e c tp r o c e s sep-decides a value different fromv.
+EP5:Termination:If the leaderℓis correct, hasep-proposed a value, and no cor-
+rect process aborts this epoch consensus, then every correct process eventually
+ep-decides some value.
+EP6:Abort behavior:When a correct process aborts an epoch consensus, it eventu-
+ally will have completed the abort; moreover, a correct process completes an abort
+only if the epoch consensus has been aborted by some correct process.
+from a well-formed sequence of epochs may also skip some values. The “Leader-
+Driven Consensus” algorithm presented in the next section ensures this property for
+all processes. Because there is such a correspondence between epochs and epoch
+consensus instances, we sometimes simply say the “epoch” with timestampetsand
+mean the instance of epoch consensus with timestampets.
+The properties of epoch consensus are closely related to those of uniform consen-
+sus. Itsuniform agreementandintegrityproperties are the same, and thetermination
+condition of epoch consensus is only weakened by assuming the leader is cor-
+rect. Thevalidityproperty extends the possible decision values to those proposed
+in epochs with smaller timestamps, assuming a well-formed sequence of epochs.
+Finally, thelock-inproperty is new and establishes an explicit link on the decision
+values across epochs: if some process has alreadyep-decidedvin an earlier epoch
+of a well-formed sequence then onlyvmay beep-decided during this epoch.
+===== PAGE 85 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+trocade época218 5C o n s e n s u s
+Module 5.3:Interface and properties of epoch-change
+Module:
+Name:EpochChange,instanceec.
+Events:
+Indication:⟨ec,StartEpoch|ts,ℓ⟩:S t a r t st h ee p o c hi d e n t i ﬁ e db yt i m e s t a m pts
+with leaderℓ.
+Properties:
+EC1:Monotonicity:If a correct process starts an epoch(ts,ℓ)and later starts an
+epoch(ts′,ℓ′),t h e nts′>t s.
+EC2:Consistency:If a correct process starts an epoch(ts,ℓ)and another correct
+process starts an epoch(ts′,ℓ′)withts=ts′,t h e nℓ=ℓ′.
+EC3:Eventual leadership:There is a time after which every correct process has
+started some epoch and starts no further epoch, such that the last epoch started at
+every correct process is epoch(ts,ℓ)and processℓis correct.
+Fail-Noisy Algorithm: Leader-Based Epoch-Change.Our implementation of the
+epoch-change abstraction is shown in Algorithm 5.5and called “Leader-Based
+Epoch-Change.” It relies on an eventual leader detectorΩ(Module2.9).
+The epoch-change algorithm is quite simple. Every processpmaintains two time-
+stamps: a timestamplasttsof the last epoch that it started (i.e., for which it triggered
+a⟨StartEpoch⟩event), and the timestamptsof the last epoch that it attempted
+to start with itself as leader (i.e., for which it broadcast a N EWEPOCHmessage,
+as described next). Initially, the process sets tsto its rank. Whenever the leader
+detector subsequently makesptrust itself,paddsNtotsand sends a NEWEPOCH
+message withts.W h e np r o c e s spreceives a NEWEPOCHmessage with a param-
+eternewts>lasttsfrom some processℓandpmost recently trustedℓ,t h e nt h e
+process triggers a⟨StartEpoch⟩event with parametersnewtsandℓ.O t h e r w i s e ,t h e
+process informs the aspiring leaderℓwith a NACKmessage that the new epoch could
+not be started. When a process receives a NACKmessage and still trusts itself, it in-
+crementstsbyNand tries again to start anepoch by sending another NEWEPOCH
+message.
+Correctness.We argue th at Algorith m5.5implements epoch-change withfcrash
+faults forN> f.
+Ap r o c e s splocally maintains the timestamplasttsof the most recently started
+epoch and compares it to the timestamp in every NEWEPOCHmessage. Hence, the
+algorithm ensures thatponly starts further epochs with higher timestamps. This
+establishes themonotonicityproperty of epoch-change.
+For theconsistencyproperty, note that the space of epoch timestamps is parti-
+tioned among theNprocesses because every initializeststo its rank and increments
+it byNwhen it broadcasts a NEWEPOCHmessage. Hence, no two distinct processes
+broadcast a NEWEPOCHmessage with the same timestamp value.
+===== PAGE 86 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+consenso de época
+–Durante uma época um (sub)conjunto de 
+processos que forme uma maioria pode decidir 
+um valor
+–Nas épocas subsequentes, os outros processos 
+terão que convergir para este valor formando uma 
+maioria –como duas maiorias tem um elemento 
+comum, o valor decidido se propaga
+–O protocolo garante que existirão novas épocas 
+até que todos decidam.
+===== PAGE 87 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+consenso de época
+–Similar ao consenso: 
+•processos propõem e podem decidir
+–Cada época tem um timestamp e um lider
+–Mais fácil que consenso pois implementa uma 
+tentativa de atingir consenso
+–Pode não terminar, pode ser abortado se nao 
+decidir ou se próxima época iniciar
+–Somente o lider propõe e decisão deve acontecer 
+somente se lider é correto
+===== PAGE 88 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+–Como um consenso de época pode nao decidir, o 
+algoritmo de mais alto nível executa multiplas 
+épocas em sequencia lógica tal que o consenso 
+nas épocas seguintes dependem das anteriores
+–Processo que se considera lider envia pedido de 
+leitura e cada processo que segue este lider 
+responde
+–Caso exista uma maioria, lider avalia os valores 
+lidos, calcula a decisão e envia uma escrita da 
+mesma
+Consensono modelofail-noisy
+consenso de época
+===== PAGE 89 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+–Write acontece quando um conjunto maioria de 
+processos tem mesmo lider  (detectada maioria)
+–O Write gravao valor nestes processos
+–Se todos estes respondem, broadcast Decided
+–Ponto de não retorno: quando um processo deliver | l, 
+[ WRITE, v]
+grava (valts, val) := (ets, v)
+e manda aceitação
+•Deste momento em diante, todo processo deve 
+< ep, Decide | v > 
+•Razão: formou-se um quórum de processos com mesmo ts, v
+Consensono modelofail-noisy
+consenso de época
+===== PAGE 90 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+–Em todo caso, nem todos processos podem estar 
+envolvidos nesta decisão, pois nem todos estavam 
+seguindo este lider
+–As épocas subsequentes terão os mesmos valores 
+de (valts, val) gravados, devido ao comportamento 
+de abort e aborted
+–Como uma maioria gravou os valores, um novo 
+quórum necessariamente incluirá um destes 
+processos que propagará o valor (valts, val) 
+decidido, assim épocas subsequentes escolhem 
+mesmo valor
+Consensono modelofail-noisy
+consenso de época
+===== PAGE 91 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+–Garantia de que todos decidirão vem de Ω pois existirá 
+um momento em que todos processos confiarão em um 
+lider e o ep.Consensus envolverá todos processos
+–Um mesmo processo participando em épocas 
+subsequentes pode ep.Decide mais de uma vez, com 
+mesmo valor
+–No entanto uc.Decide é único para cada instância de 
+consenso, pelo algoritmo
+Consensono modelofail-noisy
+consenso de época
+===== PAGE 92 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+Leader driven consensus (uniform)
+Epoch consensusEpoch 
+Change
+BE-broadcastEventual lider
+detector
+startEpoch
+(l,ts)
+abort
+aborted
+(state) decide
+suspect
+propose
+ decide
+Perfect p2p links
+restore
+Eventual FD
+trust
+instan
+cia
+(state)
+...
+prop
+===== PAGE 93 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+// valts:  timestamp for val
+Consensono 
+modelofail-noisy
+consenso de época
+v...
+readstatewriteaccept
+ decided
+decide(v)v
+v
+===== PAGE 94 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consenso 
+uniforme
+5.2 Uniform Consensus 211
+pbecausepis correct, every other process remains in roundiuntil it receives the
+DECIDEDmessage frompcontainingv.T h i si sg u a r a n t e e db yt h estrong accuracy
+property of the perfect failure detector. Hence, every process will adoptvin roundi.
+Furthermore, after roundi,a n yo t h e rp r o c e s sd i s r e g a r d sp r o p o s a l sf r o mp r o c e s s e s
+with more important ranks than processpand any other proposal that it may receive
+and adopt is alsov.T h i sm e a n st h a ta l lp r o c e s s e sd e c i d ev.
+Performance.The algorithm requiresNcommunication steps to terminate and
+exchangesO(N)messages in each round. Clearly, the algorithm can be optimized
+to use fewer messages. For example, a process does not need to send a message to
+processes with a more important rank because no highly ranked process even looks
+at a DECIDEDmessage from a process with a less important rank (in this sense, the
+algorithm is reminiscent of some hierarchies among people).
+5.2 Uniform Consensus
+5.2.1 Speciﬁcation
+As with reliable broadcast, we can deﬁne auniform variant of consensus. Uniform
+consensus ensures that no two processes decide different values, whether they are
+correct or not. The uniform speciﬁcation is presented in Module 5.2.I t suniform
+agreementproperty eliminates the restriction to the decisions of the correct pro-
+cesses and requires that every process, whether it later crashes or not, decides the
+same value. All other properties of uniform consensus are the same as in (regular)
+consensus.
+None of the consensus algorithms we presented so far ensure uniform agreement.
+Roughly speaking, this is because some ofthe processes decide too early, without
+making sure that their decision has been seen by enough processes. Should such an
+Module 5.2:Interface and properties of uniform consensus
+Module:
+Name:UniformConsensus,instanceuc.
+Events:
+Request:⟨uc,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨uc,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+UC1–UC3:Same as properties C1–C3 in (regular) consensus (Module5.1).
+UC4:Uniform agreement:No two processes decide differently.5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+===== PAGE 95 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono 
+modelo
+fail-noisy
+consenso 
+de época
+5.3 Uniform Consensus in the Fail-Noisy Model 221
+Module 5.4:Interface and properties of epoch consensus
+Module:
+Name:EpochConsensus,instanceep,w i t ht i m e s t a m ptsand leader processℓ.
+Events:
+Request:⟨ep,Propose|v⟩:P r o p o s e sv a l u evfor epoch consensus. Executed only
+by the leaderℓ.
+Request:⟨ep,Abort⟩:A b o r t se p o c hc o n s e n s u s .
+Indication:⟨ep,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof epoch consensus.
+Indication:⟨ep,Aborted|state⟩:S i g n a l st h a te p o c hc o n s e n s u sh a sc o m p l e t e dt h e
+abort and outputs internal statestate.
+Properties:
+EP1:Va l i d i t y :If a correct processep-decidesv,t h e nvwasep-proposed by the
+leaderℓ′of some epoch consensus with timestampts′≤tsand leaderℓ′.
+EP2:Uniform agreement:No two processesep-decide differently.
+EP3:Integrity:Every correct processep-decides at most once.
+EP4:Lock-in:If a correct process hasep-decidedvin an epoch consensus with
+timestampts′<t s,t h e nn oc o r r e c tp r o c e s sep-decides a value different fromv.
+EP5:Termination:If the leaderℓis correct, hasep-proposed a value, and no cor-
+rect process aborts this epoch consensus, then every correct process eventually
+ep-decides some value.
+EP6:Abort behavior:When a correct process aborts an epoch consensus, it eventu-
+ally will have completed the abort; moreover, a correct process completes an abort
+only if the epoch consensus has been aborted by some correct process.
+from a well-formed sequence of epochs may also skip some values. The “Leader-
+Driven Consensus” algorithm presented in the next section ensures this property for
+all processes. Because there is such a correspondence between epochs and epoch
+consensus instances, we sometimes simply say the “epoch” with timestampetsand
+mean the instance of epoch consensus with timestampets.
+The properties of epoch consensus are closely related to those of uniform consen-
+sus. Itsuniform agreementandintegrityproperties are the same, and thetermination
+condition of epoch consensus is only weakened by assuming the leader is cor-
+rect. Thevalidityproperty extends the possible decision values to those proposed
+in epochs with smaller timestamps, assuming a well-formed sequence of epochs.
+Finally, thelock-inproperty is new and establishes an explicit link on the decision
+values across epochs: if some process has alreadyep-decidedvin an earlier epoch
+of a well-formed sequence then onlyvmay beep-decided during this epoch.
+===== PAGE 96 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+trocade época218 5C o n s e n s u s
+Module 5.3:Interface and properties of epoch-change
+Module:
+Name:EpochChange,instanceec.
+Events:
+Indication:⟨ec,StartEpoch|ts,ℓ⟩:S t a r t st h ee p o c hi d e n t i ﬁ e db yt i m e s t a m pts
+with leaderℓ.
+Properties:
+EC1:Monotonicity:If a correct process starts an epoch(ts,ℓ)and later starts an
+epoch(ts′,ℓ′),t h e nts′>t s.
+EC2:Consistency:If a correct process starts an epoch(ts,ℓ)and another correct
+process starts an epoch(ts′,ℓ′)withts=ts′,t h e nℓ=ℓ′.
+EC3:Eventual leadership:There is a time after which every correct process has
+started some epoch and starts no further epoch, such that the last epoch started at
+every correct process is epoch(ts,ℓ)and processℓis correct.
+Fail-Noisy Algorithm: Leader-Based Epoch-Change.Our implementation of the
+epoch-change abstraction is shown in Algorithm 5.5and called “Leader-Based
+Epoch-Change.” It relies on an eventual leader detectorΩ(Module2.9).
+The epoch-change algorithm is quite simple. Every processpmaintains two time-
+stamps: a timestamplasttsof the last epoch that it started (i.e., for which it triggered
+a⟨StartEpoch⟩event), and the timestamptsof the last epoch that it attempted
+to start with itself as leader (i.e., for which it broadcast a N EWEPOCHmessage,
+as described next). Initially, the process sets tsto its rank. Whenever the leader
+detector subsequently makesptrust itself,paddsNtotsand sends a NEWEPOCH
+message withts.W h e np r o c e s spreceives a NEWEPOCHmessage with a param-
+eternewts>lasttsfrom some processℓandpmost recently trustedℓ,t h e nt h e
+process triggers a⟨StartEpoch⟩event with parametersnewtsandℓ.O t h e r w i s e ,t h e
+process informs the aspiring leaderℓwith a NACKmessage that the new epoch could
+not be started. When a process receives a NACKmessage and still trusts itself, it in-
+crementstsbyNand tries again to start anepoch by sending another NEWEPOCH
+message.
+Correctness.We argue th at Algorith m5.5implements epoch-change withfcrash
+faults forN> f.
+Ap r o c e s splocally maintains the timestamplasttsof the most recently started
+epoch and compares it to the timestamp in every NEWEPOCHmessage. Hence, the
+algorithm ensures thatponly starts further epochs with higher timestamps. This
+establishes themonotonicityproperty of epoch-change.
+For theconsistencyproperty, note that the space of epoch timestamps is parti-
+tioned among theNprocesses because every initializeststo its rank and increments
+it byNwhen it broadcasts a NEWEPOCHmessage. Hence, no two distinct processes
+broadcast a NEWEPOCHmessage with the same timestamp value.
+===== PAGE 97 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+PERGUNTAS
+•Considerandoo comportamentode eventual liderelection  (vejao algoritmo2.8), 
+monteum diagramade tempo com eventosquepossibilitemqueprocessos
+diferentesiniciemépocasdiferentesconformeo algoritmo5.5 –leader-based 
+epoch-change.
+•Se processospodemestaremépocasdiferentes, comoo consensode época
+garanteque2 processosquaisquernãodecidemdiferentementenasépocas?
+•O móduloliderdriven consensus nãotem comunicaçãoremota.   Eleutilizaos
+módulosinferiores(verfigura/definições).   Como o protocologaranteque
+< uc, Decide |v >, no últimoeventodestealgoritmo, fazdecisãouniforme?   
+Note queo epoch consensus utilizabe-broadcast .
+===== PAGE 98 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+PERGUNTAS
+• Considerandoo comportamentode eventual liderelection  (vejao algoritmo2.8), 
+monteum diagramade tempo com eventosquepossibilitemqueprocessosdiferentes
+iniciemépocasdiferentesconformeo algoritmo5.5 –leader-based epoch-change.
+–Intuicao
+• Versubconjuntosde processosse agregandoa diferenteslideres
+• Se processospodemestaremépocasdiferentes, comoo consensode épocagarante
+que2 processosquaisquernãodecidemdiferentementenasépocas?
+–Intuição
+• maioria
+• O móduloliderdriven consensus nãotem comunicaçãoremota.   Eleutilizaosmódulos
+inferiores(verfigura/definições).   Como o protocologaranteque
+< uc, Decide |v >, no últimoeventodestealgoritmo, fazdecisãouniforme?   
+Note queo epoch consensus utilizabe-broadcast . 
+–Intuição
+• Se um processodecide, mesmoqueelefalheseuvalor vaiestaremumadecisãofutura
+• Se um processonãodecidiuainda, ouelevaifalharsemterdecidido, ouelevaidecidircom umamaioria, caindono primeirocaso
+===== PAGE 99 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+Leader driven consensus (uniform)
+Epoch consensusEpoch Change
+Perfect p2p links
+BE-broadcast
+Eventual lider
+detector
+• Monotonicidade, 
+Consistencia,Lidereventual
+• Lidereventual
+• Lock-in, abort
+–Todo algoritmo de consenso 
+para fail-noisy é uniforme
+===== PAGE 100 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono modelofail-noisy
+226 5C o n s e n s u s
+p
+q
+r
+s
+ec−startepoch(6,q)
+Epoch 6 Epoch 11Epoch 8 
+uc−decide(z)
+(6,x)uc−propose(z)
+uc−propose(y)
+uc−propose(x)
+uc−propose(w)
+(8,z)
+(6,x)
+uc−decide(z)
+(8,z)
+(8,z)
+ec−startepoch(11,r)
+ec−startepoch(8,s)
+uc−decide(z)
+Figure 5.3:Sample execution of leader-driven consensus, using an epoch-change
+primitive and multiple epoch consensus instances
+runs through a sequence of epochs, triggered by ⟨StartEpoch⟩events output by
+the epoch-change primitive. These eventsalso specify timestamp and leader of the
+next epoch consensus to start. To switch from one epoch to the next, the algorithm
+aborts the running epoch consensus, obtains its state, and initializes the next epoch
+consensus with the state. Hence, the algorithm invokes a well-formed sequence of
+epoch consensus instances.
+As soon as a process has obtained the proposal value for consensus from the
+application and the process is also the leader of the current epoch, itep-proposes this
+value for epoch consensus. When the current epochep-decides a value, the process
+also decides that value in consensus, but continues to participate in the consensus
+algorithm, to help other processes decide.
+When the epoch-change implementation from Algorithm5.5and the epoch con-
+sensus implementation from Algorithm5.6are used underneath the “Leader-Driven
+Consensus” algorithm, then Algorithm5.6can be simpliﬁed by omitting the READ
+message. This does not change the algorithm because the leader of epoch consen-
+sus broadcasts READimmediately after it has broadcast a N EWEPOCHmessage
+in epoch-change to all processes. Instead, every process may just send the STATE
+message after initializing the epoch consensus instance, in reply to receiving the
+NEWEPOCHmessage.
+Figure5.3shows a sample execution of the “Leader-Driven Consensus” algo-
+rithm with four processes (phas rank 1,qhas rank 2, and so on). Every process
+proposes a different value and then starts epoch 6with leaderq.T h eo p e nc i r c l e
+depicts that processqis the leader and the arrows show that it drives the message
+exchange in the epoch consensus instance, which is implemented by Algorithm5.6.
+Processqwrites its proposalx,b u to n l yp r o c e s srreceives it and sends an ACCEPT
+===== PAGE 101 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged Consensus
+•Fail-recovery
+–Processoscrash e recovery –frequenciaarbitrária
+–Processocorreto: Eventuallyprocessodeixade tercrash e progride
+===== PAGE 102 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged Consensus
+•Especificaçãoderivade 5.2, consensouniforme
+–Relaxaterminação
+–Eliminaintegridade
+•Somenteprocessosquenuncatem crash tem quedecidire 
+um processopodedecidirmultiplasvezes
+–Modificações“inevitáveis”
+===== PAGE 103 =====
+Material baseado no livro e em slides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+Consensus5.1 Regular Consensus 205
+Module 5.1:Interface and properties of (regular) consensus
+Module:
+Name:Consensus,instancec.
+Events:
+Request:⟨c,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨c,Decide|v⟩:O u t p u t sad e c i d e dv a l u evof consensus.
+Properties:
+C1:Termination:Every correct process eventually decides some value.
+C2:Va l i d i t y :If a process decidesv,t h e nvwas proposed by some process.
+C3:Integrity:No process decides twice.
+C4:Agreement:No two correct processes decide differently.
+5.1.2 Fail-Stop Algorithm: Flooding Consensus
+Our ﬁrst implementation of consensus is the “Flooding Consensus” algorithm
+(Algorithm5.1). It uses a perfect failure-detector abstraction and a best-effort broad-
+cast communication abstraction. The basic idea of the algorithm is the following.
+The processes execute sequential rounds. Each process maintains the set of proposed
+values that it has seen; this set initially consists of its own proposal. The process typ-
+ically extends this proposal set when it moves from one round to the next and new
+proposed values are encountered. In each round, every process disseminates its set
+in a PROPOSALmessage to all processes using the best-effort broadcast abstraction.
+In other words, the process ﬂoods the system with all proposals it has seen in previ-
+ous rounds. When a process receives a proposal set from another process, it merges
+this set with its own. In each round, the process computes the union of all proposal
+sets that it received so far.
+Ap r o c e s sd e c i d e sw h e ni th a sr e a c h e dar o u n dd u r i n gw h i c hi th a sg a t h e r e da l l
+proposals that will ever possibly be seen by any correct process. At the end of this
+round, the process decides a speciﬁc value in its proposal set.
+We explain n ow wh en a round termin ates and a process moves to th e n ex t round,
+as the round structure of the algorithm is not immediately visible in the pseudo
+code of Algorithm5.1.E v e r yPROPOSALmessage is tagged with the round number
+in which the message was broadcast. A round terminates at a processpwhenphas
+received a message from every process that has not been detected to have crashed by
+pin that round. That is, a process does not leave a round unless it receives messages,
+tagged with the number of the round, from all processes that have not been detected
+to have crashed. To this end, the process collects the set of processes from which it
+has received a message in roundrin variablereceivedfrom[r].
+===== PAGE 104 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged Consensus5.4 Logged Consensus 229
+Module 5.5:Interface and properties of logged uniform consensus
+Module:
+Name:LoggedUniformConsensus,instanceluc.
+Events:
+Request:⟨luc,Propose|v⟩:P r o p o s e sv a l u evfor consensus.
+Indication:⟨luc,Decide|decision⟩:N o t i ﬁ e st h eu p p e rl a y e rt h a tv a r i a b l edecision
+in stable storage contains the decided value of consensus.
+Properties:
+LUC1:Termination:Every correct process that never crashes eventually log-
+decides some value.
+LUC2:Va l i d i t y :If a process log-decidesv,t h e nvwas proposed by some process.
+LUC3:Uniform agreement:No two processes log-decide differently.
+retrieve the output. We adopt the same mechanism for the logged uniform con-
+sensus abstraction and for the other primitives in this section. Hence, the event
+⟨Decide|decision⟩in Module5.5only gives the name of the logging variable
+decisionin stable storage. The module logs the decided value in decision,f r o m
+which the higher layer must retrieve it. We say that the logged primitivelog-decides
+the value stored indecisionwhen the event⟨Decide|decision⟩occurs.
+For tolerating crashes with subsequent recovery, a higher-level module may pro-
+pose the same value multiple times in logged uniform consensus and may also
+log-decide multiple times. It is assumed that the higher-level module proposes the
+same value again when it recovers from a crash and the logged uniform consen-
+sus abstraction has not log-decided. This ensures that the consensus abstraction
+eventually terminatesand log-decides a value.
+In order to adapt Algorithm5.7for the fail-recovery model, we need to provide
+al o g g e de p o c h - c h a n g ea b s t r a c t i o na n dalogged epoch consensus abstraction that
+work for crash-recovery process abstractions.
+5.4.2 Logged Epoch-Change
+Speciﬁcation.Thelogged epoch-changeabstraction is almost the same as its
+counterpart with crash-stop processes. The only difference concerns the liveness
+condition, which strengthens some requirements from merely correct processes to
+processes that never crash. In particular, theeventual leadershipproperty of logged
+epoch-change states that the processℓ,w h i c hi st h el e a d e ro ft h el a s te p o c hs t a r t e d
+at every correct process, is not only correct but actually never crashes.
+Moreover, thelogged epoch-changeabstraction writestimestamp and leader of
+the next epoch to start into variables starttsandstartℓin stable storage. This is
+===== PAGE 105 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged Epoch Change230 5C o n s e n s u s
+Module 5.6:Interface and properties of logged epoch-change
+Module:
+Name:LoggedEpochChange,instancelec.
+Events:
+Indication:⟨lec,StartEpoch|startts,startℓ⟩:N o t i ﬁ e st h eu p p e rl a y e rt h a tv a r i -
+ablesstarttsandstartℓin stable storage contain the timestamp and leader of the
+next epoch to start.
+Properties:
+LEC1–LEC2:Same as properties EC1–EC2 in epoch-change adapted for log-
+starting epochs.
+LEC3:Eventual leadership:There is a time after which every correct process has
+log-started some epoch and log-starts no further epoch, such that the last epoch
+log-started at every correct process is epoch(ts,ℓ)and processℓnever crashes.
+similar to the delivery mechanism of logged broadcast abstractions. To highlight this
+difference to epoch-change with crashf a u l t s ,w es a yt h a tt h ea b s t r a c t i o nlog-starts
+the given epoch when this happens. The speciﬁcation is shown in Module5.6.
+Fail-Recovery Algorithm: Logged Leader-Based Epoch-Change.An implemen-
+tation of logged epoch-change is shown in Algorithm5.8,c a l l e d“ L o g g e dL e a d e r -
+Based Epoch-Change.” It is a direct descendant of Algorithm5.5and uses stubborn
+links and stubborn broadcast instead of perfect links and best-effort broadcast. The
+timestamp and the leader of the last log-started epoch are logged.
+Correctness.Themonotonicityandconsistencyproperties are satisﬁed in the same
+way as for the original “Leader-Based Epoch-Change” algorithm. In addition, the
+value ofstarttsis logged whenever it changes.
+Theeventual leadershipproperty is satisﬁed directly because the eventual leader
+processℓprocess must be one thatnevercrashes. Therefore, the algorithm always
+terminates at every process after processℓreceives the last⟨Trust|ℓ⟩fromΩ.
+Performance.The algorithm incurs one communication step andO(N)messages
+wheneverΩselects a new leader. It writes to stable storage once for every epoch
+started.
+5.4.3 Logged Epoch Consensus
+Speciﬁcation.Thelogged epoch consensusabstraction plays the same role as the
+epoch consensus primitive in the consensus algorithm. The only change for the
+logged variant consists in logging the decision value, which is output after reach-
+ing consensus. The⟨Decide|epochdecision⟩event speciﬁes the name of a variable
+epochdecisionin stable storage, where the decision value is logged. When this event
+occurs, we say the abstractionlog-decides.I nc a s et h a tap r o c e s sc r a s h e sb e f o r e
+===== PAGE 106 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged 
+Epoch 
+Change
+5.4 Logged Consensus 231
+Algorithm 5.8:Logged Leader-Based Epoch-Change
+Implements:
+LoggedEpochChange,instancelec.
+Uses:
+StubbornPointToPointLinks,instancesl;
+StubbornBestEffortBroadcast,instancesbeb;
+EventualLeaderDetector,instanceΩ.
+upon event⟨lec,Init⟩do
+trusted:=ℓ0;
+(startts,startℓ):=(0,ℓ0);
+ts:=rank(self)−N;
+upon event⟨lec,Recovery⟩do
+retrieve(startts);
+upon event⟨Ω,Trust|p⟩do
+trusted:=p;
+ifp=selfthen
+ts:=ts+N;
+trigger⟨sbeb,Broadcast|[NEWEPOCH,ts]⟩;
+upon event⟨sbeb,Deliver|ℓ,[NEWEPOCH,newts]⟩do
+ifℓ=trusted∧newts>starttsthen
+(startts,startℓ):=(newts,ℓ);
+store(startts,startℓ);
+trigger⟨lec,StartEpoch|startts,startℓ⟩;
+else
+trigger⟨sl,Send|ℓ,[NACK,newts]⟩;
+upon event⟨sl,Deliver|p,[NACK,nts]⟩such thatnts=tsdo
+iftrusted=selfthen
+ts:=ts+N;
+trigger⟨sbeb,Broadcast|[NEWEPOCH,ts]⟩;
+handling the event, the process may retrieve the epoch’s decision value from stable
+storage upon recovery.
+The logged epoch consensus terminates either because it decides or because it is
+aborted. Although the decided value is returned through a logged variable as des-
+cribed, the local state output by an aborted instance is returned through an ordinary
+event⟨Aborted|state⟩.T h i se v e n tm a yb el o s ti ft h ep r o c e s sc r a s h e sb e f o r et h e
+higher layer records it, but it does no harmb e c a u s et h el a y e ra b o v ec a ns i m p l ya b o r t
+the logged epoch consensus instance again.
+Compared to the epoch consensus abstraction with crash-stop processes, the
+logged epoch consensus abstraction drops theintegrityproperty and reformulates
+theterminationproperty such that every correct process eventually log-decides a
+value. The detailed speciﬁcation is shown in Module5.7.
+===== PAGE 107 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensono 
+modelofail-noisy
+troca de época
+5.3 Uniform Consensus in the Fail-Noisy Model 219
+Algorithm 5.5:Leader-Based Epoch-Change
+Implements:
+EpochChange,instanceec.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb;
+EventualLeaderDetector,instanceΩ.
+upon event⟨ec,Init⟩do
+trusted:=ℓ0;
+lastts:=0;
+ts:=rank(self);
+upon event⟨Ω,Trust|p⟩do
+trusted:=p;
+ifp=selfthen
+ts:=ts+N;
+trigger⟨beb,Broadcast|[NEWEPOCH,ts]⟩;
+upon event⟨beb,Deliver|ℓ,[NEWEPOCH,newts]⟩do
+ifℓ=trusted∧newts>lasttsthen
+lastts:=newts;
+trigger⟨ec,StartEpoch|newts,ℓ⟩;
+else
+trigger⟨pl,Send|ℓ,[NACK]⟩;
+upon event⟨pl,Deliver|p,[NACK]⟩do
+iftrusted=selfthen
+ts:=ts+N;
+trigger⟨beb,Broadcast|[NEWEPOCH,ts]⟩;
+Theeventual leadershipproperty is based on the properties of the leader-detector
+abstraction. Letqbe the correct process that is eventually trusted by all correct
+processes. At the last time whenΩcauses processqto trust itself,qbroadcasts a
+NEWEPOCHmessage with some timestampqtsthat should cause all processes to
+start an epoch with leaderqand timestampqts.C o n s i d e ra n yc o r r e c tp r o c e s spthat
+receives this message:peither last trustedqandqtsis bigger than its variablelastts
+and, therefore,pstarts epoch(qts, t);o rt h ec o n d i t i o nd o e sn o th o l da n dpsends a
+NACKmessage toq. In the latter case, this message causesqto increment its vari-
+abletsand to broadcast another NEWEPOCHmessage. The properties ofΩensure
+that eventually all correct processes trustqforever, therefore onlyqincrements itsts
+variable and all other processes have stopped broadcasting NEWEPOCHmessages.
+Hence,qeventually broadcasts a NEWEPOCHmessage with a timestamp bigger than
+thelasttsvariable ofp.B e c a u s eptrustsqwhen it receives this message,peventu-
+ally starts some epoch with timestampqts∗and leaderq.A n db e c a u s eqis correct
+and broadcasts the NEWEPOCHmessage with timestampqts∗to all processes, every
+correct process eventually starts this epoch and stops sending NACKmessages.
+2
+Page 219, Algorithm 5.5 and paragraph below (major)
+There was an omission that could cause the algorithm to violate theeventual leader-
+shipproperty. In Algorithm 5.5, change the second event handler, which starts with
+upon eventh⌦,Trust|pidoto this
+upon eventh⌦,Trust|pido
+ifp6=trustedthen
+triggerhpl,Send|trusted,[NACK]i;
+trusted:=p;
+ifp=selfthen
+ts:=ts+N;
+triggerhbeb,Broadcast|[NEWEPOCH,ts]i;
+In the paragraph below Algorithm 5.5, line 5, change the text starting from “Con-
+sider any . . . ” until the end of the paragraph on the next page to
+Consider any correct processpthat receives this message. We distinguish
+two cases: (1) Supposeplast trustedqandqts >lastts, wherelasttsde-
+notes the variable ofp. Thenpstarts epoch(q, qts)as required. One of
+two things may happen now. If (1a)pcontinues to trustqforever, thenp
+may not start any further epoch with a different leader according to the al-
+gorithm; hence, the property holds. However, it may be (1b) that ptrusts
+some processr6=qlater, which is a prerequisite for it to start any epoch
+with a leader different fromq. But then,psends a NACKmessage toqat
+least once, according to the revised algorithm. This message causes qto
+increment its variabletsand to broadcast another NEWEPOCHmessage.
+Whenpreceives it, thenpeither trustsqand starts the epoch with leaderq,
+and the property holds; orpsends another NACKmessage toqand the
+NACK/NEWEPOCHexchange withqrepeats. Sinceqtrusts itself forever
+andpeventually trustsqforever, this process may terminate only by p
+starting an epoch with leaderqas required. This ensures that the last epoch
+started byphas leaderq.
+On the other hand (2), processpmay not trustqorqtslasttswhenpde-
+livers the NEWEPOCHmessage with timestampqts. Then it sends a NACK
+message toqand theeventual leadershipproperty follows analogous to
+case (1b) before.
+It remains to show that every process eventually startssomelast epoch. The
+properties of⌦ensure that eventually all correct processes trustqforever;
+after this time, onlyqmay increment itstsvariable and no other process
+broadcasts NEWEPOCHmessages. Consider the last NACKmessage that
+is delivered toq. Then,qbroadcasts a NEWEPOCHmessage with a time-
+stampqts⇤to all processes. Becauseqis correct, all correct processes de-
+liver this message and the epoch with timestampqts⇤is the last epoch that
+every correct process starts.
+===== PAGE 108 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged Epoch  Consensus232 5C o n s e n s u s
+Module 5.7:Interface and properties of logged epoch consensus
+Module:
+Name:LoggedEpochConsensus,instancelep,w i t ht i m e s t a m ptsand leader pro-
+cessℓ.
+Events:
+Request:⟨lep,Propose|v⟩:P r o p o s e sv a l u evfor logged epoch consensus.
+Executed only by the leaderℓ.
+Request:⟨lep,Abort⟩:A b o r t sl o g g e de p o c hc o n s e n s u s .
+Indication:⟨lep,Decide|epochdecision⟩Notiﬁes the upper layer that the vari-
+ableepochdecisionin stable storage contains the decided value of logged epoch
+consensus.
+Indication:⟨lep,Aborted|state⟩:S i g n a l st h a tl o g g e de p o c hc o n s e n s u sh a s
+completed the abort and outputs internal statestate.
+Properties:
+LEP1–LEP4:Same as thevalidity(EP1),uniform agreement(EP2),lock-in(EP4),
+andabort behavior(EP6) properties in epoch consensus (Module5.4), adapted for
+log-deciding.
+LEP5:Termination:If the leaderℓnever crashes, has proposed a value, and no cor-
+rect process aborts this logged epoch consensus instance, then every correct process
+eventually log-decides some value in this instance.
+Fail-Recovery Algorithm: Logged Read/Write Epoch Consensus. We present
+an implementation of the logged epoch consensus abstraction in Algorithm 5.9,
+called “Logged Read/Write Epoch Consensus.” It results from adapting Algo-
+rithm5.6from a fail-silent model to a fail-recovery model and also assumes a
+majority of correct processes. Remember, however, that the notion of correct pro-
+cesses is different in a fail-recovery model: a process is said to be correct in this case
+if eventually it is permanently up.
+Correctness.The main difference between Algorithm5.9and Algorithm5.6con-
+sists in using stubborn point-to-point links and stubborn best-effort broadcast
+abstractions. The timestamp/value pair maintained by the algorithm is logged and
+restored after recovery. Local variables used only by the leader are not logged,
+because theterminationproperty of logged epoch consensus assumes that the leader
+does not crash. All remaining properties are the same as for the underlying algorithm
+in the fail-silent model.
+Performance.The “Logged Read/Write Epoch Consensus” algorithm involves at
+most ﬁve communication steps andO(N)messages until every process terminates
+and decides. Every process writes twice to stable storage.
+===== PAGE 109 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged  Epoch 
+Consensus
+5.4 Logged Consensus 233
+Algorithm 5.9:Logged Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instancelep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+StubbornPointToPointLinks,instancesl;
+StubbornBestEffortBroadcast,instancesbeb;
+upon event⟨lep,Init|state⟩do
+(valts,val):=state;store(valts,val);
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨lep,Recovery⟩do
+retrieve(valts,val);
+upon event⟨lep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨sbeb,Broadcast|[READ]⟩;
+upon event⟨sbeb,Deliver|ℓ,[READ]⟩do
+trigger⟨sl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨sl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨sbeb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);store(valts,val);
+trigger⟨sl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨sl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨sbeb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[DECIDED,v]⟩do
+epochdecision:=v;store(epochdecision);
+trigger⟨lep,Decide|epochdecision⟩;
+upon event⟨lep,Abort⟩do
+trigger⟨lep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.4 Logged Consensus 233
+Algorithm 5.9:Logged Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instancelep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+StubbornPointToPointLinks,instancesl;
+StubbornBestEffortBroadcast,instancesbeb;
+upon event⟨lep,Init|state⟩do
+(valts,val):=state;store(valts,val);
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨lep,Recovery⟩do
+retrieve(valts,val);
+upon event⟨lep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨sbeb,Broadcast|[READ]⟩;
+upon event⟨sbeb,Deliver|ℓ,[READ]⟩do
+trigger⟨sl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨sl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨sbeb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);store(valts,val);
+trigger⟨sl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨sl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨sbeb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[DECIDED,v]⟩do
+epochdecision:=v;store(epochdecision);
+trigger⟨lep,Decide|epochdecision⟩;
+upon event⟨lep,Abort⟩do
+trigger⟨lep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.4 Logged Consensus 233
+Algorithm 5.9:Logged Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instancelep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+StubbornPointToPointLinks,instancesl;
+StubbornBestEffortBroadcast,instancesbeb;
+upon event⟨lep,Init|state⟩do
+(valts,val):=state;store(valts,val);
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨lep,Recovery⟩do
+retrieve(valts,val);
+upon event⟨lep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨sbeb,Broadcast|[READ]⟩;
+upon event⟨sbeb,Deliver|ℓ,[READ]⟩do
+trigger⟨sl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨sl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨sbeb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);store(valts,val);
+trigger⟨sl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨sl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨sbeb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[DECIDED,v]⟩do
+epochdecision:=v;store(epochdecision);
+trigger⟨lep,Decide|epochdecision⟩;
+upon event⟨lep,Abort⟩do
+trigger⟨lep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.4 Logged Consensus 233
+Algorithm 5.9:Logged Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instancelep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+StubbornPointToPointLinks,instancesl;
+StubbornBestEffortBroadcast,instancesbeb;
+upon event⟨lep,Init|state⟩do
+(valts,val):=state;store(valts,val);
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨lep,Recovery⟩do
+retrieve(valts,val);
+upon event⟨lep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨sbeb,Broadcast|[READ]⟩;
+upon event⟨sbeb,Deliver|ℓ,[READ]⟩do
+trigger⟨sl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨sl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨sbeb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);store(valts,val);
+trigger⟨sl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨sl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨sbeb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨sbeb,Deliver|ℓ,[DECIDED,v]⟩do
+epochdecision:=v;store(epochdecision);
+trigger⟨lep,Decide|epochdecision⟩;
+upon event⟨lep,Abort⟩do
+trigger⟨lep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+===== PAGE 110 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+5.3 Uniform Consensus in the Fail-Noisy Model 223
+Algorithm 5.6:Read/Write Epoch Consensus
+Implements:
+EpochConsensus,instanceep,w i t ht i m e s t a m petsand leaderℓ.
+Uses:
+PerfectPointToPointLinks,instancepl;
+BestEffortBroadcast,instancebeb.
+upon event⟨ep,Init|state⟩do
+(valts,val):=state;
+tmpval:=⊥;
+states:=[⊥]N;
+accepted:=0;
+upon event⟨ep,Propose|v⟩do // only leaderℓ
+tmpval:=v;
+trigger⟨beb,Broadcast|[READ]⟩;
+upon event⟨beb,Deliver|ℓ,[READ]⟩do
+trigger⟨pl,Send|ℓ,[STATE,valts,val]⟩;
+upon event⟨pl,Deliver|q,[STATE,ts, v]⟩do // only leaderℓ
+states[q]:=(ts, v);
+upon#(states)>N /2do // only leaderℓ
+(ts, v):=highest(states);
+ifv̸=⊥then
+tmpval:=v;
+states:=[⊥]N;
+trigger⟨beb,Broadcast|[WRITE,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[WRITE,v]⟩do
+(valts,val):=(ets, v);
+trigger⟨pl,Send|ℓ,[ACCEPT]⟩;
+upon event⟨pl,Deliver|q,[ACCEPT]⟩do // only leaderℓ
+accepted:=accepted+1;
+uponaccepted>N /2do // only leaderℓ
+accepted:=0;
+trigger⟨beb,Broadcast|[DECIDED,tmpval]⟩;
+upon event⟨beb,Deliver|ℓ,[DECIDED,v]⟩do
+trigger⟨ep,Decide|v⟩;
+upon event⟨ep,Abort⟩do
+trigger⟨ep,Aborted|(valts,val)⟩;
+halt;/ / s t o p o p e r a t i n g w h e n a b o r t e d
+// valts:  timestamp for val
+Consensono 
+modelofail-noisy
+consenso de época
+===== PAGE 111 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Logged Lider Driven Consensus234 5C o n s e n s u s
+Algorithm 5.10:Logged Leader-Driven Consensus (part 1)
+Implements:
+LoggedUniformConsensus,instanceluc.
+Uses:
+LoggedEpochChange,instancelec;
+LoggedEpochConsensus (multiple instances).
+upon event⟨luc,Init⟩do
+val:=⊥;decision:=⊥;
+aborted:= FALSE;proposed:= FALSE;
+Obtain the initial leaderℓ0from the logged epoch-change instancelec;
+Initialize a new instancelep.0of logged epoch consensus with timestamp0,
+leaderℓ0,a n ds t a t e(0,⊥);
+(ets,ℓ):=(0,ℓ0);
+store(ets,ℓ,decision);
+upon event⟨luc,Recovery⟩do
+retrieve(ets,ℓ,decision);
+retrieve(startts,startℓ)of instancelec;
+(newts, newℓ):=(startts,startℓ);
+retrieve(epochdecision)of instancelep.ets;
+ifepochdecision̸=⊥∧decision=⊥then
+decision:=epochdecision;store(decision);
+trigger⟨luc,Decide|decision⟩;
+aborted:= FALSE;
+upon event⟨luc,Propose|v⟩do
+val:=v;
+5.4.4 Fail-Recovery Algorithm: Logged Leader-Driven Consensus
+Algorithm5.10–5.11,c a l l e d“ L o g g e dL e a d e r - D r i v e nC o n s e n s u s , ”s h o w sh o wt h e
+basic “Leader-Driven Consensus” algorithm is adapted for the fail-recovery model.
+The principal change from “Leader-Driven Consensus” (Algorithm 5.7)l i e si n
+logging the current epoch timestamp/leader pair and the decision value.
+As the underlying logged epoch-changeand logged epoch consensus abstractions
+may deliver their outputs through variables logged in stable storage, the delivery
+variables must also be retrieved when the process recovers from a crash. When
+these values indicate that the underlying module delivered some output before the
+crash (by log-starting a new epoch or by log-deciding), then the algorithm takes the
+appropriate steps.
+Correctness.The extensions in Algorithm5.10–5.11with respect to Algorithm5.7
+make it possible for a process to resume its operation after a crash. All its other
+properties are the same as for the “Leader-Drive Consensus” algorithm.
+The algorithm is prepared to resume in two ways: in case it has missed a
+⟨StartEpoch⟩event from the epoch-change primitive or when it missed a
+5.5 Randomized Consensus 235
+Algorithm 5.11:Logged Leader-Driven Consensus (part 2)
+upon event⟨lec,StartEpoch|startts,startℓ⟩do
+retrieve(startts,startℓ)of instancelec;
+(newts, newℓ):=(startts,startℓ);
+upon(ets,ℓ)̸=(newts, newℓ)∧aborted=FALSEdo
+aborted=TRUE;
+trigger⟨lep.ets,Abort⟩;
+upon event⟨lep.ts,Aborted|state⟩such thatts=etsdo
+(ets,ℓ):=(newts,newℓ);store(ets,ℓ);
+aborted=FALSE;proposed:= FALSE;
+Initialize a new instancelep.etsof logged epoch consensus with timestampets,
+leaderℓ,a n ds t a t estate;
+uponℓ=self∧val̸=⊥∧proposed=FALSEdo
+proposed:= TRUE;
+trigger⟨lep.ets,Propose|val⟩;
+upon event⟨lep.ts,Decide|epochdecision⟩such thatts=etsdo
+retrieve(epochdecision)of instancelep.ets;
+ifdecision=⊥then
+decision:=epochdecision;store(decision);
+trigger⟨luc,Decide|decision⟩;
+⟨Decide⟩event from an epoch consensus instance. Upon recovery, a process retri-
+eves from stable storage the data that it could have missed in these events, which
+has been logged by the underlying primitives. The algorithm logs also its own state,
+consisting of the timestamp/leader pair of the current epoch plus the decision value,
+and retrieves it during recovery. After restoring the internal state, the algorithm
+examines if some conditions on its state have changed and proceeds to operate as it
+normally would. This shows that a correct process eventually decides, as required
+by theterminationproperty.
+Performance.The “Logged Leader-Driven Consensus” algorithm does not directly
+involve any communication. It writes to stable storage once for every new epoch
+that it starts and reads from stable storage when recovering from a crash.
+5.5 Randomized Consensus
+In this section, we show how to exploit randomization for solving a probabilistic
+variant of consensus in the fail-silent model, without resorting to a failure detector.
+Randomization is interesting because any algorithm for consensus must either rely
+on a failure-detector abstraction (i.e., use a fail-stop or a fail-noisy model) or it
+must be probabilistic. This follows because one can show that any deterministic
+consensus algorithm in a fail-silent model has executions that do not terminate, even
+5.5 Randomized Consensus 235
+Algorithm 5.11:Logged Leader-Driven Consensus (part 2)
+upon event⟨lec,StartEpoch|startts,startℓ⟩do
+retrieve(startts,startℓ)of instancelec;
+(newts, newℓ):=(startts,startℓ);
+upon(ets,ℓ)̸=(newts, newℓ)∧aborted=FALSEdo
+aborted=TRUE;
+trigger⟨lep.ets,Abort⟩;
+upon event⟨lep.ts,Aborted|state⟩such thatts=etsdo
+(ets,ℓ):=(newts,newℓ);store(ets,ℓ);
+aborted=FALSE;proposed:= FALSE;
+Initialize a new instancelep.etsof logged epoch consensus with timestampets,
+leaderℓ,a n ds t a t estate;
+uponℓ=self∧val̸=⊥∧proposed=FALSEdo
+proposed:= TRUE;
+trigger⟨lep.ets,Propose|val⟩;
+upon event⟨lep.ts,Decide|epochdecision⟩such thatts=etsdo
+retrieve(epochdecision)of instancelep.ets;
+ifdecision=⊥then
+decision:=epochdecision;store(decision);
+trigger⟨luc,Decide|decision⟩;
+⟨Decide⟩event from an epoch consensus instance. Upon recovery, a process retri-
+eves from stable storage the data that it could have missed in these events, which
+has been logged by the underlying primitives. The algorithm logs also its own state,
+consisting of the timestamp/leader pair of the current epoch plus the decision value,
+and retrieves it during recovery. After restoring the internal state, the algorithm
+examines if some conditions on its state have changed and proceeds to operate as it
+normally would. This shows that a correct process eventually decides, as required
+by theterminationproperty.
+Performance.The “Logged Leader-Driven Consensus” algorithm does not directly
+involve any communication. It writes to stable storage once for every new epoch
+that it starts and reads from stable storage when recovering from a crash.
+5.5 Randomized Consensus
+In this section, we show how to exploit randomization for solving a probabilistic
+variant of consensus in the fail-silent model, without resorting to a failure detector.
+Randomization is interesting because any algorithm for consensus must either rely
+on a failure-detector abstraction (i.e., use a fail-stop or a fail-noisy model) or it
+must be probabilistic. This follows because one can show that any deterministic
+consensus algorithm in a fail-silent model has executions that do not terminate, even
+===== PAGE 112 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+5.3 Uniform Consensus in the Fail-Noisy Model 225
+Algorithm 5.7:Leader-Driven Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+EpochChange,instanceec;
+EpochConsensus (multiple instances).
+upon event⟨uc,Init⟩do
+val:=⊥;
+proposed:= FALSE;decided:= FALSE;
+Obtain the leaderℓ0of the initial epoch with timestamp 0 from epoch-change inst.ec;
+Initialize a new instanceep.0of epoch consensus with timestamp 0,
+leaderℓ0,a n ds t a t e(0,⊥);
+(ets,ℓ):=(0,ℓ0);
+(newts, newℓ):=(0,⊥);
+upon event⟨uc,Propose|v⟩do
+val:=v;
+upon event⟨ec,StartEpoch|newts′,n e wℓ′⟩do
+(newts, newℓ):=(newts′,n e wℓ′);
+trigger⟨ep.ets,Abort⟩;
+upon event⟨ep.ts,Aborted|state⟩such thatts=etsdo
+(ets,ℓ):=(newts, newℓ);
+proposed:= FALSE;
+Initialize a new instanceep.etsof epoch consensus with timestampets,
+leaderℓ,a n ds t a t estate;
+uponℓ=self∧val̸=⊥∧proposed=FALSEdo
+proposed:= TRUE;
+trigger⟨ep.ets,Propose|val⟩;
+upon event⟨ep.ts,Decide|v⟩such thatts=etsdo
+ifdecided=FALSEthen
+decided:= TRUE;
+trigger⟨uc,Decide|v⟩;
+5.3.4 Fail-Noisy Algorithm: Leader-Driven Consensus
+This section introduces our “Leader-Driven Consensus” algorithm, implemented
+from the epoch-change and epoch consensus abstractions. The algorithm provides
+uniform consensus in a fail-noisy model and runs through a sequence of epochs.
+The pseudo code in Algorithm5.7distinguishes the instances of epoch consensus
+by their timestamp.
+Intuitively, the value that is decided by the consensus algorithm is the value that
+isep-decided by one of the underlying epoch consensus instances. The algorithm
+5.3 Uniform Consensus in the Fail-Noisy Model 225
+Algorithm 5.7:Leader-Driven Consensus
+Implements:
+UniformConsensus,instanceuc.
+Uses:
+EpochChange,instanceec;
+EpochConsensus (multiple instances).
+upon event⟨uc,Init⟩do
+val:=⊥;
+proposed:= FALSE;decided:= FALSE;
+Obtain the leaderℓ0of the initial epoch with timestamp 0 from epoch-change inst.ec;
+Initialize a new instanceep.0of epoch consensus with timestamp 0,
+leaderℓ0,a n ds t a t e(0,⊥);
+(ets,ℓ):=(0,ℓ0);
+(newts, newℓ):=(0,⊥);
+upon event⟨uc,Propose|v⟩do
+val:=v;
+upon event⟨ec,StartEpoch|newts′,n e wℓ′⟩do
+(newts, newℓ):=(newts′,n e wℓ′);
+trigger⟨ep.ets,Abort⟩;
+upon event⟨ep.ts,Aborted|state⟩such thatts=etsdo
+(ets,ℓ):=(newts, newℓ);
+proposed:= FALSE;
+Initialize a new instanceep.etsof epoch consensus with timestampets,
+leaderℓ,a n ds t a t estate;
+uponℓ=self∧val̸=⊥∧proposed=FALSEdo
+proposed:= TRUE;
+trigger⟨ep.ets,Propose|val⟩;
+upon event⟨ep.ts,Decide|v⟩such thatts=etsdo
+ifdecided=FALSEthen
+decided:= TRUE;
+trigger⟨uc,Decide|v⟩;
+5.3.4 Fail-Noisy Algorithm: Leader-Driven Consensus
+This section introduces our “Leader-Driven Consensus” algorithm, implemented
+from the epoch-change and epoch consensus abstractions. The algorithm provides
+uniform consensus in a fail-noisy model and runs through a sequence of epochs.
+The pseudo code in Algorithm5.7distinguishes the instances of epoch consensus
+by their timestamp.
+Intuitively, the value that is decided by the consensus algorithm is the value that
+isep-decided by one of the underlying epoch consensus instances. The algorithm
+Consensono 
+modelofail-noisy
+===== PAGE 113 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+serviço 
+(banco)
+cliente
+serviço 
+(banco)
+replica
+acceptors
+acceptors
+acceptors
+serviço 
+(banco)
+--- textos extraidos de imagens (OCR) ---
+cliente
+serviço
+(banco)
+acceptors
+serviço
+(banco)
+acceptors
+serviço
+(banco)
+replica
+acceptors
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 114 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+def 
+perform(self, 
+cmd):
+for s in range(1, self.slot_out):
+if self.decisions[s] == cmd:
+self.slot_out += 1
+return
+if isinstance(cmd, ReconfigCommand):
+self.slot_out += 1
+return
+print self.id, ": perform",self.slot_out, ":", cmd   --àexecutar cmd no banco desta replica
+self.slot_out += 1

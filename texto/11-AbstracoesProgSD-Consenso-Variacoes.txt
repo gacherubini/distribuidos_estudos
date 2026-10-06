@@ -1,0 +1,955 @@
+===== PAGE 1 =====
+AbstraçõesparaProgramaçãode 
+SistemasDistribuídosConfiáveis
+-Variantesdo Consenso-
+Fernando LuísDotti –PUCRS  
+Material baseadono livro
+Introduction to Reliable and Secure Distributed Programming   
+Christian Cachin, RachidGerraoui, LuísRodrigues 
+e emmaterial didáticodisponibilizadopelosautores
+===== PAGE 2 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Variantesdo Consenso
+•Aplicaçõesdo Consensoa áreasdiversas, 
+como:
+•Tolerânciaa falhas
+•Serviçosreplicados
+•Bases de dados distribuídas
+•e outros
+===== PAGE 3 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Tópicos
+•Exemplosde variantesdo consenso:
+–Total order broadcast
+–Terminating reliable broadcast
+–Fast consensus
+–(nonblocking) atomic commitment
+–Group membership
+–View synchrony
+•Focaremosemalgoritmosfail-stop.
+Formulaçõesparafail-arbitrary tambémexistem.
+–Consensoemalgunsmodelosde sistemaaindaéum 
+aspectode pesquisa.
+===== PAGE 4 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Variantesdo Consenso
+TO-Broadcast
+--- textos extraidos de imagens (OCR) ---
+Variantes do Consenso
+TO-Broadcast
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 5 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TO-Broadcast
+•R-broadcast: processosacordamno conjunto
+de mensagensentregues
+•TO-broadcast: processosacordamnamesma
+sequenciade entradade mensagens
+•Tambémchamadoatomic broadcast
+–Entrega(delivery) ocorrecomose fosse uma
+açãoindivisível, “atomica”: a mensagemé
+entregueparatodosounenhumprocessoe, se 
+entregue, todaoutramensageméordenada
+antes oudepoisdestamensagem.
+===== PAGE 6 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TO-Broadcast
+•Peçachaveparaa consistênciaentre múltiplas
+réplicasde um serviço, cujocomportamentopodeser
+representadoporumamáquinade estados
+determinística
+•RME –ReplicaçãoMáquinade Estados(Lamport)
+–Mesmoestadoinicial
+–Mesmasequenciade inputs
+–Comportamentodeterminístico
+Porindução, réplicaspassarãopelamesmasequênciade 
+estados.
+===== PAGE 7 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TO-Broadcast –regular
+--- textos extraidos de imagens (OCR) ---
+TO-Broadcast - regular
+Module 6.1: Interface and properties of regular total-order broadcast
+Module:
+Events:
+Name: TotalOrderBroadcast, instance tob.
+Request: ( tob, Broadcast | m ): Broadcasts a message m to all processes.
+Indication: (tob, Deliver | p, m): Delivers a message m broadcast by process p.
+Properties:
+TOB1: Validity: If a correct process p broadcasts a message m, then p eventually
+delivers m.
+TOB2: No duplication: No message is delivered more than once.
+TOB3: No creation: If a process delivers a message m with sender s, then m was
+previously broadcast by process s.
+TOB4: Agreement: If a message m is delivered by some correct process, then m is
+eventually delivered by every correct process.
+TOB5: Total order: Let m1 and mz be any two messages and suppose p and q are
+any two correct processes that deliver m1 and mz. If p delivers m1 before m2, then
+q delivers mi before m2.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 8 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TO-Broadcast -uniforme
+--- textos extraidos de imagens (OCR) ---
+TO-Broadcast - uniforme
+Module 6.2: Interface and properties of uniform total-order broadcast
+Module:
+Name: UniformTotalOrderBroadcast, instance utob.
+Events:
+Request: ( utob, Broadcast | m ): Broadcasts a message m to all processes.
+Indication: (utob, Deliver | p, m): Delivers a message m broadcast by process p.
+Properties:
+(Module 6.1).
+UTOB1-UTOB3: Same as properties TOB1-TOB3 in regular total-order broadcast
+UTOB4: Uniform agreement: If a message m is delivered by some process
+(whether correct or faulty), then m is eventually delivered by every correct process.
+UTOB5: Uniform total order: Let m1 and m2 be any two messages and suppose p
+and q are any two processes that deliver m1 and m2 (whether correct or faulty). If
+p delivers mi before m2, then q delivers mi before m2.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 9 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Round aquiéuma
+instânciade consenso
+--- textos extraidos de imagens (OCR) ---
+to-broadcast(m1)
+to-broadcast (m4)
+Reliable Broadcast
+to-broadcast (m3)
+S
+to-broadcast (m2)..
+:
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 10 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Round aquiéuma
+instânciade consenso
+--- textos extraidos de imagens (OCR) ---
+to-broadcast(m1)
+q
+to-broadcast (m4)
+Reliable Broadcast
+to-broadcast (m3)
+S
+to-broadcast (m2).
+:P
+m1
+m2
+m3, m4
+m2, m1
+m2
+m3, m4
+Consensus
+r
+m1
+m2, m3
+m3, m4
+S
+Round aqui é uma
+instância de consenso
+m2
+m2, m3
+m3, m4
+Round 1
+Round 2
+Round 3
+to-deliver(m1)
+to-deliver(m2)
+to-deliver(m3)
+to-deliver(m4)
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 11 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Consensus-Based 
+TO-Broadcast
+Fail-silent
+•Fail-silent
+--- textos extraidos de imagens (OCR) ---
+Algorithm 6.1: Consensus-Based Total-Order Broadcast
+Implements:
+TotalOrderBroadcast, instance tob.
+Consensus-Based
+TO-Broadcast
+Fail-silent
+Uses:
+ReliableBroadcast, instance rb;
+Consensus (multiple instances).
+upon event ( tob, Init ) do
+unordered := 0;
+delivered = 0;
+round:= 1;
+wait := FALSE;
+upon event ( tob, Broadcast | m ) do
+trigger (ro, Broadcast | m);
+upon event (rb, Deliver | p, m) do
+if m E delivered then
+unordered: = unordered U { (p, m)};
+upon unordered ‡ D ^ wait = FALSE do
+wait := TRUE;
+Initialize a new instance c.round of consensus;
+trigger (c.round, Propose | unordered);
+upon event (c.r, Decide | decided) such that r = round do
+forall (s, m) E sort (decided) do // by the order in the resulting sorted list
+trigger ( tob, Deliver | s, m);
+delivered := delivered U decided;
+unordered:= unordered \decided;
+round:= round + 1;
+wait := FALSE;
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 12 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TO-broadcast
+TO-broadcast
+Consenso fail-stop
+BE-broadcast
+crash
+Perfect p2p links
+perfect FD
+Reliable-
+broadcast
+to-requestto-deliver
+ordena
+flooding, r ou u
+hierárquico, r ou u
+Cada msg do rb 
+entregue
+tem id único.
+Consenso de 
+sequencias de ids
+aplicação gerando mensagens.   deve conferir se 
+todos processos recebem na mesma ordem.
+detecção perfeita
+substituída por mensagem
+do processo antes de "falhar".
+falha programada.
+===== PAGE 13 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 14 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Variantesdo Consenso
+Terminating R-Broadcast
+--- textos extraidos de imagens (OCR) ---
+Variantes do Consenso
+Terminating R-Broadcast
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 15 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Terminating R-Broadcast
+•R-broadcast com propriedade específica
+–Suponha situações em que umprocesso S deve 
+broadcast mensagens mpara todos outros 
+processos no sistema –S é uma fonte para os 
+demais processos
+–Todos outros esperam uma mensagem de S
+–Considere que S falha:
+• Outro processoP detectaqueS falhousemtervistouma
+mensagemm:   m foibroadcast ounão?
+• Seráqueeleperdeualgumamensagemanterior àfalha?
+===== PAGE 16 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Terminating R-Broadcast
+–Considere que S falha:
+•Um outro processoP detectaqueS falhousemter
+vistoumamensagemm:   m foibroadcast ounão?
+–… é possível que alguns processos tenham entregue m e 
+outros nao ...
+–Como resolver ?
+===== PAGE 17 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Terminating R-Broadcast
+–Como resolver ?
+• Usar uma uniform reliable broadcast ?
+--- textos extraidos de imagens (OCR) ---
+Terminating R-Broadcast
+- Como resolver ?
+Usar uma uniform reliable broadcast ?
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 18 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TRBroadcast
+•TRB
+–Todoprocessoentregaumamensagemm de S 
+oualgumaindicaçãode falhaΔ
+–Δindicaque(a próximamensgem) 
+m nuncaseráentregue
+–Variantedo consenso: todosprocessosentregam
+m de S oua indicaçãoΔ
+===== PAGE 19 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TRBroadcast
+--- textos extraidos de imagens (OCR) ---
+TRBroadcast
+Module 6.4: Interface and properties of uniform terminating reliable broadcast
+Module:
+Name: UniformTerminatingReliableBroadcast, instance utrb, with sender s.
+Events:
+Request: (utrb, Broadcast | m ): Broadcasts a message m to all processes.
+Executed only by process s.
+Indication: ( utrb, Deliver | p, m): Delivers a message m broadcast by process p
+or the symbol 4.
+Properties:
+delivers m.
+UTRB1: Validity: If a correct process p broadcasts a message m, then p eventually
+UTRB2: Termination: No process delivers more than one message.
+UTRB3: Integrity: If a correct process delivers some message m, then m was either
+previously broadcast by process s or it holds m = A.
+UTRB4: Uniform Agreement: If any process delivers a message m, then every
+correct process eventually delivers m.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 20 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TRBroadcast
+•Algoritmo:
+–ProcessosBEBroadcast
+–Fazemconsensoda mensagemm ouda 
+detecção
+–Todosconcordam
+–Se processosnãoreceberamm, aprendem
+duranteconsenso
+===== PAGE 21 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TRBroadcast
+--- textos extraidos de imagens (OCR) ---
+TRBroadcast
+utrb-broadcast(m)
+•
+9
+uniform consensus
+uc-propose (m)
+uc-propose(m)
+uc-propose(4)
+r
+P-crash(s)
+utrb-deliver(m)
+uc-decide(m)
+Figure 6.2: Sample execution of consensus-based uniform terminating reliable
+broadcast
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 22 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+TR
+Broadcast
+--- textos extraidos de imagens (OCR) ---
+Algorithm 6.3: Consensus-Based Uniform Terminating Reliable Broadcast
+Implements:
+UniformTerminatingReliableBroadcast, instance utrb, with sender s.
+TR
+Broadcast
+Uses:
+BestEffortBroadcast, instance beb;
+UniformConsensus, instance uc;
+PerfectFailureDetector, instance P.
+upon event (utrb, Init ) do
+proposal := 1;
+upon event (utrb, Broadcast | m ) do
+trigger (beb, Broadcast | m);
+// only process s
+upon event ( beb, Deliver | s, m ) do
+it proposal = _ then
+proposal :=m;
+trigger (uc, Propose | proposal);
+upon event (P, Crash | P ) do
+if p = s ^ proposal = 1 then
+proposal := A;
+trigger (uc, Propose | proposal);
+upon event (uc, Decide | decided ) do
+trigger (utrb, Deliver | s, decided);
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 23 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 24 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Variantesdo Consenso
+Fast Consensus
+--- textos extraidos de imagens (OCR) ---
+Variantes do Consenso
+Fast Consensus
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 25 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Fast Consensus
+•Consensomuitoutilizado
+•Interesseemaumentarvazão, diminuir
+latência
+•Fast Consensus:
+–Casotodosprocessosproponhammesmovalor, 
+decisãoimediata(emum step)
+===== PAGE 26 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Fast Consensus
+•Algoritmo(fail-silent)
+–SupõeN > 3 f
+–Processospropõemvalores
+–Se N –f propostascom mesmov, 
+decide, ur-bcastdecisão
+–Se não, disparaUniformConsensuspropondov
+===== PAGE 27 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Fast 
+Consensus
+// N-f votarammesmov ?
+// entãopodefast decide
+// N-2f votarammesmov ?
+// converge para v emUCpoispode
+// teralgumnodoque fast-decided
+// senaousao proposal local emUC
+===== PAGE 28 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Fast Consensus
+•Algoritmo
+–Algunsprocessospodemfazerfast-decide
+–Outros iniciaruniform consensus (UC)
+–Como garantirquemesmov vaiserdecididoem
+UC ?
+•N > 3f
+•Se recebeuv de N-f
+comoN > 3f e somentef podemfalhar,
+demaisprocessoscorretosrecebemv de aomenosN-
+2f processos, casoemque convergempara v
+===== PAGE 29 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Fast Consensus
+•Ex.:
+–F=1, N=4
+–P1 a P3 propõev, 
+–P4 propõeu, e falha
+–P1 consideraP1..P3, { v,v,v,_}, decide fast porv
+–P2 consideraP2..P4, { _,v,v,u}, disparaUC com v
+–P3 podese comportarcomoP1 ouP2
+–Valor fast decided éo valor UC proposed em
+outros processos, casosejanecessárioUC
+===== PAGE 30 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+p1
+p2
+p3
+v
+m2
+p4 crash
+crash
+{ v, v, v, _ }
+u
+{ _, v, v, u}
+UC propose v
+fc, decide v
+Decided v
+--- textos extraidos de imagens (OCR) ---
+IX
+crash
+fc, decide v
+p1-
+p2
+p3
+p4•
+{_, v, v, u}
+Xuc proposer
+Decided v
+U
+Terash
+m2
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 31 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 32 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Variantesdo Consenso
+NonblockingAtomic Commit
+--- textos extraidos de imagens (OCR) ---
+Variantes do Consenso
+Nonblocking Atomic Commit
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 33 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+NonblockingAtomic Commit
+•Consideresistemade processamentode 
+transaçõesdistribuídas
+•Transação: unidadede processamento, parte de 
+um programa, quesatisfazatomicidades: 
+–Atomicidadede concorrência: 
+• transações“aparentementeexecutamumadepoisda 
+outra–sãoserializáveis(efeitoda execuçãode um 
+conjuntoconcorrentede transaçõeséo mesmode uma
+possívelordemserial destastransações)
+–Atomicidadede falha: 
+• todatransaçãoexecutacompletamentee fazcommit ou
+nãoefetivanenhumamodificação, fazendoabort
+===== PAGE 34 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+NonblockingAtomic Commit
+•Como darambasgarantiasemum sistema
+distribuído
+–Transaçõespodemestaracessandoinformaçõesem
+diferentesprocessos
+• Porexemplobases de dados emdiferenteslocais
+–Estes processospodemterdiferentesvisõesquanto
+a efetivarumatransação
+• Insuficiênciade fundosparaa transferência(aplicação); 
+controlede concorrêncianãopermiteefetivartransação
+com esteconjuntoconcorrentede transações(tentar
+depois); problemade infraestruturaquenãogarantaa 
+durabilidade(persistência) das modificações.
+===== PAGE 35 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+NonblockingAtomic Commit
+•Processosdevemacordarsobreo resultado
+da transação:  abort oucommit
+•CadaprocessopropõeCommit ouAbort, cfe. 
+suavisãolocal
+•Um Abort vetaa transação
+===== PAGE 36 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+NBAC
+--- textos extraidos de imagens (OCR) ---
+NBAC
+Module 6.7: Interface and properties of nonblocking atomic commit
+Module:
+Events:
+Name: NonBlocking AtomicCommit, instance nbac.
+Request: (nbac, Propose | v ): Proposes value v = COMMIT or v = ABORT for
+the commit.
+Indication: (nbac, Decide | v): Outputs the decided value for the commit.
+Properties:
+NBAC1: Termination: Every correct process eventually decides some value.
+NBAC2: Abort-Validity: A process can only decide ABORT if some process
+proposes ABORT or a process crashes.
+NBAC3: Commit-Validity: A process can only decide COMMIT if no process
+proposes ABORT.
+NBAC4: Integrity: No process decides twice.
+NBAC5: Uniform Agreement: No two processes decide differently.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 37 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+NonblockingAtomic Commit
+•Quala diferençafundamental parao 
+consensoclássico?
+–No consensoqualquervalor votadoévalidopara
+decisão
+–Para NBAC, se um processovotaAbort, a 
+transaçãotodadeveserAbort
+===== PAGE 38 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+NonblockingAtomic Commit
+•Algoritmo
+–TodoprocessoBEB suaposição(Commit ouAbort)
+–EsperaBEB-deliver de cadaoutro, ouseucrash (do 
+detector perfeito)
+–Se um processopercebecrash ouqualquerAbort
+invocaconsensocom Abort comoproposta
+–Se percebeCommit de todosprocessos
+invocaconsensocom Commit
+===== PAGE 39 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+NonblockingAtomic Commit
+--- textos extraidos de imagens (OCR) ---
+Nonblocking Atomic Commit
+Algorithm 6.6: Consensus-Based Nonblocking Atomic Commit
+Implements:
+NonBlockingAtomicCommit, instance nbac.
+Uses:
+BestEffortBroadcast, instance beb;
+Uniform Consensus, instance uc;
+PerfectFailureDetector, instance P.
+upon event (nbac, Init ) do
+voted := Ø;
+proposed := FALSE;
+upon event (P, Crash | P ) do
+if proposed = FALSE then
+trigger (uc, Propose | ABoRT);
+proposed := TRUE;
+upon event ( beb, Deliver | p, v ) do
+if v = ABORT 1 proposed = FALSE then
+trigger ( uc, Propose | ABoRT);
+proposed := TRUE;
+else
+voted : = voted U {p};
+if voted = II A proposed = FALSE do
+trigger (uc, Propose | COMMIT);
+proposed := TRUE;
+upon event (uc, Decide | decided ) do
+trigger (nbac, Decide | decided);
+upon event (nbac, Propose | v ) do
+trigger (beb, Broadcast | v);
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 40 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 41 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Variantesdo Consenso
+Group Membership (GM)
+--- textos extraidos de imagens (OCR) ---
+Variantes do Consenso
+Group Membership (GM)
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 42 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+•Emalgoritmosanteriores
+–Saídasdos módulosdetectoresemdiferentes
+processosnãosãosempreosmesmos
+–Diferentesnotificaçõesemdiferentesordens, em
+diferentesprocessos
+–Diferentesprocessostem perspectivasdiferentes
+da evoluçãodo sistema
+===== PAGE 43 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+•GM :  
+–Papel1) provêinformaçãoconsistentesobreque
+processoscrashed e quaisestãocorretos.
+–Papel2):
+•Permitemudançasdinâmicasno conjuntode processos
+•Atéo momentoassumimosum conjuntoestáticoΠde N 
+processos
+•Um serviçode GM coordenaentradae saídade 
+processosno conjunto
+•Focoaquino Papel1.   Literaturaabordao 2.
+===== PAGE 44 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+•GM :  
+–Initial membership = Π
+–Mudançasde membership (composição) somente
+porcrash de processos
+–Mantémvisãoatualizadado conjuntode processos
+–Abstraçãoaquidiscutidapodeserestendidapara
+join e leave de processos
+===== PAGE 45 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+•GM :  
+–Uma visão(view) V=(id,M), onde
+•id éum identificadorúnicoda view
+•conjuntoM de processosmembrosda view
+–Inicialmente
+•V0 = (0 , Π)
+–QuandoGM geraindicação[View | V ]
+–Processo“instala” (installs) umaview V, passando
+poruma“mudançade visão” (view change)
+===== PAGE 46 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+•GM :  
+–Abstraçãode group membership monotônica
+–Todosprocessoscorretosinstalammúltiplasnovas
+views emumasequênciacom identificadores
+monotonicamentecrescentes
+===== PAGE 47 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+--- textos extraidos de imagens (OCR) ---
+Group Membership (GM)
+Module 6.8: Interface and properties of group membership
+Module:
+Name: GroupMembership, instance gm.
+Events:
+Indication: ( gm, View | V ): Installs a new view V = (id, M) with view
+identifier id and membership M.
+Properties:
+GM1: Monotonicity: If a process p installs a view V = (id, M) and subsequently
+installs a view V' = (id', M'), then id < id' and M 2 M'.
+GM2: Uniform Agreement: If some process installs a view V = (id, M) and
+another process installs some view V' = (id, M'), then M = M'.
+GM3: Completeness: If a process p crashes, then eventually every correct process
+installs a view (id, M) such that p £ M.
+GM4: Accuracy: If some process installs a view (id, M) with q £ M for some
+process q E II, then q has crashed.
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 48 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+--- textos extraidos de imagens (OCR) ---
+Group Membership (GM)
+uniform
+consensus
+uniform
+consensus
+r
+P-crash(q)
+uc-propose(r,s)
+P-crash(p)
+uc-propose(p,r,s)
+S
+P-crash(p)
+'
+uc-propose(q, r,s)
+P-crash(a)
+uc-propose(r,s)
+gm-view (0, {p,q,r,s})
+gm-view (1, {g,r,s))
+gm-view(2, (r,s})
+Figure 6.3: Sample execution of consensus-based group membership
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 49 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Group Membership (GM)
+--- textos extraidos de imagens (OCR) ---
+Group Membership (GM)
+Algorithm 6.7: Consensus-Based Group Membership
+Implements:
+GroupMembership, instance gm.
+Uses:
+UniformConsensus (multiple instance);
+PerfectFailureDetector, instance P.
+upon event (gm, Init ) do
+(id, M) : = (0, П);
+correct := II;
+wait := FALSE;
+trigger (gm, View | (id, M));
+upon event (P, Crash | p ) do
+correct:=correct \\P};
+upon correct Ç M A wait = FALSE do
+id:= id + 1;
+wait := TRUE;
+Initialize a new instance uc.id of uniform consensus;
+trigger (uc.id, Propose | correct);
+upon event (uc.i, Decide | M' ) such that i = id do
+M:= M';
+wait := FALSE;
+trigger (gm, View | (id, M));
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 50 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 51 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Variantesdo Consenso
+View Synchronous Communication
+--- textos extraidos de imagens (OCR) ---
+Variantes do Consenso
+View Synchronous Communication
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 52 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+•Comunicaçãocom sincroniade visão:  
+–Estendereliable broadcast E
+group membership
+–Eventosbroadcast e 
+deliver
+difundeme entregamtantomensagensquanto
+trocasde visão
+–Propriedadeespecial:  
+• um processobroadcast oudeliver umamensagememuma
+visãoV se elebcast/deliver m depoisde instalarV e antes de 
+instalarvisãosubsequente.
+• View inclusion: todamensagemdeveserdelivered namesma
+visãoquefoibroadcast
+===== PAGE 53 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+--- textos extraidos de imagens (OCR) ---
+View Synchronous Comm
+Module 6.9: Interface and properties of view-synchronous communication
+Module:
+Name: View SynchronousCommunication, instance vs.
+Events:
+Request: ( vs, Broadcast | m): Broadcasts a message m to all processes.
+Indication: ( vs, Deliver | p, m): Delivers a message m broadcast by process p.
+Indication: ( vs, View | V ): Installs a new view V = (id, M) with view
+identifier id and membership M.
+Indication: (vs, Block ): Requests that no new messages are broadcast temporarily
+until the next view is installed.
+Request: ( vs, BlockOk ): Confirms that no new messages will be broadcast until
+the next view is installed.
+Properties:
+VSI: View Inclusion: If some process delivers a message m from process p in
+view V
+', then m was broadcast by p in view V.
+VS2-VS5: Same as properties RB1-RB4 in (regular) reliable broadcast (Mod-
+ule 3.2).
+VS6-VS9: Same as properties GM1-GM4 in group membership (Module 6.8).
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 54 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+• Operaçãonormal
+– Durante suaoperaçãonormal dentrode umavisãoV = (vid, M): 
+processoadicionavid a cadapedidoque recebepara vs-broadcast e transmite-a emumamensagemDATA usandoumaprimitivabeb.
+– Quandoum processobeb-delivers umamensagemDATA com um identificadorde visãoque correspondeaovid, o identificadorda visãoatual, imediatamente
+entregaa mensagemcontidadentro. 
+– Todoprocessotambémmantémumaentradadefinida, com todosospares de remetente/ mensagemparaas mensagensqueforamentreguesdurantea 
+operaçãonormal da visãoatual.
+• Nova visao:
+– Sincronizaçãocom camadasuperior
+O procedimentode limpeza(flush) coletivaéiniciadoquandoa primitivade membrosdo grupoinstalaumanova visão. 
+Cadaprocessoprimeirosolicitade seuchamadorquepare as mensagensde transmissãonavisãoatual. 
+A camadasuperior concordacom issocom um evento⟨BlockOkat emcadaprocesso. 
+Quandoo algoritmode comunicaçãode visãosíncronarecebeesseevento, elepáraa entregade novasmensagense descartaqualquermensagemde DADOS 
+queaindacheguepormeioda primitivade transmissãode melhoresforçosubjacente. 
+– Forma superconjuntode mensagensda visão
+Cadaprocessoinicializaumainstânciade TRBuniformeparacadaprocessoemM, a visãoantiga, e retransmitenavisãoM seuconjuntonainstânciaTRB da qual
+éo remetente. Eventualmente, quandoas instânciasde TRB entregamtaisconjuntos(oua indicaçãode falha) de todososprocessosemM, cadaprocessocalcula
+a uniãodessesconjuntos. O resultadoéum conjuntoglobal de mensagensqueforamentreguesporaquelesprocessosnavisãoV quenãofalharamatéagora.
+– O processo, emseguida, vs-delivers qualquermensagemcontidanesteconjunto que aindanãofoientregue, antes de instalara nova visão.
+• Observações:
+– Note quedescartarmensagensde DATA da visãoantigaduranteo procedimentode limpeza(flush) e depoisnãocausanenhumproblema, porquese uma
+mensageméentregueporqualquerprocessocorretonavisãoantigaentãoseráretransmitidaatravésda abstraçãoTRB e entreguetambém.
+– Semprequeum processovs-delivers umamensagemduranteo algoritmo, eleverificase a mensagemnãofoientregueantes. O algoritmomantémumavariável
+para essepropósitoque armazenatodasas mensagensentreguesatéo momento(navisãoatuale nasvisõesanteriores).
+– As novasvisõesgeradaspelaabstraçãogroup-membership sãoanexadasa umafilade visõespendentes. Issogarantequeelasnãose percame aindasejam
+processadasnamesmasequênciaqueforaminstaladas. 
+– Quandoum processoiniciatratamentode mensagensemumanova visão, elecontinua verificandoessafila; assimqueencontraoutravisãonafrenteda fila, 
+invocao procedimentode flush e issolevaàpróximamudançade visão.
+===== PAGE 55 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+•Operaçãonormal
+– Durante suaoperaçãonormal dentrode umavisãoV = (vid, M): 
+processoadicionavid a cadamensagemquerecebeparavs-broadcast e 
+transmite-a emumamensagemDATA usandoumaprimitivabeb.
+– Quandoum processobeb-deliversumamensagemDATA com um identificador
+de visãoquecorrespondeaovid, o identificadorda visãoatual, imediatamente
+entregaa mensagemcontidadentro. 
+– Todoprocessotambémmantémumaentradadefinida, com todosospares de 
+remetente/ mensagemparaas mensagensqueforamentreguesdurantea 
+operaçãonormal da visãoatual.
+===== PAGE 56 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+•Nova visão:
+– Sincronizaçãocom camadasuperior
+O procedimentode limpeza(flush) coletivaéiniciadoquandoa primitivade membrosdo 
+grupoinstalaumanova visão. 
+Cadaprocessoprimeirosolicitade seuchamadorquepare as mensagensde transmissão
+navisãoatual. 
+A camadasuperior concordacom issocom um evento⟨BlockOkat emcadaprocesso. 
+Quandoo algoritmode comunicaçãode visãosíncronarecebeesseevento, elepáraa 
+entregade novasmensagense descartaqualquermensagemde DADOS queaindachegue
+pormeioda primitivade transmissãode melhoresforçosubjacente. 
+– Forma superconjuntode mensagensda visão
+Cadaprocessoinicializaumainstânciade TRBuniformeparacadaprocessoemM, a visão
+antiga, e retransmitenavisãoM seuconjuntonainstânciaTRB da qualéo remetente. 
+Eventualmente, quandoas instânciasde TRB entregamtaisconjuntos(oua indicaçãode 
+falha) de todososprocessosemM, cadaprocessocalculaa uniãodessesconjuntos. O 
+resultadoéum conjuntoglobal de mensagensqueforamentreguesporaquelesprocessos
+navisãoV quenãofalharamatéagora.
+– O processo, emseguida, vs-delivers qualquermensagemcontidanesteconjuntoqueainda
+nãofoientregue, antes de instalara nova exibição.
+===== PAGE 57 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+•Complementos:
+– Note quedescartarmensagensde DATA da visãoantigaduranteo procedimentode 
+limpeza(flush) e depoisnãocausanenhumproblema, porquese umamensagemé
+entregueporqualquerprocessocorretonavisãoantigaentãoseráretransmitidaatravés
+da abstraçãoTRB e entreguetambém.
+– Semprequeum processovs-delivers umamensagem, eleverificase a mensagemnãofoi
+entregueantes. O algoritmomantémumavariávelparaessepropósitoquearmazena
+todasas mensagensentreguesatéo momento(navisualizaçãoatuale nasvisualizações
+anteriores).
+– As novasvisõesgeradaspelaabstraçãogroup-membership sãoanexadasa umafilade 
+visõespendentes. Issogarantequeelasnãose percame aindasejamprocessadasna
+mesmasequênciaqueforaminstaladas. 
+– Quandoum processoiniciatratamentode mensagensemumanova visão, elecontinua 
+verificandoessafila; assimqueencontraoutravisãonafrenteda fila, invocao 
+procedimentode flush e issolevaàpróximamudançade visão.
+===== PAGE 58 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+--- textos extraidos de imagens (OCR) ---
+Algorithm 6.8: TRB-Based View-Synchronous Communication (part 1, data transmission)
+Implements:
+ViewSynchronousCommunication, instance vs.
+Uses:
+UniformTerminatingReliableBroadcast (multiple instances);
+GroupMembership, instance gm;
+BestEffortBroadcast, instance beb.
+upon event ( vs, Init ) do
+(vid, M) := (0,0);
+Alushing:= FALSE; blocked:= TRUE;
+inview := 0;
+delivered := 0;
+pendingviews := l;
+trodone := 0;
+// current view V = (vid, M)
+upon event ( vs, Broadcast | m ) such that blocked = FALSE do
+inview := inview U { (self, m)};
+delivered := delivered U {m};
+trigger ( vs, Deliver | self, m);
+trigger ( beb, Broadcast | [DATA, vid, m]);
+pon event ( beb, Deliver | p, [DATA, id, m] ) do
+if id = vid A blocked = FALSE A m E delivered then
+inview:= inview U {(p, m)};
+delivered := delivered U {m};
+trigger ( vs, Deliver | p, m);
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 59 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+--- textos extraidos de imagens (OCR) ---
+Algorithm 6.9: TRB-Based View-Synchronous Communication (part 2, view change)
+upon event ( gm, View | V' ) do
+if V' = (0, M') for some M' then
+// start the initial view
+(vid, M) := (0, M');
+blocked := FALSE;
+else
+append (pendingviews, V');
+upon pendingviews ‡ | ^ fushing = FALSE do
+flushing := TRUE;
+trigger (vs, Block);
+Il start collective flush procedure
+upon event ( vs, BlockOk ) do
+blocked := TRUE;
+forall p € M do
+Initialize a new instance utrb. vid p of uniform terminating reliable
+broadcast with sender p;
+if p = self then
+trigger (utrb.vid.p, Broadcast | inview);
+upon event ( utrb.id.p, Deliver | p, iv ) such that id = vid do
+trodone := trbdone U {P};
+if iv ‡ A then
+forall (s, m) E iv such that m E delivered do
+delivered := deliverea {m;;
+trigger ( vs, Deliver | s, m);
+upon trodone = M A blocked = TRUE do
+V := head(pendingviews); remove(pendingviews, V);
+(vid, M) := V;
+correct := correct N M;
+flushing:= FALSE; blocked := FALSE;
+inview :=Ø;
+trodone :=0;
+trigger (vs, View | (vid, M));
+// ready to install new view
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 60 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+View Synchronous Comm
+--- textos extraidos de imagens (OCR) ---
+View Synchronous Comm
+trb.p
+trb.q
+trb.r
+/m1
+trb.s
+9
+m1 -
+m3
+m3
+m3
+m3
+m2
+S
+vs-view (1,[p,q,r,s})
+m3 m1
+gm-view (2,[q,r,s})
+- -
+(m2,m3) :
+(m1,m3) :
+(m1,m3)
+vs-view (2,{[q,r,s})
+(m1,m2,m3}
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodriques
+===== PAGE 61 =====
+Material baseadono livroe emslides de:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+Material baseado no livro e em slides de: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues

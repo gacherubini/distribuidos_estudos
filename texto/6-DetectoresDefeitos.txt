@@ -1,0 +1,1184 @@
+===== PAGE 1 =====
+SistemasDistribuídosConfiáveis
+Detectoresde Defeitos
+Fernando LuísDotti –PUCRS
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos Confiáveis
+Detectores de Defeitos
+Fernando Luís Dotti - PUCRS
+===== PAGE 2 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+FLP result
+Impossibility of Distributed Consensus with One Faulty 
+Process 
+MICHAEL J. FISCHER 
+Yale University, New Haven, Connecticut 
+NANCY A. LYNCH 
+Massachusetts Institute of Technology, Cambridge, Massachusetts 
+AND 
+MICHAEL S. PATERSON 
+University of Warwick, Coventry, England 
+Abstract. The consensus problem involves an asynchronous system of processes, some of which may be 
+unreliable. The problem is for the reliable processes to agree on a binary value. In this paper, it is shown 
+that every protocol for this problem has the possibility of nontermination, even with only one faulty 
+process. By way of contrast, solutions are known for the synchronous case, the “Byzantine Generals” 
+problem. 
+Categories and Subject Descriptors: C.2.2 [Computer-Communication Networks]: Network Protocols- 
+protocol architecture; C.2.4 [Computer-Communication Networks]: Distributed Systems-distributed 
+applications; distributed databases; network operating systems; C.4 [Performance of Systems]: Reliabil- 
+ity, Availability, and Serviceability; F. 1.2 [Computation by Abstract Devices]: Modes of Computation- 
+parallelism; H.2.4 [Database Management]: Systems-distributed systems; transaction processing 
+General Terms: Algorithms, Reliability, Theory 
+Additional Key Words and Phrases: Agreement problem, asynchronous system, Byzantine Generals 
+problem, commit problem, consensus problem, distributed computing, fault tolerance, impossibility 
+proof, reliability 
+I. Introduction 
+The problem of reaching agreement among remote processes is one of the most 
+fundamental problems in distributed computing and is at the core of many 
+Editing of this paper was performed by guest editor S. L. Graham. The Editor-in-Chief of JACM did 
+not participate in the processing of the paper. 
+This work was supported in part by the OBice of Naval Research under Contract NO00 14-82-K-O 154, 
+by the Office of Army Research under Contract DAAG29-79-C-0155, and by the National Science 
+Foundation under Grants MCS-7924370 and MCS-8 116678. 
+This work was originally presented at the 2nd ACM Symposium on Principles of Database Systems, 
+March 1983. 
+Authors’ present addresses: M. J. Fischer, Department of Computer Science, Yale University, P.O. Box 
+2 158, Yale Station, New Haven, CT 06520; N. A. Lynch, Laboratory for Computer Science, Massachu- 
+setts Institute of Technology, 545 Technology Square, Cambridge, MA 02 139; M. S. Paterson, Depart- 
+ment of Computer Science, University of Warwick, Coventry CV4 7AL, England 
+Permission to copy without fee all or part of this material is granted provided that the copies are not 
+made or distributed for direct commercial advantage, the ACM copyright notice and the title of the 
+publication and its date appear, and notice is given that copying is by permission of the Association for 
+Computing Machinery. To copy otherwise, or to republish, requires a fee and/or specific permission. 
+0 1985 ACM 0004-541 l/85/0400-0374 $00.75 
+Journal of the Assccktion for Computing Machinery, Vol. 32, No. 2, April 1985, pp. 374-382.
+===== PAGE 3 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Discussãode FLP
+•FLP provaquetodoalgoritmotolerantea 
+falhasqueresolve consensoemsistem
+assíncornotem execuçõesquenuncaacabam
+–Muitoimprováveis
+–Mas nãohásoluçãototalmentecorreta
+•Consensoimpossível:  (leia-se)
+significanemsemprepossível
+===== PAGE 4 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+AbstraçõesparaTempo
+•Suposiçõestemporaissãonecessáriasem
+muitossistemas
+•Como modelarestassuposições/restrições?
+–Opção:  introduzirrestriçõestemporaisno 
+funcionamentode processose canais
+–… complicaa especificação
+===== PAGE 5 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+AbstraçõesparaTempo
+•Detectores de defeitos
+–Elemento adicional
+–Não necessita extensão de especificação de canais e 
+processos
+–Podemos raciocinar com propriedades axiomáticas, 
+sem usar o tempo explicitamente !
+•Funcionalidade
+–Provêinformaçãode quaisprocessossofreram
+colapsoe quaisestãocorretos
+–Estainformaçãonãoprecisaserexata(!!)
+===== PAGE 6 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+AbstraçõesparaTempo
+UnreliableFailureDetectorsforReliable
+Distributed Systems
+TUSHAR DEEPAKCHANDRA
+1.11..tf.ThomasJ.WarsonResearchCenter,Hawthorne, NewYork
+AND
+SAMTOUEG
+CornellUniversity,Ithaca,NewYork
+Weintroducetheconceptofunreliablefailuredetectorsandstudyhowtheycanbeusedtosolve
+Consensusinasynchronoussystemswithcrashfailures.Wecharacteriseunreliablefailuredetectors
+intermsoftwoproperties—completeness andaccuracy.WeshowthatConsensuscanbesolvedeven
+withunreliablefailuredetectorsthatmakeaninfinitenumberofmistakes,anddeterminewhichones
+canbeusedtosolveConsensusdespiteanynumberofcrashes,andwhichonesrequireamajorityof
+correctprocesses.WeprovethatConsensusandAtomicBroadcastareredueibletoeachotherin
+asynchronoussystemswithcrashfailures;thus,theaboveresultsalsoapplytoAtomicBroadcast.A
+companionpapershowsthatoneofthefailuredetectorsintroducedhereistheweakestfailure
+detectorforsolvingConsensus[Chandraetal,1992].
+CategoriesandSubjectDescriptors:C.2.4[Computer-Communication Networks]: DistributedSys-
+tems—disoifsured applications; distributed databases; networkoperating~s(ems; C,4[Performance of
+Systems]: reliability, availability, andserviceability; D.1,3[Programming Techniques]: Concurrent
+programming—disrrik. utedprogrammirr&D.4.5[Operating Systems]:Reliability+auft-folerance;F.1.l
+[Computation byAbstract Devices]: Models ofComputation—automata; rekzrionsamongmodels;
+F.1.2[Computation byAbstractDevices]:ModesofComputation—purallefism andconcurrency;H.2,4
+IDatabaseManagement]: Systems—concurrency; distributedsystems;transactionprocessing
+GeneralTerms:Algorithms,Reliability,Theory
+AdditionalKeyWordsandPhrases:Agreementproblem,asynchronoussystems,atomicbroadcast,
+ByzantineGenerals’problem,commitproblem,consensusproblem,crashfailures,failuredetection,
+fault-tolerance,messagepassing,partialsynchrony,processorfailures
+ApreliminaryversionofthispaperappearedinProceedingsof(heIOthACMSymposiumonPrinciples
+ofDistributed Computing (ACM,NewYork,pp.325-340).
+ResearchsupportedbyanIBMgraduatefellowship,NSFgrantsCCR-8901780,CCR-9102231,and
+CCR-940286,andDARPMNASA AmesGrantNAG-2-593.
+Authors’presentaddresses:TusharDeepakChandra,1.B.M.T.J,WatsonResearchCenter,30Saw
+MillRoad,Hawthorne,NY10532;SamToueg,Department ofComputerScience,UpsonHall,
+CornellUniversity,Ithaca,NY148S3.
+Permissiontomakedigital/hard copyofpartorallofthisworkforpersonalorclassroomuseis
+grantedwithoutfeeprovidedthatthecopiesarenotmadeordistributedforprofitorcommercial
+advantage,thecopyrightnotice,thetitleofthepublication,anditsdateappear,andnoticeisgiven
+thatcopyingisbypermissionoftheAssociationforComputingMachinery(ACM),Inc.Tocopy
+otherwise,torepublish,topostonservers,ortoredistributetolists,requirespriorspecificpermission
+and/orafee.
+01996ACM0004-5411/96/0300-0225 $03.50
+JournaloftheACM,V,,l43.No2,March{996,pp225-267
+===== PAGE 7 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstraçõesparatempo
+•Unreliable Failure Detectors for Reliable Distributed Systems
+“
+–We consider distributed failure detectors: each process has access to a local 
+failure detector module. 
+–Each local module monitors a subset of the processes in the system, and 
+maintains a list of those that it currently suspectsto have crashed. 
+–We assume that each failure detector module can make mistakesby 
+erroneously adding processes to its list of suspects: that is, it can suspect that a 
+process p has crashed even though p is still running. 
+–If this module later believes that suspecting was a mistake, it can remove p 
+from its list. Thus, each module may repeatedly add and remove processes 
+from its list of suspects. 
+–Furthermore, at any given time the failure detector modules at two different 
+processes may have different lists of suspects.
+–It is important to note that the mistakes made by an unreliable failure detector 
+should not prevent any correct process from behaving according to 
+specificationeven if that process is (erroneously) suspected to have crashed by 
+all the other processes. 
+“
+===== PAGE 8 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Detectores de defeitos 
+● Coordenação entre N processos identicos
+–também ditos réplicas
+● Processos implementam junto a aplicação
+–Precisam coordenação
+r
+Processes
+Communicationabstraction
+qp z
+===== PAGE 9 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstraçõesparatempo
+•Unreliable Failure Detectors for Reliable 
+Distributed Systems
+“
+–We characterize a class of failure detectors by specifying the completeness and 
+accuracy properties that failure detectors in this class must satisfy
+–completenessrequires that a failure detector eventuallysuspects every 
+process that actuallycrashes [= any local failure detector module suspects 
+that p has crashed]
+–accuracy restricts the mistakes that a failure detector can make.
+“
+===== PAGE 10 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstraçõesparatempo
+•Unreliable Failure Detectors for Reliable Distributed Systems
+232 T.D.CHANDRAANDS.TOUEG
+Informally,afailuredetector ~provides(possiblyincorrect) information
+aboutthefailurepatternFthatoccursinanexecution.Formally,fiiihuedetector
+$3isafunctionthatmapseachfailurepatternFtoasetoffailuredetector
+histories!3(F).Thisisthesetofailfailuredetectorhistoriesthatcouldoccurin
+executionswithfailurepatternFandfailuredetector9.’0
+Inthispaper,wedonotdefinefailuredetectorsintermsofspecificimplemen-
+tations.Suchimplementations wouldhavetorefertolow-levelnetworkparame-
+ters,suchasthenetworktopology,themessagedelays,andtheaccuracyofthe
+localclocks.Toavoidthisproblem,wespecifyafailuredetectorintermsoftwo
+abstractproperties thatitmustsatisfycompleteness andaccuracy.Thisallowsus
+todesignapplications andprovetheircorrectness relyingsolelyonthese
+properties.
+2.3.FAILUREDETECTORPROPERTIES.Wenowstatetwocompletenessprop-
+ertiesandfouraccuracypropertiesthatafailuredetector$/lmaysatisfy.
+COMPLETENESS.Weconsidertwocompletenessproperties:
+StrongCompleteness. Eventuallyeveryprocessthatcrashesispermanently
+suspectedbyeverycorrectprocess.Formally,!21satisfiesstrongcompletenessif
+VF,VHGQb(F),3tG9,VpEcrashed(F),
+VqGcorrect(F), Vt’at:pGIf(q,t’).
+WeakCompleteness. Eventuallyeveryprocessthatcrashesispermanently
+suspectedbysomecorrectprocess.Formaliy,9satisfiesweakcompletenessif
+VF,VHEQ(F), 3E9,Vp~crashed(F),
+3qGcorrect(F), Vf’2t:pCH(q,t’).
+However,completenessbyitselfisnotausefulproperty.Toseethis,considera
+failuredetectorwhichcauseseveryprocesstopermanentlysuspecteveryother
+processinthesystem.Suchafailuredetectortriviallysatisfiesstrongcomplete-
+nessbutisclearlyuselesssinceitprovidesnoinformationaboutfailures.Tobe
+useful,afailuredetectormustalsosatisfysomeaccuracypropertythatrestricts
+themistakesthatitcanmake.Wenowconsidersuchproperties.
+ACCURACY.Considerthefollowingtwoaccuracyproperties:
+StrongAccuracy. Noprocessissuspected beforeitcrashes.Formally,‘3
+satisfiesstrongaccuracyif
+Sinceitisdifficult(ifnotimpossible) toachievestrongaccuraq inmany
+practicalsystems,wealsodefine:
+10Ingeneral,thereare~anYexecutions withthesamefailurepattern~(e-g.,theseexecutionsmaY
+differbythepatternoftheirmessageexchange).Foreachsuchexecution,~mayhaveadifferent
+failuredetectorhistory.
+===== PAGE 11 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstraçõesparatempo
+•Unreliable Failure Detectors for Reliable Distributed Systems
+232 T.D.CHANDRAANDS.TOUEG
+Informally,afailuredetector ~provides(possiblyincorrect) information
+aboutthefailurepatternFthatoccursinanexecution.Formally,fiiihuedetector
+$3isafunctionthatmapseachfailurepatternFtoasetoffailuredetector
+histories!3(F).Thisisthesetofailfailuredetectorhistoriesthatcouldoccurin
+executionswithfailurepatternFandfailuredetector9.’0
+Inthispaper,wedonotdefinefailuredetectorsintermsofspecificimplemen-
+tations.Suchimplementations wouldhavetorefertolow-levelnetworkparame-
+ters,suchasthenetworktopology,themessagedelays,andtheaccuracyofthe
+localclocks.Toavoidthisproblem,wespecifyafailuredetectorintermsoftwo
+abstractproperties thatitmustsatisfycompleteness andaccuracy.Thisallowsus
+todesignapplications andprovetheircorrectness relyingsolelyonthese
+properties.
+2.3.FAILUREDETECTORPROPERTIES.Wenowstatetwocompletenessprop-
+ertiesandfouraccuracypropertiesthatafailuredetector$/lmaysatisfy.
+COMPLETENESS.Weconsidertwocompletenessproperties:
+StrongCompleteness. Eventuallyeveryprocessthatcrashesispermanently
+suspectedbyeverycorrectprocess.Formally,!21satisfiesstrongcompletenessif
+VF,VHGQb(F),3tG9,VpEcrashed(F),
+VqGcorrect(F), Vt’at:pGIf(q,t’).
+WeakCompleteness. Eventuallyeveryprocessthatcrashesispermanently
+suspectedbysomecorrectprocess.Formaliy,9satisfiesweakcompletenessif
+VF,VHEQ(F), 3E9,Vp~crashed(F),
+3qGcorrect(F), Vf’2t:pCH(q,t’).
+However,completenessbyitselfisnotausefulproperty.Toseethis,considera
+failuredetectorwhichcauseseveryprocesstopermanentlysuspecteveryother
+processinthesystem.Suchafailuredetectortriviallysatisfiesstrongcomplete-
+nessbutisclearlyuselesssinceitprovidesnoinformationaboutfailures.Tobe
+useful,afailuredetectormustalsosatisfysomeaccuracypropertythatrestricts
+themistakesthatitcanmake.Wenowconsidersuchproperties.
+ACCURACY.Considerthefollowingtwoaccuracyproperties:
+StrongAccuracy. Noprocessissuspected beforeitcrashes.Formally,‘3
+satisfiesstrongaccuracyif
+Sinceitisdifficult(ifnotimpossible) toachievestrongaccuraq inmany
+practicalsystems,wealsodefine:
+10Ingeneral,thereare~anYexecutions withthesamefailurepattern~(e-g.,theseexecutionsmaY
+differbythepatternoftheirmessageexchange).Foreachsuchexecution,~mayhaveadifferent
+failuredetectorhistory.
+UnreliableFailureDetectorsforReliableDistributed Systems 233
+WeakAccuracy. Somecorrectprocessisneversuspected.Formally,‘3satis-
+fiesweakaccuracyif
+VF,VH~$3(F),3pEcorrect(F), VtE3,VgGII–F(t):p @H(q,t).
+Evenweakaccuracyguarantees thatatleastonecorrectprocessisnever
+suspected.Sincethistypeofaccuracymaybedifficulttoachieve,weconsider
+failuredetectorsthatmaysuspecteve~processatonetimeoranother.Infor-
+mally,weonlyrequirethatstrongaccuracyorweakaccuracyareeventually
+satisfied.Theresultingpropertiesarecalledeventualstrongaccuracyandeventual
+weakaccuracy,respectively.
+Forexample,eventualstrongaccuracyrequiresthatthereisatimeafterwhich
+strongaccuracyholds.Formally,9satisfieseventualstrongaccuracyif
+VF,VHG$l(F), =t=$,Vt’at,vp,qE~ –F(t’):p@H(q, t’).
+Anobservationisnowinorder.Sinceallfaultyprocesseswillcrashaftersome
+finitetime,wehave:
+VF,3tG3,Vt’at:II –F(t’)=correct(F).
+Thus,anequivalentandsimplerformulationofeventualstrongaccuracyis:
+EventualStrongAccuracy. Thereisatimeafterwhichcorrectprocessesare
+notsuspectedbyanycorrectprocess.Formally,9satisfieseventualstrong
+accuracyif
+VF,VHE$3(F), 3=3,Vt’2t,Vp,qEcorrect(F) :p$!I/(q,1’).
+Similarly,wespecifyeventualweakaccuracyasfollows:
+EventualWeakAccuracy. Thereisatimeafterwhichsomecorrectprocessis
+neversuspectedbyanycorrectprocess.Formally,9satisfieseventualweak
+accuracyif
+VF,VHE9(F), 3tG3,3pEcorrect(F),
+Vr’at,Vqccorrect(F):p@H(q,/’).
+Wewillrefertoeventualstrongaccuracyandeventualweakaccuracyas
+eventualaccuracyproperties,andstrongaccuracyandweakaccuracyaspe~etual
+accuracyproperties.
+2.4.FAILUREDETECTORCLASSES.AfailuredetectorissaidtobePe~ectifit
+satisfiesstrongcompleteness andstrongaecuraey.Thesetofallsuchfailure
+detectors,calledtheclassofPetfectfailuredetectors, isdenotedby9.Similar
+definitionsariseforeachpairofcompleteness andaccuracyproperties.There
+areeightsuchpairs,obtainedbyselectingoneofthetwocompletenessproper-
+tiesandoneofthefouraccuracypropertiesintroducedintheprevioussection.
+Theresultingdefinitionsandcorresponding notationaregiveninFigure1.
+2.5.ALGORITHMSANDRUNS.Inthispaper,wefocusonalgorithmsthatuse
+unreliablefailuredetectors.Todescribesuchalgorithms,weonlyneedinformal
+UnreliableFailureDetectorsforReliableDistributed Systems 233
+WeakAccuracy. Somecorrectprocessisneversuspected.Formally,‘3satis-
+fiesweakaccuracyif
+VF,VH~$3(F),3pEcorrect(F), VtE3,VgGII–F(t):p @H(q,t).
+Evenweakaccuracyguarantees thatatleastonecorrectprocessisnever
+suspected.Sincethistypeofaccuracymaybedifficulttoachieve,weconsider
+failuredetectorsthatmaysuspecteve~processatonetimeoranother.Infor-
+mally,weonlyrequirethatstrongaccuracyorweakaccuracyareeventually
+satisfied.Theresultingpropertiesarecalledeventualstrongaccuracyandeventual
+weakaccuracy,respectively.
+Forexample,eventualstrongaccuracyrequiresthatthereisatimeafterwhich
+strongaccuracyholds.Formally,9satisfieseventualstrongaccuracyif
+VF,VHG$l(F), =t=$,Vt’at,vp,qE~ –F(t’):p@H(q, t’).
+Anobservationisnowinorder.Sinceallfaultyprocesseswillcrashaftersome
+finitetime,wehave:
+VF,3tG3,Vt’at:II –F(t’)=correct(F).
+Thus,anequivalentandsimplerformulationofeventualstrongaccuracyis:
+EventualStrongAccuracy. Thereisatimeafterwhichcorrectprocessesare
+notsuspectedbyanycorrectprocess.Formally,9satisfieseventualstrong
+accuracyif
+VF,VHE$3(F), 3=3,Vt’2t,Vp,qEcorrect(F) :p$!I/(q,1’).
+Similarly,wespecifyeventualweakaccuracyasfollows:
+EventualWeakAccuracy. Thereisatimeafterwhichsomecorrectprocessis
+neversuspectedbyanycorrectprocess.Formally,9satisfieseventualweak
+accuracyif
+VF,VHE9(F), 3tG3,3pEcorrect(F),
+Vr’at,Vqccorrect(F):p@H(q,/’).
+Wewillrefertoeventualstrongaccuracyandeventualweakaccuracyas
+eventualaccuracyproperties,andstrongaccuracyandweakaccuracyaspe~etual
+accuracyproperties.
+2.4.FAILUREDETECTORCLASSES.AfailuredetectorissaidtobePe~ectifit
+satisfiesstrongcompleteness andstrongaecuraey.Thesetofallsuchfailure
+detectors,calledtheclassofPetfectfailuredetectors, isdenotedby9.Similar
+definitionsariseforeachpairofcompleteness andaccuracyproperties.There
+areeightsuchpairs,obtainedbyselectingoneofthetwocompletenessproper-
+tiesandoneofthefouraccuracypropertiesintroducedintheprevioussection.
+Theresultingdefinitionsandcorresponding notationaregiveninFigure1.
+2.5.ALGORITHMSANDRUNS.Inthispaper,wefocusonalgorithmsthatuse
+unreliablefailuredetectors.Todescribesuchalgorithms,weonlyneedinformal
+===== PAGE 12 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstraçõesparatermpo
+•Unreliable Failure Detectors for Reliable Distributed Systems
+UnreliableFailureDetectorsforReliableDistributed Systems 233
+WeakAccuracy. Somecorrectprocessisneversuspected.Formally,‘3satis-
+fiesweakaccuracyif
+VF,VH~$3(F),3pEcorrect(F), VtE3,VgGII–F(t):p @H(q,t).
+Evenweakaccuracyguarantees thatatleastonecorrectprocessisnever
+suspected.Sincethistypeofaccuracymaybedifficulttoachieve,weconsider
+failuredetectorsthatmaysuspecteve~processatonetimeoranother.Infor-
+mally,weonlyrequirethatstrongaccuracyorweakaccuracyareeventually
+satisfied.Theresultingpropertiesarecalledeventualstrongaccuracyandeventual
+weakaccuracy,respectively.
+Forexample,eventualstrongaccuracyrequiresthatthereisatimeafterwhich
+strongaccuracyholds.Formally,9satisfieseventualstrongaccuracyif
+VF,VHG$l(F), =t=$,Vt’at,vp,qE~ –F(t’):p@H(q, t’).
+Anobservationisnowinorder.Sinceallfaultyprocesseswillcrashaftersome
+finitetime,wehave:
+VF,3tG3,Vt’at:II –F(t’)=correct(F).
+Thus,anequivalentandsimplerformulationofeventualstrongaccuracyis:
+EventualStrongAccuracy. Thereisatimeafterwhichcorrectprocessesare
+notsuspectedbyanycorrectprocess.Formally,9satisfieseventualstrong
+accuracyif
+VF,VHE$3(F), 3=3,Vt’2t,Vp,qEcorrect(F) :p$!I/(q,1’).
+Similarly,wespecifyeventualweakaccuracyasfollows:
+EventualWeakAccuracy. Thereisatimeafterwhichsomecorrectprocessis
+neversuspectedbyanycorrectprocess.Formally,9satisfieseventualweak
+accuracyif
+VF,VHE9(F), 3tG3,3pEcorrect(F),
+Vr’at,Vqccorrect(F):p@H(q,/’).
+Wewillrefertoeventualstrongaccuracyandeventualweakaccuracyas
+eventualaccuracyproperties,andstrongaccuracyandweakaccuracyaspe~etual
+accuracyproperties.
+2.4.FAILUREDETECTORCLASSES.AfailuredetectorissaidtobePe~ectifit
+satisfiesstrongcompleteness andstrongaecuraey.Thesetofallsuchfailure
+detectors,calledtheclassofPetfectfailuredetectors, isdenotedby9.Similar
+definitionsariseforeachpairofcompleteness andaccuracyproperties.There
+areeightsuchpairs,obtainedbyselectingoneofthetwocompletenessproper-
+tiesandoneofthefouraccuracypropertiesintroducedintheprevioussection.
+Theresultingdefinitionsandcorresponding notationaregiveninFigure1.
+2.5.ALGORITHMSANDRUNS.Inthispaper,wefocusonalgorithmsthatuse
+unreliablefailuredetectors.Todescribesuchalgorithms,weonlyneedinformal
+===== PAGE 13 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstraçõesparatempo
+•Unreliable Failure Detectors for Reliable Distributed Systems
+234 T.D.CHANDRAANDS.TOUEG
+Accuracy
+Completeness Strong Weak EventualStrong EventuaIWeak
+Strong Perfect Strung Eventuoilp Perfect Eventuall~ Strvng
+9 Y 09 Oy’
+Weak Wenk EventuaU~ Weak
+9 w 02 Ow
+FIG.1.Eightclassesoffailuredetectorsdefinedintermsofaccuracyandcompleteness.
+definitions ofalgorithms andruns,based ontheformal definitions given
+Chandra etal.[19921.11
+in
+AnalgorithmAisacollectionofndeterministic automata, oneforeach
+processinthesystem.Computation proceedsinstepsofA.Ineachstep,a
+process(1)mayreceiveamessagethatwassenttoit,(2)queriesitsfailure
+detectormodule,(3)undergoesastatetransition,and(4)maysendamessageto
+asingleprocess.12Sincewemodelasynchronoussystems,messagesmayexperi-
+encearbitrary(butfinite)delays.Furthermore, thereisnoboundonrelative
+processspeeds.
+ArunofalgorithmAusingafailuredetectorQJisatupleR=(F,Ha,I,S,T)
+whereFisafailurepattern,HQG~(F) isahistoryoffailuredetector~for
+failurepatternF,1isaninitialconfiguration ofA,Sisaninfinitesequenceof
+stepsofA,andTisalistofincreasingtimevaluesindicatingwheneachstepin
+Soccurred.Arunmustsatisfycertainwell-formedness andfairnessproperties.
+Inparticular,(1)aprocesscannottakeastepafteritcrashes,(2)whenaprocess
+takesastepandqueriesitsfailuredetectormodule,itgetsthecurrentvalue
+outputbyitslocalfailuredetectormodule,and(3)everyprocessthatiscorrect
+inFtakesaninfinitenumberofstepsinSandeventuallyreceiveseverymessage
+senttoit.
+Informally,aproblemPisdefinedbyasetofpropertiesthatrunsmustsatisfy.
+AnalgorithmAsolvesaproblemPusingafailuredetector~ifalltherunsofA
+using$3satisfythepropertiesrequiredbyP.Let%beaclassoffailuredetectors.
+AlgorithmAsolvesproblem Pusing%ifforall!2dE%,AsolvesPusing!3.
+Finally,wesaythatproblemPcanbesolvedusing%ifforallfailuredetectors9
+c&thereisanalgorithmAthatsolvesPusingQ.
+Weusethefollowingnotation.LetvbeavariableinalgorithmA.Wedenote
+byUPprocessp’scopyofv.ThehistoryofvinrunRisdenotedby~,thatis,
+#(p, t)isthevalueofVPattimetinrunR.Wedenoteby3Pprocessp’slocal
+failuredetectormodule.Thus,thevalueof!21PattimetinrunR=(F,H%,1,S,T)
+isHQ(p, t).
+2.6.REDUCIBILITY.WenowdefinewhatitmeansforanalgorithmTQ-Q,to
+transformafailuredetectorQintoanotherfailuredetector$3’(T9+Q, iscalled
+areductionalgotidtm). AlgorithmTa+9,uses~tomaintainavariableoutputpat
+everyprocessp.Thisvariable,whichispartofthelocalstateofp,emulatesthe
+outputofQ‘atp.AlgorithmTQ-Q,transforms!23intoQil’ifandonlyifforevery
+runR=(F,HQ,1,S,T)ofTQ+Q, usingS3,outpu~ E$3’(F).Notethat
+IIForma]definitionsarenecessaginChandraetal.[1992]toProveasubtlelowerbound.
+12Chandraetal.[1992]assumethateaclrstepisatomic,thatis,indivisiblewithreSpeCttofailures.
+Furthermore,eachprocesscansendamessagetoallprocessesduringsuchastep.Theseassumptions
+weremadetostrengthenthelowerboundresultofChandraetal,[1992].
+===== PAGE 14 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+AbstraçõesparaTempo
+The Weakest Failure Detector for Solving Consensus
+TUSHAR DEEPAK CHANDRA
+IBM T.J. Watson Research Center, Hawthorne, New York
+VASSOS HADZILACOS
+University of Toronto, Toronto, Ontario, Canada
+AND
+SAM TOUEG
+Cornell University, Ithaca, New York
+Abstract. We determine what information about failures is necessary and sufficient to solve
+Consensus in asynchronous distributed systems subject to crash failures. In Chandra and Toueg
+[1996], it is shown that {0,af a i l u r ed e t e c t o rt h a tp r o v i d e ss u r p r i s i n g l yl i t t l ei n f o r m a t i o na b o u t
+which processes have crashed, is sufficient to solve Consensus in asynchronous systems with a
+majority of correct processes. In this paper, we prove that to solve Consensus, any failure detector has
+to provide at least as much information as {0.T h u s ,{0is indeed the weakest failure detector for
+solving Consensus in asynchronous systems with a majority of correct processes.
+Categories and Subject Descriptors: C.2.4 [ Computer-Communication Networks]: Distributed Sys-
+tems—distributed applications; distributed databases; network operating systems; C.4 [Performance of
+Systems]: —reliability, availability, and serviceability; D.1.3 [Programming Techniques]: Concurrent
+programming—distributed programming;D.4.5 [Operating Systems]: Reliability—fault-tolerance;F.1.1
+[Computation by Abstract Devices ]: Models of Computation— automata; relations among models;
+F.1.2 [Computation by Abstract Devices]: Modes of Computation—parallelism and concurrency;H.2.4
+[Database Management]: Systems—concurrency; distributed systems; transaction processing
+General Terms: Algorithms, Reliability, Theory
+Additional Key Words and Phrases: agreement problem, asynchronous systems, atomic broadcast,
+Byzantine Generals’problem, commit problem, consensus problem, crash failures, failure detection,
+fault-tolerance, message passing, partial synchrony, processor failures
+The research of the authors was supported by National Science Foundation (NSF) grants CCR
+89-01780, CCR 91-02231, and CCR 94-02896, DARPA/NASA Ames grant NAG-2-593, grants from
+the IBM Endicott Programming Laboratory, and Siemens Corp, and a grant from the Natural
+Sciences and Engineering Research Council of Canada.
+Ap r e l i m i n a r yv e r s i o no ft h i sp a p e ra p p e a r e di nProceedings of the 11th ACM Symposium on Principles of
+Distributed Computing(Vancouver, B.C., Canada, Aug. 10 –12). ACM, New York, 1992, pp. 147–158.
+Authors’ present addresses: T. D. Chandra, H2-L10, IBM T. J. Watson Research Center, 30 Saw Mill
+Road, Hawthorne, NY 10532; V. Hadzilacos, Computer Systems Research Institute, University of
+Toronto, 6 King’s College Road, Toronto, Ont., Canada M5S 1A1; S. Toueg, Computer Science
+Department, Upson Hall, Cornell University, Ithaca, NY 14853.
+Permission to make digital / hard copy of part or all of this work for personal or classroom use is
+granted without fee provided that the copies are not made or distributed for profit or commercial
+advantage, the copyright notice, the title of the publication, and its date appear, and notice is given
+that copying is by permission of the Association for Computing Machinery (ACM), Inc. To copy
+otherwise, to republish, to post on servers, or to redistribute to lists, requires prior specific permission
+and / or a fee.
+q1995 ACM 0004-5411/95/0700-0685 $03.50
+Journal of the ACM, Vol. 43, No. 4, July 1996, pp. 685–722.
+234 T.D.CHANDRAANDS.TOUEG
+Accuracy
+Completeness Strong Weak EventualStrong EventuaIWeak
+Strong Perfect Strung Eventuoilp Perfect Eventuall~ Strvng
+9 Y 09 Oy’
+Weak Wenk EventuaU~ Weak
+9 w 02 Ow
+FIG.1.Eightclassesoffailuredetectorsdefinedintermsofaccuracyandcompleteness.
+definitions ofalgorithms andruns,based ontheformal definitions given
+Chandra etal.[19921.11
+in
+AnalgorithmAisacollectionofndeterministic automata, oneforeach
+processinthesystem.Computation proceedsinstepsofA.Ineachstep,a
+process(1)mayreceiveamessagethatwassenttoit,(2)queriesitsfailure
+detectormodule,(3)undergoesastatetransition,and(4)maysendamessageto
+asingleprocess.12Sincewemodelasynchronoussystems,messagesmayexperi-
+encearbitrary(butfinite)delays.Furthermore, thereisnoboundonrelative
+processspeeds.
+ArunofalgorithmAusingafailuredetectorQJisatupleR=(F,Ha,I,S,T)
+whereFisafailurepattern,HQG~(F) isahistoryoffailuredetector~for
+failurepatternF,1isaninitialconfiguration ofA,Sisaninfinitesequenceof
+stepsofA,andTisalistofincreasingtimevaluesindicatingwheneachstepin
+Soccurred.Arunmustsatisfycertainwell-formedness andfairnessproperties.
+Inparticular,(1)aprocesscannottakeastepafteritcrashes,(2)whenaprocess
+takesastepandqueriesitsfailuredetectormodule,itgetsthecurrentvalue
+outputbyitslocalfailuredetectormodule,and(3)everyprocessthatiscorrect
+inFtakesaninfinitenumberofstepsinSandeventuallyreceiveseverymessage
+senttoit.
+Informally,aproblemPisdefinedbyasetofpropertiesthatrunsmustsatisfy.
+AnalgorithmAsolvesaproblemPusingafailuredetector~ifalltherunsofA
+using$3satisfythepropertiesrequiredbyP.Let%beaclassoffailuredetectors.
+AlgorithmAsolvesproblem Pusing%ifforall!2dE%,AsolvesPusing!3.
+Finally,wesaythatproblemPcanbesolvedusing%ifforallfailuredetectors9
+c&thereisanalgorithmAthatsolvesPusingQ.
+Weusethefollowingnotation.LetvbeavariableinalgorithmA.Wedenote
+byUPprocessp’scopyofv.ThehistoryofvinrunRisdenotedby~,thatis,
+#(p, t)isthevalueofVPattimetinrunR.Wedenoteby3Pprocessp’slocal
+failuredetectormodule.Thus,thevalueof!21PattimetinrunR=(F,H%,1,S,T)
+isHQ(p, t).
+2.6.REDUCIBILITY.WenowdefinewhatitmeansforanalgorithmTQ-Q,to
+transformafailuredetectorQintoanotherfailuredetector$3’(T9+Q, iscalled
+areductionalgotidtm). AlgorithmTa+9,uses~tomaintainavariableoutputpat
+everyprocessp.Thisvariable,whichispartofthelocalstateofp,emulatesthe
+outputofQ‘atp.AlgorithmTQ-Q,transforms!23intoQil’ifandonlyifforevery
+runR=(F,HQ,1,S,T)ofTQ+Q, usingS3,outpu~ E$3’(F).Notethat
+IIForma]definitionsarenecessaginChandraetal.[1992]toProveasubtlelowerbound.
+12Chandraetal.[1992]assumethateaclrstepisatomic,thatis,indivisiblewithreSpeCttofailures.
+Furthermore,eachprocesscansendamessagetoallprocessesduringsuchastep.Theseassumptions
+weremadetostrengthenthelowerboundresultofChandraetal,[1992].
+===== PAGE 15 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Abstraçõesparatempo
+•Unreliable Failure Detectors for Reliable Distributed Systems
+234 T.D.CHANDRAANDS.TOUEG
+Accuracy
+Completeness Strong Weak EventualStrong EventuaIWeak
+Strong Perfect Strung Eventuoilp Perfect Eventuall~ Strvng
+9 Y 09 Oy’
+Weak Wenk EventuaU~ Weak
+9 w 02 Ow
+FIG.1.Eightclassesoffailuredetectorsdefinedintermsofaccuracyandcompleteness.
+definitions ofalgorithms andruns,based ontheformal definitions given
+Chandra etal.[19921.11
+in
+AnalgorithmAisacollectionofndeterministic automata, oneforeach
+processinthesystem.Computation proceedsinstepsofA.Ineachstep,a
+process(1)mayreceiveamessagethatwassenttoit,(2)queriesitsfailure
+detectormodule,(3)undergoesastatetransition,and(4)maysendamessageto
+asingleprocess.12Sincewemodelasynchronoussystems,messagesmayexperi-
+encearbitrary(butfinite)delays.Furthermore, thereisnoboundonrelative
+processspeeds.
+ArunofalgorithmAusingafailuredetectorQJisatupleR=(F,Ha,I,S,T)
+whereFisafailurepattern,HQG~(F) isahistoryoffailuredetector~for
+failurepatternF,1isaninitialconfiguration ofA,Sisaninfinitesequenceof
+stepsofA,andTisalistofincreasingtimevaluesindicatingwheneachstepin
+Soccurred.Arunmustsatisfycertainwell-formedness andfairnessproperties.
+Inparticular,(1)aprocesscannottakeastepafteritcrashes,(2)whenaprocess
+takesastepandqueriesitsfailuredetectormodule,itgetsthecurrentvalue
+outputbyitslocalfailuredetectormodule,and(3)everyprocessthatiscorrect
+inFtakesaninfinitenumberofstepsinSandeventuallyreceiveseverymessage
+senttoit.
+Informally,aproblemPisdefinedbyasetofpropertiesthatrunsmustsatisfy.
+AnalgorithmAsolvesaproblemPusingafailuredetector~ifalltherunsofA
+using$3satisfythepropertiesrequiredbyP.Let%beaclassoffailuredetectors.
+AlgorithmAsolvesproblem Pusing%ifforall!2dE%,AsolvesPusing!3.
+Finally,wesaythatproblemPcanbesolvedusing%ifforallfailuredetectors9
+c&thereisanalgorithmAthatsolvesPusingQ.
+Weusethefollowingnotation.LetvbeavariableinalgorithmA.Wedenote
+byUPprocessp’scopyofv.ThehistoryofvinrunRisdenotedby~,thatis,
+#(p, t)isthevalueofVPattimetinrunR.Wedenoteby3Pprocessp’slocal
+failuredetectormodule.Thus,thevalueof!21PattimetinrunR=(F,H%,1,S,T)
+isHQ(p, t).
+2.6.REDUCIBILITY.WenowdefinewhatitmeansforanalgorithmTQ-Q,to
+transformafailuredetectorQintoanotherfailuredetector$3’(T9+Q, iscalled
+areductionalgotidtm). AlgorithmTa+9,uses~tomaintainavariableoutputpat
+everyprocessp.Thisvariable,whichispartofthelocalstateofp,emulatesthe
+outputofQ‘atp.AlgorithmTQ-Q,transforms!23intoQil’ifandonlyifforevery
+runR=(F,HQ,1,S,T)ofTQ+Q, usingS3,outpu~ E$3’(F).Notethat
+IIForma]definitionsarenecessaginChandraetal.[1992]toProveasubtlelowerbound.
+12Chandraetal.[1992]assumethateaclrstepisatomic,thatis,indivisiblewithreSpeCttofailures.
+Furthermore,eachprocesscansendamessagetoallprocessesduringsuchastep.Theseassumptions
+weremadetostrengthenthelowerboundresultofChandraetal,[1992].
+===== PAGE 16 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Perfect Failure Detector
+50 2 Basic Abstractions
+Module 2.6:Interface and properties of the perfect failure detector
+Module:
+Name:PerfectFailureDetector,instanceP.
+Events:
+Indication:⟨P,Crash|p⟩:D e t e c t st h a tp r o c e s sphas crashed.
+Properties:
+PFD1:Strong completeness:Eventually, every process that crashes is permanently
+detected by every correct process.
+PFD2:Strong accuracy:If a processpis detected by any process, then phas
+crashed.
+Algorithm: Exclude on Timeout. Algorithm2.5,w h i c hw ec a l l“ E x c l u d eo n
+Timeout,” implements a perfect failure detector assuming a synchronous system.
+The perfect communication links do not lose messages sent among correct pro-
+cesses, and the transmission period of every message is bounded by some known
+constant, in comparison to which the local processing time of a process, as well as
+the clock drifts, are negligible. The algorithm exchanges heartbeat messages among
+all processes and uses a speciﬁc timeout mechanism initialized with a delay∆.T h e
+delay is chosen large enough such that every process has enough time to send a
+heartbeat message to all, every heartbeat message has enough time to be delivered,
+the correct destination processes have enough time to process the heartbeat and to
+send a reply message, and the replies have enough time to reach the original sender
+and to be processed. Whenever the timeout period expires, a ⟨Timeout⟩event
+is triggered and all processes from whichno reply has been received are declared
+to have crashed. Furthermore, a new exchange of heartbeat and reply messages is
+started.
+The algorithm keeps track of the processes that did not return the reply in time
+in a variabledetectedand triggers one event⟨Crash|p⟩for every processpthat it
+adds todetected.
+Correctness.Consider thestrong completenessproperty of a perfect failure detec-
+tor. If a processpcrashes, it stops replying to heartbeat messages, and no process
+will deliver its messages: remember that perfect links ensure that no message is
+delivered unless it was sent. Every correct process will thus detect the crash ofp.
+Consider now thestrong accuracyproperty of a perfect failure detector. The
+crash of a processpis detected by some other processqonly ifqdoes not deliver
+am e s s a g ef r o mpbefore the timeout period. This can happen only ifphas indeed
+crashed because the algorithm makes surepmust have sent a message otherwise,
+and the synchrony assumption implies that the message should have been delivered
+before the timeout period.
+•Encapsulasuposiçõesde um sistemasíncrono
+===== PAGE 17 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Perfect Failure 
+Detector
+Implementaçãoem
+um sistemasíncrono
+2.6 Abstracting Time 51
+Algorithm 2.5:Exclude on Timeout
+Implements:
+PerfectFailureDetector,instanceP.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨P,Init⟩do
+alive:=Π;
+detected:=∅;
+starttimer(∆);
+upon event⟨Timeout⟩do
+forallp∈Πdo
+if(p̸∈alive)∧(p̸∈detected)then
+detected:=detected∪{p};
+trigger⟨P,Crash|p⟩;
+trigger⟨pl,Send|p,[HEARTBEATREQUEST]⟩;
+alive:=∅;
+starttimer(∆);
+upon event⟨pl,Deliver|q,[HEARTBEATREQUEST]⟩do
+trigger⟨pl,Send|q,[HEARTBEATREPL Y]⟩;
+upon event⟨pl,Deliver|p,[HEARTBEATREPL Y]⟩do
+alive:=alive∪{p};
+Performance.For presentation simplicity, we omitted a simple optimization which
+consists in not sending any heartbeat messages to processes that were detected to
+have crashed.
+It is important to notice that the time to detect a failure depends on the timeout
+delay. A large timeout, say ten times the expected delay needed to send a message
+and deliver it to all processes, would reasonably cope with situations where the delay
+would be slightly extended. However, one would want to detect and react to failures
+earlier, with a shorter timeout. The risk here is that the probability to falsely detect
+ac r a s hi sh i g h e r .O n ew a yt oc o p ew i t hs u c hat r a d e - o f fi st oa s s u m ea ni m p e r f e c t
+failure detector, as we will discuss later.
+2.6.3 Leader Election
+Often one may not need to detect which processes have failed, but rather need to
+identify one process that hasnotfailed. This process may then act as theleaderthat
+coordinates some steps of a distributed algorithm, and in a sense it istrustedby the
+other processes to act as their leader. Theleader electionabstraction introduced here
+provides such support. It can also be viewed as a failure detector in the sense that
+its properties do not depend on the actual computation of the processes but rather
+on their failures. Indeed, the leader-election abstraction can be implemented in a
+straightforward way from a perfect failure detector.
+// se p nãoalive no intervaloe naotinhasidodetectado
+//  entaoagora detectou
+//             sinalizacrash de p
+// paratodoprocesso, continua monitorando
+// reset de alive e 
+// do timer
+// se recebeupedidode heartbeat,
+// responde(processosendomonitorado)
+// aoreceberreply, marcaprocessovivo
+===== PAGE 18 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+P1
+PN
+...
+--- textos extraidos de imagens (OCR) ---
+P1 -
+•••
+PN
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 19 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+P1
+PN
+...
+--- textos extraidos de imagens (OCR) ---
+VVV
+Alive I crash Pr
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 20 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+P2
+P1
+PN
+...
+...
+PN
+P3 ...  PN
+--- textos extraidos de imagens (OCR) ---
+P1
+PN
+P2
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+•
+PN
+P3 ... PN
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 21 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Detecçãode Defeito~ Eleiçãode Líder
+•Aoinvésde detectarprocessosfalhos, detectamosum 
+processoquenãofalhou
+–Eleiçãode líderpodeservista comodetecçãode defeitopoisdepente
+estritamentedestainformaçãosobreosprocessos52 2 Basic Abstractions
+Module 2.7:Interface and properties of leader election
+Module:
+Name:LeaderElection,instancele.
+Events:
+Indication:⟨le,Leader|p⟩:I n d i c a t e st h a tp r o c e s spis elected as leader.
+Properties:
+LE1:Eventual detection:Either there is no correct process, or some correct process
+is eventually elected as the leader.
+LE2:Accuracy:If a process is leader, then all previously elected leaders have
+crashed.
+We consider the leader-election abstr action only for crash-stop process
+abstractions; it cannot be formulated for crash-recovery and arbitrary-fault process
+abstractions.
+More generally, the leader-election abstraction consists in choosing one process
+to be selected as a unique representative of the group of processes in the system. For
+this abstraction to be useful in a distributed setting, a new leader should be elected if
+the current leader crashes. The abstractioni sp a r t i c u l a r l yu s e f u li nap r i m a r y - b a c k u p
+replication scheme, for instance. Following this scheme, a set of replica processes
+coordinate their activities to provide the illusion of a unique highly available service
+that tolerates faults of some processes. Among the set of replica processes, one is
+chosen as the leader. This leader process, sometimes called theprimary,t r e a t st h e
+requests submitted by the client processes on behalf of the other replicas, called
+backups.B e f o r et h el e a d e rr e t u r n sar e p l yt oag i v e nc l i e n t ,i tu p d a t e st h eb a c k u p s .
+If the leader crashes, one of the backups is elected as the new leader. We will study
+algorithms of this type for implementing consensus in Chap.5.
+Speciﬁcation.We deﬁne the leader-election abstraction in terms of a speciﬁc
+⟨Leader|p⟩indication event. When triggered with a parameterpat some given
+time, it means that processpis elected as leader from that time on until it crashes.
+The properties of the abstraction are given in Module2.7.
+Theeventual detectionproperty ensures the eventual presence of a correct leader.
+Clearly, it may be the case that, at some point in time, no process is the leader. It may
+also be the case that no leader is running. However, the property ensures that, unless
+there is no correct process, some correct process is eventually elected as the leader.
+Theaccuracyproperty ensures the stability of the leader. In other words, it ensures
+that the leader may only change when the pastl e a d e rh a sc r a s h e d .I n d i r e c t l y ,t h i s
+property precludes the possibility for two processes to be leader at the same time.
+Algorithm: Monarchical Leader Election.Algorithm2.6implements the leader-
+election abstraction assuming a perfect failure detector. The algorithm exploits
+the a-priori ranking among the processes (see Sect. 2.1). A process can become
+===== PAGE 22 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Detecçãode Defeito~ Eleiçãode Líder
+•eleiçãode lídera partirde detector de defeito2.6 Abstracting Time 53
+Algorithm 2.6:Monarchical Leader Election
+Implements:
+LeaderElection,instancele.
+Uses:
+PerfectFailureDetector,instanceP.
+upon event⟨le,Init⟩do
+suspected:=∅;
+leader:=⊥;
+upon event⟨P,Crash|p⟩do
+suspected:=suspected∪{p};
+uponleader̸=maxrank(Π∩suspected)do
+leader:=maxrank(Π∩suspected);
+trigger⟨le,Leader|leader⟩;
+leader only if all processes with a higher rank have crashed. Imagine that the rank
+represents the royal ordering in a monarchy. The queen has the highest rank, the
+prince the second highest, and so on. The prince becomes leader if and only if the
+queen dies. If the prince dies, maybe his younger sister is the next in the list, and so
+on.
+The algorithm expresses this order with a function maxrank(S),w h i c hs e l e c t s
+the process with the highest rank from a set of processes S.I no t h e rw o r d s ,
+maxrank(S)=a r g m a xp∈S{rank(p)}.
+Correctness.Theeventual detectionproperty follows from thestrong completeness
+property ofP,w h e r e a st h eaccuracyproperty follows from thestrong accuracy
+property ofP.
+Performance.The process of becoming a leader is a local operation. The time to
+react to a failure and become the new leaderdirectly depends on the latency of the
+failure detector.
+2.6.4 Eventually Perfect Failure Detection
+Just like we can encapsulate timing assumptions of a synchronous system in a
+perfect failure-detectorabstraction, we can similarly encapsulate timing assump-
+tions of a partially synchronous system within aneventually perfect failure detector
+abstraction.
+Speciﬁcation.An eventually perfect failure-detector abstraction detects crashes
+accurately after some a priori unknown point in time, but may make mistakes before
+that time. This captures the intuition that, most of the time, timeout delays can be
+adjusted so they can lead to accurately detecting crashes. However, there are peri-
+ods where the asynchrony of the underlying system prevents failure detection to be
+// se houveavisode crash de p do detector,
+// marcap comosuspeito
+// guarda:  se lidernãoéo maiorentre osnãosuspeitos
+// define novo lider
+// avisanovo lideraomodulo queusaa eleicao
+===== PAGE 23 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Eventually Perfect Failure Detector
+•Encapsulasuposiçõesde um sistemaparcialmentesíncrono
+54 2 Basic Abstractions
+Module 2.8:Interface and properties of the eventually perfect failure detector
+Module:
+Name:EventuallyPerfectFailureDetector,instance✸P.
+Events:
+Indication:⟨✸P,Suspect|p⟩:N o t i ﬁ e st h a tp r o c e s spis suspected to have crashed.
+Indication:⟨✸P,Restore|p⟩:N o t i ﬁ e st h a tp r o c e s spis not suspected anymore.
+Properties:
+EPFD1:Strong completeness:Eventually, every process that crashes is perma-
+nently suspected by every correct process.
+EPFD2:Eventual strong accuracy:Eventually, no correct process is suspected by
+any correct process.
+accurate and leads to false suspicions. In this case, we talk about failure suspicion
+instead of failure detection.
+More precisely, to implement an eventually perfect failure detector abstraction,
+the idea is to also use a timeout, and to suspect processes that did not send heartbeat
+messages within a timeout delay. The original timeout might be set to a short dura-
+tion if the goal is to react quickly to failures. Obviously, a suspicion may be wrong
+in a partially synchronous system. A processpmay suspect a processq,e v e ni fqhas
+not crashed, simply because the timeout delay chosen bypto suspect the crash ofq
+was too short. In this case,p’s suspicion aboutqis false. Whenpreceives a message
+fromq,previses its judgment and stops suspectingq.P r o c e s spalso increases its
+timeout delay; this is becausepdoes not know what the bound on communication
+delay will eventually be; it only knows there will be one. Clearly, ifqnow crashes,p
+will eventually suspectqand will never revise its judgment. Ifqdoes not crash then
+there is a time after whichpwill stop suspectingq,i . e . ,t h et i m e o u td e l a yu s e db yp
+to suspectqwill eventually be large enough becausepkeeps increasing it whenever
+it commits a false suspicion. This is because we assume that there is a time after
+which the system is synchronous.
+An eventually perfect failure detector is denoted by ✸P(where✸stands for
+“eventually”) and deﬁned by⟨Suspect⟩and⟨Restore⟩events. A processpis
+said to besuspectedby processqafterqhas triggered the event⟨Suspect|p⟩
+and until it triggers the event⟨Restore|p⟩,w h i c hi ss a i dt orestorep.M o d u l e2.8
+describes the properties of the abstraction, which consist of a strong completeness
+property and aneventual strong accuracyproperty. Note that even though thestrong
+completenessproperty reads almost the same as the corresponding property of the
+perfect failure detector, it means something different because the eventually perfect
+failure detector can restore a suspected process.
+Algorithm: Increasing Timeout.Algorithm2.7,c a l l e d“ I n c r e a s i n gT i m e o u t , ”
+implements an eventually perfect failure detector assuming a partially synchronous
+===== PAGE 24 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Eventually  Perfect 
+Failure Detector
+2.6 Abstracting Time 55
+Algorithm 2.7:Increasing Timeout
+Implements:
+EventuallyPerfectFailureDetector,instance✸P.
+Uses:
+PerfectPointToPointLinks,instancepl.
+upon event⟨✸P,Init⟩do
+alive:=Π;
+suspected:=∅;
+delay:=∆;
+starttimer(delay);
+upon event⟨Timeout⟩do
+ifalive∩suspected̸=∅then
+delay:=delay+∆;
+forallp∈Πdo
+if(p̸∈alive)∧(p̸∈suspected)then
+suspected:=suspected∪{p};
+trigger⟨✸P,Suspect|p⟩;
+else if(p∈alive)∧(p∈suspected)then
+suspected:=suspected∩{p};
+trigger⟨✸P,Restore|p⟩;
+trigger⟨pl,Send|p,[HEARTBEATREQUEST]⟩;
+alive:=∅;
+starttimer(delay);
+upon event⟨pl,Deliver|q,[HEARTBEATREQUEST]⟩do
+trigger⟨pl,Send|q,[HEARTBEATREPL Y]⟩;
+upon event⟨pl,Deliver|p,[HEARTBEATREPL Y]⟩do
+alive:=alive∪{p};
+system. As for Algorithm2.5(“Exclude on Timeout”), we make use of a speciﬁc
+timeout mechanism initialized with a delay∆.I nA l g o r i t h m2.7,ap r o c e s st h a ti s
+suspected does not remain suspected forever as in Algorithm 2.5;i n s t e a d ,w h e na
+message arrives from a suspected process after the timeout has expired, a⟨Restore⟩
+event is triggered for the process and the timeout value is increased.
+Correctness.Thestrong completenessproperty is satisﬁed as for Algorithm 2.5
+(“Exclude on Timeout”). If a process crashes, it will stop sending messages and will
+be suspected by every correct process; no process will ever revise its judgment about
+that suspicion.
+For theeventual strong accuracyproperty, consider the point in time after which
+the system becomes synchronous and the timeout delay becomes larger than twice
+the message transmission delay (plus the clock drifts and the local processing times).
+After this point in time, for any heartbeat message sent by a correct process to a cor-
+rect process, a heartbeat reply message isreceived within the timeout delay. Hence,
+// todosprocessosconsideradosvivos
+// timeout expira…
+// se existevivo e suspeito
+// aumentao intervalode timeout (paranaoerrartantonaproxima)
+// se p nãoestavivo (e naosuspeitadele)
+//       passaa suspeitarde p 
+//       avisasuspeito
+// se p estavivo (e suspeitadele)
+//      deixade suspeitar
+//      avisaquenaosuspeitamais
+// inicianovo ciclode monitoracao
+// reset de alive
+//           e do timer –possivelmenteatualizado
+===== PAGE 25 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Eventual Failure Detection ~ Eventual LiderElection
+•Implementaçãode eventualeleiçãode lídera partirde 
+eventualdetector de defeito
+56 2 Basic Abstractions
+any correct process that was wrongly suspecting some correct process will revise its
+suspicion, and no correct process will ever be suspected by a correct process.
+Performance.Analogously to the perfect failure detector, the time to detect a failure
+depends on the timeout delay. The difference here is that the initial timeout can be
+set more aggressively so that✸Preacts faster to failures thanP.T h i sm a yl e a d
+to false suspicions, but as the speciﬁcation of✸Ppermits them, they do no harm,
+unlike in the case ofP.
+2.6.5 Eventual Leader Election
+As we discussed earlier, instead of focusing on faulty processes, it may be better to
+look at correct ones. In particular, it is sometimes convenient to elect a correct pro-
+cess that will perform certain computations on behalf of the others. With a perfect
+failure detector, one could implement a perfect leader-election abstraction with the
+properties of Module2.7.T h i si si m p o s s i b l ew i t ha ne v e n t u a l l yp e r f e c tf a i l u r ed e t e c -
+tor (see the exercises at the end of the chapter). Instead, we can implement a weaker
+notion of leader election, which ensures the uniqueness of the leader only eventu-
+ally.A sw ew i l ls e el a t e ri nt h eb o o k ,t h i sa b s t r a c t i o ni su s e f u lw i t h i nc o n s e n s u s
+algorithms. An eventual leader-election abstraction can also be implemented with
+crash-recovery and arbitrary-fault processa b s t r a c t i o n s .I nt h i ss e c t i o n ,w ec o n s i d e r
+only crash-stop and crash-recover process abstractions; the next section describes
+leader election withByzantine processes.
+Speciﬁcation.Theeventual leader-detectorabstraction, with theeventual accu-
+racyandeventual agreementproperties stated in Module2.9,a n dd e n o t e db yΩ,
+encapsulates a leader-election primitive which ensures that eventuallythe correct
+processes will elect the same correct process as their leader. Nothing precludes the
+possibility for leaders to change in an arbitrary manner and for an arbitrary period
+of time. Moreover, many leaders might be elected during the same period of time
+without having crashed. Once a unique leader is determined, and does not change
+Module 2.9:Interface and properties of the eventual leader detector
+Module:
+Name:EventualLeaderDetector,instanceΩ.
+Events:
+Indication:⟨Ω,Trust|p⟩:I n d i c a t e st h a tp r o c e s spis trusted to be leader.
+Properties:
+ELD1:Eventual accuracy:There is a time after which every correct process trusts
+some correct process.
+ELD2:Eventual agreement:There is a time after which no two correct processes
+trust different correct processes.
+===== PAGE 26 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Eventual Failure Detection ~ Eventual LiderElection
+Implementaçãode
+eventualeleiçãode líder
+a partirde 
+eventualdetector de defeito
+2.6 Abstracting Time 57
+again, we say that the leader hasstabilized.S u c has t a b i l i z a t i o ni sg u a r a n t e e db yt h e
+speciﬁcation of Module2.9.T h ea b s t r a c t i o ni sd e ﬁ n e di nt e r m so fas i n g l ei n d i c a -
+tion event⟨Trust|p⟩, which carries the identity of the leader process. Process p
+is said to betrustedafterward until an indication event with another leader process
+occurs.
+Algorithm: Monarchical Eventual Leader Detection.With a crash-stop process
+abstraction, an eventual leader detector can be obtained directly from✸P.A l g o -
+rithm2.8,c a l l e d“ M o n a r c h i c a lE v e n t u a lL e a d e rD e t e c t i o n , ”i m p l e m e n t sΩusing
+the same approach as used in Algorithm2.6(“Monarchical Leader Election”), with
+the only difference that deaths in the royal family are not ﬁnal. The algorithm main-
+tains the set of processes that are suspected by✸Pand declares the nonsuspected
+process with the highest rank to be the leader. Eventually, and provided at least one
+process is correct, the same correct processw i l lb et r u s t e db ya l lc o r r e c tp r o c e s s e s .
+Algorithm 2.8:Monarchical Eventual Leader Detection
+Implements:
+EventualLeaderDetector,instanceΩ.
+Uses:
+EventuallyPerfectFailureDetector,instance✸P.
+upon event⟨Ω,Init⟩do
+suspected:=∅;
+leader:=⊥;
+upon event⟨✸P,Suspect|p⟩do
+suspected:=suspected∪{p};
+upon event⟨✸P,Restore|p⟩do
+suspected:=suspected∩{p};
+uponleader̸=maxrank(Π∩suspected)do
+leader:=maxrank(Π∩suspected);
+trigger⟨Ω,Trust|leader⟩;
+Correctness.Theeventual accuracyproperty of the eventual leader detector fol-
+lows from thestrong completenessproperty of✸Pbecause a process does not
+trust a process that it suspects and because there is a time after which a process
+permanently suspects every processt h a tc r a s h e s .T o g e t h e rw i t ht h eeventual strong
+accuracyproperty of✸P,t h i si m p l i e sa l s ot h eeventual agreementproperty because
+every correct process eventually suspectse x a c t l yt h es e to fc r a s h e dp r o c e s s e s .
+Performance.The algorithm uses only local operations and is therefore immediate.
+The time to react to a failure and become then e wl e a d e rd i r e c t l yd e p e n d so nt h e
+latency of the failure detector in the same way as for Algorithm2.6.
+Algorithm: Elect Lower Epoch.The eventual leader detectorΩcan also be im-
+plemented with the crash-recovery process abstraction. Algorithm2.9(“Elect Lower
+// se p ésuspeito
+// marcap comosuspeito…
+// deixade suspeitar…
+// se naoexisteliderentre osnaosuspeitos
+// define lider
+// avisa
+===== PAGE 27 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Atividades1. Argumente que o algoritmo 2.7 apresenta as propriedades EPFD1 e EPFD2 descritas no 
+módulo 2.8
+2.  Argumente que o algoritmo 2.8 apresenta as propriedades ELD1 e ELD2 descritas no 
+módulo 2.9
+===== PAGE 28 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Atividades3. Descreva um cenário de comunicação com 4 processos onde 1 deles, em um 
+determinado momento, confia em um líder diferente dos demais –
+somente devido a diferentes atrasos de mensagens entre os processos.
+P1
+P4
+P2
+P3
+heartbeat request e reply 
+de cada processo
+sobrepostos
+no tempo
+P1
+P4
+P2
+P3
+===== PAGE 29 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Atividades3. Descreva um cenário de comunicação com 4 processos onde 1 deles, em um 
+determinado momento, confia em um líder diferente dos demais –
+somente devido a diferentes atrasos de mensagens entre os processos.
+P1
+P4
+P2
+P3
+heartbeat request e reply 
+de cada processo
+sobrepostos
+no tempo
+exemplo de 
+atraso
+"fora do 
+esperado"
+===== PAGE 30 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Eventual LiderElection
+Implementaçãode
+eventualeleiçãode líder
+semum detector 
+subjascente
+--- textos extraidos de imagens (OCR) ---
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Algorithm 2.9: Elect Lower Epoch
+Implements:
+EventualLeaderDetector, instance S.
+Uses:
+FairLossPointToPointLinks, instance fll.
+upon event ( 52, Init ) do
+epoch := 0;
+store(epoch);
+candidates :=Ø;
+trigger (S2, Recovery );
+// recovery procedure completes the initialization
+upon event (S2, Recovery ) do
+leader := maxrank(IT);
+trigger ( 50, Trust | leader );
+delay := A;
+retrieve(epoch);
+epoch := epoch + 1;
+store(epoch);
+forall p e II do
+trigger (fl, Send | p, (HEARTBEAT, epoch] );
+candidates :=Ø;
+starttimer (delay);
+upon event ( Timeout ) do
+newleader := select(candidates);
+if newleader ‡ leader then
+delay := delay + 4;
+leader := newleader;
+trigger (52, Trust | leader );
+forall p E II do
+trigger (Al, Send | p, (HEARTBEAT, epoch] );
+candidates :=Ø;
+starttimer(delay);
+upon event (fll, Deliver | g, (HEARTBEAT, ep] ) do
+if exists (s, e) E candidates such that s = q^ e < ep then
+candidates := candidates \ {(g, e)};
+candidates := candidates U (g, ep);
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming
+• Eventual Lider Election
+Implementação de
+eventual eleição de líder
+sem um detector
+subjascente
+Christian Cachin, Rachid Gerraoui, Luis Rodrigues
+===== PAGE 31 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Combina
+–Modelo de processos
+–Canais
+–Possivelmente: detector de defeitos
+•Fail-stop:
+–Processos: determinísticos, podem crash, sem recuperação
+–Canais perfeitos
+–Detector perfeito
+•Fail-noisy:
+–Mesmo acima, com detector eventualmente perfeito (pode errar: noisy)
+•Fail-silent:
+–Mesmo acima, entretanto sem detector de defeito
+•Fail-recovery:
+–Processos sofrem crash e posteriormente recovery
+–Amnésia
+–Links stubborn e eventual leader election
+•Fail-arbitrary:
+–Falhas bizantinas
+•Randomized: 
+–Ortogonal:  processos podem fazer passos nao deterministicos, conforme probabilidades
+===== PAGE 32 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns
+–Conjunto de processos com propriedades 
+especiais
+–Doisquorunsdevemterintersecçãonãovazia
+–Depende do modelo de falha a ser suportado
+•Crash –todos fail-… mencionados
+•Quorum bizantino
+===== PAGE 33 =====
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Modelosde SistemasDistribuídos
+•Quoruns –crash
+–mais de N/2 
+–f < N/2
+•Quoruns bizantinos
+–Quorunstem queintersectaremprocessosnão
+bizantinos(corretos)
+–maisde (N+f)/2
+–Deveexistiraomenosum quorum de processos
+corretos
+•N-f  >  (N+f)/2
+•N > 3f   ouf < N/3

@@ -1,0 +1,492 @@
+===== PAGE 1 =====
+slides provided by the authors
+used in Distributed Systems course by Fernando Dotti 
+PUCRS –Escola Politécnica
+--- textos extraidos de imagens (OCR) ---
+Appears in the Proceedings of the Third Symposium on Operating Systems Design and Implementation, New Orleans, USA, February 1999
+Practical Byzantine Fault Tolerance
+Miguel Castro and Barbara Liskov
+Laboratory for Computer Science,
+Massachusetts Institute of Technology,
+545 Technology Square, Cambridge, MA 02139
+{castro, liskov}@lcs.mit.edu
+slides provided by the authors
+used in Distributed Systems course by Fernando Dotti
+PUCRS - Escola Politécnica
+===== PAGE 2 =====
+Paper
+n"describes a new replication algorithm that is able 
+to tolerate Byzantine faults" 
+n"We believe that Byzantine-fault-tolerant 
+algorithms will be increasingly important in the 
+future because malicious attacks and software 
+errors are increasingly common and can cause 
+faulty nodes to exhibit arbitrary behavior"
+===== PAGE 3 =====
+Paper
+--- textos extraidos de imagens (OCR) ---
+Paper
+• "presents a new, practical algorithm for
+state machine replication [17, 34] that tolerates
+Byzantine faults. "
+• "both liveness and safety provided at most '
+out of a total of n replicas are simultaneously
+faulty"
+• practical ~ efficient:
+one round trip to execute read-only and
+• two round trips to execute read-write oeration
+===== PAGE 4 =====
+System Model
+n"network may fail to deliver, delay, duplicate or 
+deliver out of order
+n"assume independent node failures
+ndifferent implementations, N-versioning ...
+n"use public-key signatures, message 
+authentication codes, and message digests 
+produced by collision-resistant hash functions 
+n"All replicas know the others’ public keys to verify 
+signatures.
+===== PAGE 5 =====
+System Model
+n"We allow for a very strong adversary that can 
+coordinate faulty nodes, delay communication, or 
+delay correct nodesin order to cause the most 
+damage to the replicated service. 
+n"We do assume that the adversary cannot delay 
+correct nodes indefinitely. 
+n"also assume that the adversary ...  is unable to 
+subvert the cryptographic techniques mentioned 
+above.
+===== PAGE 6 =====
+Service Properties
+--- textos extraidos de imagens (OCR) ---
+Service Properties
+• Clients issue requests to the replicated service
+• replicated service is implemented by n replicas
+both liveness and safety provided at most " out
+of a total of n replicas are simultaneously faulty
+• safety: satisfies linearizability, does not rely on
+synchrony
+• livenes: rely on synchrony
+===== PAGE 7 =====
+Service Properties
+ndoes not provide privacy: a faulty replica may leak 
+information to an attacker. 
+nIt is not feasible to offer fault-tolerant privacy in the 
+general casebecause service operations may 
+perform arbitrary computations using their 
+arguments and the service state; replicas need 
+this information in the clear to execute such 
+operations efficiently.
+===== PAGE 8 =====
+Resiliency
+noptimal:   3f +1 is the minimum number of replicas 
+that allow an asynchronous system to provide the 
+safety and liveness properties when up to f are 
+faulty (see [2] for a proof)
+--- textos extraidos de imagens (OCR) ---
+Resiliency
+• optimal: 3f +1 is the minimum number of replicas
+that allow an asynchronous system to provide the
+safety and liveness properties when up to f are
+faulty (see [2] for a proof)
+[2] G. Bracha and S. Toueg. Asynchronous Consensus and Broadcast
+Protocols. Journal of the ACM, 32(4), 1995.
+===== PAGE 9 =====
+Resiliency
+n(why) these many replicas 
+nit must be possible to proceed with n-f replicas
+since f might be faulty and not responding
+n(assynchrony...)  however, it it is possible that the f 
+replicas that did not responded are not faulty –so f of 
+those that responded might be faulty
+neven so responses from non-faulty replicas must 
+outnumber faulty ones, i.e., n-2f > f.
+nThus n > 3f
+===== PAGE 10 =====
+Resiliency
+n(why) these many replicas 
+nit must be possible to proceed with n-f replicas
+since f might be faulty and not responding
+n
+n-f
+n-f for progress
+respond do not  respond
+f
+--- textos extraidos de imagens (OCR) ---
+Resiliency
+• (why) these many replicas
+• it must be possible to proceed with n-f replicas
+since f might be faulty and not responding
+n
+••••••001
+respond
+do not respond
+n-f
+f
+n-f for progress
+===== PAGE 11 =====
+Resiliency
+n(why) these many replicas 
+n(assynchrony...)  however, it is possible that the f 
+replicas that did not responded are not faulty –so f of 
+those that responded might be faulty
+neven so responses from non-faulty replicas must 
+outnumber faulty ones, i.e., n-2f > f.
+nThus n > 3f
+n-f
+respondlate
+n
+(n-f)-f      f
+n
+honest      faulty
+honest > faulty     
+(n-f)-f > f   
+...    
+n > 3f
+===== PAGE 12 =====
+Resiliency
+n(why) these many replicas 
+nany two quouruns of n-f intersect on
+f+1 nodes   =>   therefore one of them is honest 
+f+1
+n
+--- textos extraidos de imagens (OCR) ---
+Resiliency
+• (why) these many replicas
+• any two quouruns of n-f intersect on
+f+1 nodes => therefore one of them is honest
+n
+f+1
+===== PAGE 13 =====
+Algorithm
+nSMR
+neach replica 
+nkeeps the service state
+nexecutes deterministically
+nstarts in the same state
+nset of replicas R, we assume |R|=3f+1
+--- textos extraidos de imagens (OCR) ---
+Algorithm
+• SMR
+• each replica
+keeps the service state
+• executes deterministically
+• starts in the same state
+• set of replicas R, we assume |R|=3f+1
+===== PAGE 14 =====
+Algorithm
+the algorithm ensures the safety property by 
+guaranteeing that all non-faulty replicas agree on a 
+total order for the execution of requests despite failures.
+--- textos extraidos de imagens (OCR) ---
+Algorithm
+The algorithm works roughly as follows:
+1. A client sends a request to invoke a service operation
+to the primary
+2. The primary multicasts the request to the backups
+3. Replicas execute the request and send a reply to the
+client
+4. The client waits for f + 1 replies from different
+replicas with the same result; this is the result of
+the operation.
+the algorithm ensures the safety property by
+guaranteeing that all non-faulty replicas agree on a
+total order for the execution of requests despite failures.
+===== PAGE 15 =====
+The Client
+nA client c
+nsends a request with operation oat timestamp t 
+to what it believes is the current primary using a point-to-
+point message.  t is for 
+exactly once.  msg is signed
+nwaits f+1replies with valid signatures from different 
+replicas i, with same t and 
+result r.  v is the view at i
+nIf the client does not receive replies soon enough, it 
+broadcasts the request to all replicas. 
+nIf the request has already been processed, the replicas 
+simply re-send the reply; (remember the last reply to each 
+client.
+===== PAGE 16 =====
+The Primary and Replica
+nPrimary
+nupon receive 
+atomically multicasts the request to all the backups using 
+the protocol further described
+nReplica
+nupon receive 
+if already handled, sends copy or reply (exactly once)
+otherwise calculates r (response)
+and sends
+--- textos extraidos de imagens (OCR) ---
+The Primary and Replica
+• Primary
+• upon receive REQUEST, 0, t, C) ac
+atomically multicasts the request to all the backups using
+the protocol further described
+• Replica
+upon receive (REQUEST, O, t, C) o.
+if already handled, sends copy or reply (exactly once)
+otherwise calculates r (response)
+and sends
+(REPLY, v, t, c, i, r)oi
+===== PAGE 17 =====
+Normal Case Operation
+na replica's state
+nservice state
+nmessage log
+ncurrent view
+nPrimary
+upon receive client request
+starts three-phase protocol
+pre-prepare; prepare; commit
+--- textos extraidos de imagens (OCR) ---
+Normal Case Operation
+• a replica's state
+• service state •
+• message log •
+current view
+• Primary
+upon receive client request
+starts three-phase protocol
+pre-prepare; prepare; commit
+===== PAGE 18 =====
+Normal Case Operation
+m=
+m
+d   is m's digest,
+v   is view,      n is seq number
+if accepts pre-prepare:
+--- textos extraidos de imagens (OCR) ---
+Normal Case Operation
+C
+mi
+request
+(REQUEST, o, t, c) o
+pre-prepare
+prepare
+commit
+reply
+2
+if accepts pre-prepare:
+(PREPARE, v, n, d, i) oi
+d is m's digest,
+v is view,
+n is seq number
+===== PAGE 19 =====
+Algorithm
+nViews
+nreplicas move through a sequence of 
+configurations called views,  numbered 
+consecutively: v= 1, 2 ...
+nView changes are carried out when it appears that 
+the primary has failed. 
+nIn a view one replica is the primary and the others 
+are backups. 
+nThe primary of a view is replica p s.t. p = v mod |R|
+===== PAGE 20 =====
+Normal Case Operation
+nwhen is a replica prepared?
+npredicate
+nreplica i has in its log
+nmessage m
+npre-prepare msg for m, in view v with seq. number n
+n2f prepare msgs from different backups, 
+matching pre-prepare
+nmatch= same view, sequence number, and digest.
+nThe pre-prepare and prepare phases of the 
+algorithm guarantee that non-faulty replicas agree 
+on a total order for the requests within a view
+===== PAGE 21 =====
+Normal Case Operation
+m=
+m
+d   is m's digest
+v   is view
+if
+--- textos extraidos de imagens (OCR) ---
+Normal Case Operation
+request
+C
+m=
+(REQUEST, o, t, C) o
+pre-prepare:
+prepare
+commit
+reply
+2
+3
+*
+(PRE-PREPARE, V,n, () op, Ti
+•if prepared (m, v, n, i)
+d is m's digest
+{PREPARE, v, n, d, i oi
+v is view
+KCoMMIT, v, n, D(m), i) oi
+===== PAGE 22 =====
+Normal Case Operation
+nwhen is a replica  commited ?
+ncommit-local: predicate on local state
+and 2f+1 msgs commited
+--- textos extraidos de imagens (OCR) ---
+Normal Case Operation
+• when is a replica commited ?
+• commit-local: predicate on local state
+prepared(m, v, n, i)
+and 2f+1 msgs commited
+===== PAGE 23 =====
+Normal Case Operation
+if
+and 2f+1 replicas j
+if committed-local(...)
+r = execute(o)
+jj
+--- textos extraidos de imagens (OCR) ---
+C
+1
+2
+3
+Normal Case Operation
+request
+pre-prepare
+prepare
+commit
+reply
+-
+committed-local(m, v, n, i).
+if prepared(m, v, n, i)
+and 2f+1 replicas i
+if committed-local(...)
+r= execute(o)
+(REPLY, U, t, C, i, r)oi
+===== PAGE 24 =====
+Truncating the log
+nCheckpoints at regular intervals
+nRequests are in log, or already stable
+nEach node maintains multiple copies of state:
+nA copy of the last proven checkpoint
+n0 or more unproven checkpoints 
+nThe current working state
+nA node sends a checkpoint message when it 
+generates a new checkpoint
+ncheckpoint is proven when a quorum agrees
+nThen this checkpoint becomes stable
+nLog truncated, old checkpoints discarded
+===== PAGE 25 =====
+Viewchange
+nallows to make progress if primary fails
+ntriggered by backups: whenever backup
+nreceived a request and not yet executed
+nif timer expires:
+nstops receiving new operation messages,
+nstarts view change to move to v+1
+n: seq number of last stable checkpoint
+C: set of 2f+1 checkpoint msgs proving state s
+P: for each m that prepared after n, Pm.
+Pm is the set of messages to prepare m at i
+===== PAGE 26 =====
+Viewchange
+nif primary p of view v+1 receives
+2f valid  view-change                    messages
+nit multicasts
+V: set of valid view-change msgs
+O: set of pre-prepare messages
+ndetermines the latest checkpoint (min-s) and
+nhighest sequence number in prepare msgs (max-s)
+ncreates pre-prepare msg in view v+1 for each 
+sequence number in min-s..max-s
+===== PAGE 27 =====
+Viewchange
+n(new) primary appends Oto its log
+nand proof of stability for checkpoint with seq nr 
+min-s, if needed
+nenters view v+1
+nbackups 
+nverify ... set O
+nadds to log
+nsends prepare for each message in Oto other 
+replicas 
+nresume protocol in normal operation
+--- textos extraidos de imagens (OCR) ---
+Viewchange
+• (new) primary appends 0 to its log
+• and proof of stability for checkpoint with seq nr
+min-s, if needed
+• enters view v+1
+• backups
+• verify ... set O
+• adds to log
+• sends prepare for each message in 0 to other
+replicas
+• resume protocol in normal operation
+===== PAGE 28 =====
+Correctness
+nSafety
+nnormal operation:
+"two non-faulty replicas agree on the sequence 
+number of requests that commit locally in the 
+same view at the two replicas"
+nview-change:
+"non-faulty replicas also agree on the sequence 
+number of requests that commit locally in 
+different views at different replicas"
+===== PAGE 29 =====
+Correctness
+nSafety
+nview-change needs 2f view-change msgs;
+new-view message for v' > v contains view-
+change messages from a set of 2f+1 replicas
+nthus any message m that prepared in v is 
+propagated to v'
+--- textos extraidos de imagens (OCR) ---
+Correctness
+• Safety
+• view-change needs 2f view-change msgs;
+new-view message for v' > v contains view-
+change messages from a set of 2f+1 replicas
+• thus any message m that prepared in v is
+propagated to v'
+===== PAGE 30 =====
+Correctness
+nLiveness
+nassume message delays do not grow faster 
+than timeout period indefinitely
+nfaulty replicas
+n(non primary) unable to impede progress with 
+frequent view-changes (needs at least f+1) 
+n(primary) may cause view-change:
+but, as primary rotates, it cannot be faulty for more 
+than f consecutive views
+nmeasures to avoid changing views too quickly
+===== PAGE 31 =====
+Conclusion
+nSMR algorithm for Byzantine fault-tolerance
+nimproves performance of previous 
+algorithms by more than an order of 
+magnitude
+n"practical"
+nBFS-Byzantine FT NFS
+nprototype, experiments and results
+--- textos extraidos de imagens (OCR) ---
+Conclusion
+• SMR algorithm for Byzantine fault-tolerance
+• improves performance of previous
+algorithms by more than an order of
+magnitude
+"practical"
+• BFS-Byzantine FT NFS
+prototype, experiments and results
+===== PAGE 32 =====
+Ommitted
+na lot of detailed explanation
+noptimizations
+nexperiments
+nrelated work
+--- textos extraidos de imagens (OCR) ---
+Ommitted
+• a lot of detailed explanation
+• optimizations
+• experiments
+• related work
+===== PAGE 33 =====

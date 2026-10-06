@@ -1,0 +1,436 @@
+===== PAGE 1 =====
+SistemasDistribuídos
+Modelo de sistema e pressupostos
+Fernando LuísDotti
+--- textos extraidos de imagens (OCR) ---
+Sistemas Distribuídos
+Modelo de sistema e pressupostos
+Fernando Luís Dotti
+PUCRS
+ESCOLA
+POLITÉCNICA
+===== PAGE 2 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+SistemasDistribuídos
+•Modelo de sistema e pressupostos
+–Processos, mensagens, 
+–Automatos, passos atomicos
+–Suposições temporais
+–Tipos de falhas de processos
+–Links de comunicação e tipos de falhas
+[ livro: 2.1.1, 2.1.2, 2.2, 2.2.1 a 2.2.6, 2.4, 2.4.1, 2.5, 2.5.1 a 2.5.3]
+===== PAGE 3 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Processos e mensagens
+•sistema é composto por N processos distintos, 
+denominados p, q, r, s, e assim por diante. 
+•O conjunto de processos do sistema é denotado por Π. 
+•A menos que indicado de outra forma, esse conjunto é estático e não se 
+altera, e cada processo conhece a identidade de todos os processos. 
+•Às vezes, utiliza-se uma função rank : Π → {1, . . . , N } para associar cada 
+processo a um índice único entre 1 e N. 
+•Na descrição de um algoritmo, o nome de processo especial selfdenota o 
+nome do processo que executa o código. 
+•Tipicamente, assumiremos que todos os processos do sistema executam o 
+mesmo algoritmo local.
+===== PAGE 4 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Processos e mensagens
+•Não assumimos nenhum mapeamento específico de nossa noção abstrata 
+de processo para os processadores ou *threads* reais de um computador 
+ou sistema operacional específico. 
+•Os processos comunicam-se por meio da troca de mensagens, 
+•assumimos que todas as mensagens trocadas por um determinado 
+algoritmo distribuído são únicas. 
+•As mensagens são trocadas pelos processos por meio de canais de 
+comunicação. 
+–Descreveremos as propriedades dos canais que conectam os processos utilizando 
+abstrações específicas de canal, as quais abordaremos mais adiante.
+===== PAGE 5 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Autômatos e passos
+•Um algoritmo distribuído: 
+–Consiste em uma coleção distribuída de autômatos, um por processo. 
+–O autômato em um processo regula a maneira como o processo executa seus passos de 
+computação —isto é, como ele reage a uma mensagem.   
+–Modelo Reativo!!
+–Todos os processos são implementados pelo mesmo autômato
+–Eles interagem por meio de algum mecanismo de comunicação que será apresentado 
+posteriormente. 
+•A execução de um algoritmo distribuído é representada por uma 
+sequência de passos executados pelos processos. 
+–Os elementos das sequências são os passos executados pelos processos envolvidos no 
+algoritmo.
+===== PAGE 6 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Suposições temporais
+•Sobre possibilidade de se assumir limites 
+temporais:
+–Sincronia
+–Assincronia
+–SincroniaParcial
+•Sobre a disponibilidade de uma noção 
+temporal para atribuir ordem a eventos 
+distribuídos
+===== PAGE 7 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sincronia
+•Assumirum sistemadistribuídosíncrono
+significa:
+–Assumirqueexistemlimitestemporaisconhecidos
+para
+tempos de comunicaçãoe
+tempos de processamento
+–Pode-se alternativamenteassumirqueexistem
+relógiose conhece-se o desviomáximode um 
+relógioemrelaçãoaotempo real (relógios
+sincronizados).
+===== PAGE 8 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Sincronia
+•Permite:
+–Detectarfalhascom limitestemporaisconhecidos
+–Mediratrasosde tráfego
+–Estimardesempenhodo piorcaso
+–Sincronizarrelógiosparaacessopelosprocessos
+–Fazercoordenaçãodo protocolobaseadoem
+tempo –usode timestapsemdecisõesdistribuídas
+===== PAGE 9 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Assincronia
+•Assumirum sistemadistribuídoassíncrono
+significa:
+–Nãofazernenhumasuposiçãosobretemposde 
+comunicaçãoe de 
+processamento
+===== PAGE 10 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Assincroniax Sincronia
+[De 
+WhatModelsAreGoodAndWhatAreGoodModels:]
+•Election problem
+–"A set of processes P1, P2, ..., Pnmust select a leader . 
+Each Pi has a unique identifier uid(i). Devise an 
+asynchronousand a synchronousprotocol so that 
+processes learn the identifier of the leader . 
+Processes start at the same time and communicate 
+using broadcast."
+===== PAGE 11 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Assincroniax Sincronia
+•Assíncrono: 
+–cada processo Pi :
+difunde (i, id(i)),
+espera a mensagem de cada outro processo,
+elege o processo com menor id(i)
+===== PAGE 12 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Assincroniax Sincronia
+•Síncrono: 
+–seja T uma constante maior que o maior atraso de 
+entrega de mensagens (assumindo execução local 
+não toma tempo, por simplicidade)
+cada processo Pi espera até que 
+•Pi recebe um broadcast, ou
+•T * id(i) unidades de tempo a partir do início passam,
+e neste momento Pi broadcast id(i)
+O primeiro processo a enviar o broadcast é eleito.
+(1 mensagem)
+===== PAGE 13 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Assincronia
+•Tornaprotocolosmaiscomplexos
+•ainda veremos:
+consensoempresençade falhanãogarante
+terminação(FLP)
+===== PAGE 14 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+?
+•Sincronia: 
+ambientes muito difíceis de construir .
+Caros.   
+•Assincronia:
+complexidadede protocolos,
+impossibilidade de terminação do consenso.
+===== PAGE 15 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+?
+•Ambientesreais:
+–Tem comportamentopredizívelnamaiorparte do 
+tempo, entretanto…
+•Momentosde sobrecarganaredeounosnodos…
+tornamcomportamentonãopredizível
+===== PAGE 16 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+SincroniaParcial
+•Sincronia parcial assume:
+–Que suposições temporais ‘eventually’ são 
+satisfeitas, sem dizer exatamente quando.
+–Existe um tempo depois do qual as suposições 
+temporais são verdade, mas não se sabe quando
+•Eventually synchronous
+===== PAGE 17 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+--- textos extraidos de imagens (OCR) ---
+Consensus in the Presence of Partial Synchrony
+Journal of the Association for Computing Machinery, Vol. 35, No. 2, April 1988, pp. 288-323.
+CYNTHIA DWORK AND NANCY LYNCH
+Massachusetts Institute of Technology, Cambridge, Massachusetts
+AND
+LARRY STOCKMEYER
+IBM Almaden Research Center, San Jose, California
+Abstract. The concept of partial synchrony in a distributed system is introduced. Partial synchrony lies
+between the cases of a synchronous system and an asynchronous system. In a synchronous system,
+there is a known fixed upper bound A on the time required for a message to be sent from one processor
+to another and a known fixed upper bound $ on the relative speeds of different processors. In an
+asynchronous system no fixed upper bounds 4 and $ exist. In one version of partial synchrony, fixed
+bounds 4 and $ exist, but they are not known a priori. The problem is to design protocols that work
+correctly in the partially synchronous system regardless of the actual values of the bounds 4 and $. In
+another version of partial synchrony, the bounds are known, but are only guaranteed to hold starting
+at some unknown time T, and protocols must be designed to work correctly regardless of when time T
+occurs. Fault-tolerant consensus protocols are given for various cases of partial synchrony and various
+fault models. Lower bounds that show in most cases that our protocols are optimal with respect to the
+number of faults tolerated are also given. Our consensus protocols for partially synchronous processors
+use new protocols for fault-tolerant "distributed clocks" that allow partially synchronous processors to
+reach some aproximately common notion of time.
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 18 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+SincroniaParcial
+•Captura o fato que :
+–Sistemas não são sempre síncronos,  tem 
+comportamento assíncrono
+–entretanto, para seu funcionamento, é necessário que 
+eventualmente o comportamento assíncrono cesse 
+(ou seja, mensagens sejam entregues e processos 
+computem)
+–Algoritmosdevemserconstruídospara
+garantirque
+–duranteassincronia-sistemakeeps safety
+–durantesincronia–sistemafazprogresso
+===== PAGE 19 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+•Sistemas:
+–assíncronos, 
+–parcialmentesíncornose 
+–síncronos
+dãoorigema diferentesalgoritmosdistribuídos
+===== PAGE 20 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Taxonomia de defeitos de 
+processos
+•Defeitos (failures)
+–Um defeito ocorre sempre que o processo não se 
+comporta de acordo com o algoritmo.
+–Nossa unidade de falha é o processo. Quando o 
+processo falha, todos os seus componentes 
+falham simultaneamente.
+===== PAGE 21 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Taxonomia de defeitos de 
+processos
+--- textos extraidos de imagens (OCR) ---
+Taxonomia de defeitos de
+processos
+PUCRS - Escola Politécnica - Fernando Luís Dotti
+Crash
+Omission
+Crash with Recovery
+Eavesdropping
+Arbitrary
+Figure 2.3: Types of process failures
+Material baseado no livro: Introduction to Reliable and Secure Distributed Programming Christian Cachin, Rachid Gerraoui, Luís Rodrigues
+===== PAGE 22 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Taxonomia de defeitos de 
+processos
+•Crash
+–forma mais simples de falha de um processo
+–ocorre quando ele para de executar passos
+–o processo executa seu algoritmo corretamente, incluindo a troca de 
+mensagens com outros processos, até um instante *t*
+–momento a partir do qual deixa de realizar qualquer computação local 
+e não envia mais mensagens a outros processos. 
+–"processo sofre uma falha de parada (*crash*) no instante *t* 
+–jamais se recupera após esse momento.
+===== PAGE 23 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Taxonomia de defeitos de 
+processos
+•Omissao
+–Uma falha de omissão ocorre quando um processo não envia (ou não 
+recebe) uma mensagem que deveria enviar (ou receber) de acordo 
+com seu algoritmo.
+===== PAGE 24 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Taxonomia de defeitos de 
+processos
+•Crash with recovery
+–Um processo pode sofrer uma falha e parar de enviar mensagens, mas 
+pode se recuperar posteriormente. 
+–Isso pode ser visto como uma falha de omissão, com uma exceção, no 
+entanto: um processo pode sofrer amnésiaao falhar e perder seu 
+estado interno. 
+–Isso complica significativamente o projeto de algoritmos, pois, ao se 
+recuperar, o processo pode enviar novas mensagens que contradizem 
+mensagens enviadas antes da falha. 
+–Para lidar com essa questão, às vezes assume-se que todo processo 
+possui, além de sua memória volátil convencional, um 
+armazenamento estável (também chamado de *log*), acessível por 
+meio de operações de armazenamento e recuperação.
+===== PAGE 25 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Taxonomia de defeitos de 
+processos
+•Eveasdropping / vazamento
+–ambiente não confiável
+–componentes podem ficar expostos a um adversário ou até mesmo 
+cair sob seu controle
+–um processo vaza informações obtidas durante a execução de um 
+algoritmo para uma entidade externa. 
+–agente externo pode interceptar comunicações de múltiplos processos 
+e correlacionar entre si todas as informações vazadas. 
+–Falhas desse tipo comprometem a confidencialidade dos dados 
+manipulados por um algoritmo
+===== PAGE 26 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Taxonomia de defeitos de 
+processos
+•Arbitrárias
+–Diz-se que um processo falha de maneira arbitrária se ele puder se 
+desviar, de qualquer forma concebível, do algoritmo que lhe foi 
+atribuído. 
+–O comportamento de falha arbitrária é o mais geral. 
+–Ao adotá-lo, não fazemos suposições sobre o comportamento de 
+processos defeituosos; a eles é permitido produzir qualquer tipo de 
+saída e, portanto, podem enviar qualquer tipo de mensagem. 
+–Tais falhas também são chamadas de falhas bizantinas
+os termos "falha arbitrária" e "bizantino" são sinônimos.
+===== PAGE 27 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Links de comunicação 
+e tipos de falhas
+•A abstração de enlace (link)
+–Cada par de processos é conectado por um enlace bidirecional
+–Conectividade total entre os processos. 
+•Implementação
+–diferentes topologias podem implementar essa abstração
+===== PAGE 28 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Links de comunicação 
+e tipos de falhas
+•A abstração de enlace (link)
+–Cada par de processos é conectado por um enlace bidirecional
+–Conectividade total entre os processos. 
+–Mensagens trocadas entre processos por meio de um enlace são únicas. 
+–Quando um enlace é utilizado por abstrações de processos do tipo *crash-
+stop* ou *crash-recovery*, essa propriedade pode ser implementada de 
+maneira trivial. 
+–Quando os processos estão sujeitos a falhas mais severas ou arbitrárias, a rede 
+também pode apresentar tais falhas; isso pode levar, por exemplo, um 
+processo correto a aceitar e entregar uma mensagem inserida na rede por um 
+adversário. 
+–Os algoritmos para esse modelo baseiam-se em métodos criptográficos para 
+assegurar a identificação correta do remetente, garantindo robustez mesmo 
+diante de ataques provenientes da rede ou de processos defeituosos.
+===== PAGE 29 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Links de comunicação 
+e tipos de falhas
+•Falhas de enlace (link)
+–Perda
+•é possível que mensagens sejam perdidas durante o trânsito pela rede. 
+•No entanto, é razoável supor que a probabilidade de uma mensagem chegar ao seu destino 
+seja diferente de zero
+– é muito improvável que todas as mensagens trocadas entre dois processos sejam sistematicamente perdidas, a menos que 
+ocorra uma falha grave na rede 
+(como uma partição de rede). 
+•Uma maneira simples de superar a falta de confiabilidade inerente à rede é continuar 
+retransmitindo as mensagens até que elas cheguem aos seus destinos. 
+–Vazamento/Modificação/Inserção/Retirada
+•As mensagens em uma rede também podem estar sujeitas a ataques de um adversário, que 
+pode inspecionar ou modificar seu conteúdo, ou impedir sua entrega. Nesse caso, as 
+mensagens precisam de proteção adicional por meio de métodos criptográficos. 
+•Novamente, supomos que algumas mensagens cheguem ao destino, pois impedir toda a 
+comunicação entre dois processos é difícil.
+===== PAGE 30 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Links de comunicação 
+e tipos de falhas
+•Falhas de enlace (link)
+–abstrações de enlace 
+•três implementadas pela abstração de processo *crash-stop*, 
+•uma pela abstração *crash-recovery* e 
+•uma pela abstração de processo bizantino. 
+–Algumas são mais fortes que outras, no sentido de oferecerem 
+maiores garantias de confiabilidade. 
+–Todas são abstrações de enlaces ponto a ponto; 
+ou seja, suportam a comunicação entre pares de processos
+===== PAGE 31 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Links de comunicação 
+e tipos de falhas
+•Falhas de enlace (link)
+–modelo crash-stop de processo:
+•fair loss links      -links que podem perder
+•stubborn links   -links que implementam retransmissão, mas permitem duplicatas entregues
+•perfect links       -links que entregam exatamente uma vez cada mensagem enviada
+–modelo crash-recovery de processo:
+•logged perfect links  -adicionam gravação de mensagens para posterior recuperacao
+possibilita recuperar mensagens passadas
+–modelo arbitrário de processo:
+•forjar mensagens -> authenticated links   -adicionam mecanismos criptograficos para impedir 
+que um processo gere mensagens se passando por outro –sabe-se quem enviou
+•vazamento –usar codificacao/criptografia garantindo que somente destino abre mensagem
+•retirada mensagens –processo bizantino deve estar no caminho (roteador) das mensagens 
+se retira algumas -> equivale a fair loss links
+se retira todas -> equivale a falha de processo
+•mensagens com conteúdo errado (proposital ou nao) –nodo bizantino pode assinar mensagem 
+com conteúdo que quiser
+–isto pode ser tratado se ha varios destinatários -difusão
+===== PAGE 32 =====
+PUCRS –EscolaPolitécnica–Fernando LuísDotti
+Material baseadono livro:  Introduction to Reliable and Secure Distributed Programming   Christian Cachin, RachidGerraoui, LuísRodrigues
+Links de comunicação 
+e tipos de falhas
+•Propriedades dos canais definidas pelos eventos 
+–de solicitação ⟨Send ⟩para enviar uma mensagem 
+–e um evento de indicação ⟨Deliver ⟩que entrega uma mensagem.
+• Preferimos o termo "entregar" (*deliver*) ao termo mais geral "receber" 
+(*receive*) para enfatizar que estamos tratando de uma abstração de 
+canal específica a ser implementada sobre a rede. 
+•Mensagem é recebidaem uma determinada porta da rede e armazenada 
+em um buffer; em seguida, um algoritmo é executado para garantir que as 
+propriedades da abstração de canal exigida sejam satisfeitas, antes que a 
+mensagem seja efetivamente entregue. 
+•Quando evento ocorre diz-se que um processo pentregaamensagem m.

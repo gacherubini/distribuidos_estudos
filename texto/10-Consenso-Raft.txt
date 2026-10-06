@@ -1,0 +1,902 @@
+===== PAGE 1 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Raft          
+https://raft.github.io/
+Most slides from Diego Ongaro& John Ousterhoutpresentation: 
+(http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+--- textos extraidos de imagens (OCR) ---
+Raft
+https://raft.github.io/
+Most slides from Diego Ongaro & John Ousterhout presentation:
+(http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 2 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+“ThedirtylittlesecretoftheNSDIcommunityisthatatmostfive
+peoplereally,trulyunderstandeverypartofPaxos;-).”–NSDI
+reviewer
+“TherearesignificantgapsbetweenthedescriptionofthePaxos
+algorithmandtheneedsofareal-worldsystem…thefinalsystem
+willbebasedonanunprovenprotocol.”–Chubbyauthors
+PaxosLimitations
+===== PAGE 3 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+•Replicated log Þreplicated state machine
+–All servers execute same commands in same order
+•Consensus module ensures proper log replication
+•System makes progress as long as any majority of servers are up
+•Failure model: fail-stop (not Byzantine), delayed/lost messages
+Replicated State Machines
+x¬3y¬2x¬1z¬6
+Log
+Consensus
+Module State Machine
+Log Log
+Servers
+Clients
+x1
+y2
+z6
+x¬3y¬2x¬1z¬6
+x1
+y2
+z6
+x¬3y¬2x¬1z¬6
+x1
+y2
+z6
+z¬6
+Consensus
+Module State Machine
+Consensus
+Module State Machine
+===== PAGE 4 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Designing for understandability
+•Main objective of RAFT
+–Whenever possible, select the alternative that is 
+the easiest to understand
+•Techniques that were used include
+–Dividing problems into smaller problems
+–Reducing the number of system states to consider
+===== PAGE 5 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+1.Leader election
+–Select one of the servers to act as cluster leader
+–Detect crashes, choose new leader
+2.Log replication (normal operation)
+–Leader takes commands from clients, appends them to its log
+–Leader replicates its log to other servers (overwriting 
+inconsistencies)
+3.Safety
+–Only a server with an up-to-date log can become leader
+Raft Overview
+===== PAGE 6 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Raft basics: the servers
+•A RAFT cluster consists of several servers
+–Typically five
+•Each server can be in one of three states
+–Leader
+–Follower
+–Candidate(to be the new leader)
+•Followers are passive:
+–Simply reply to requests coming from their leader
+===== PAGE 7 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Server states
+--- textos extraidos de imagens (OCR) ---
+Server states
+starts up
+times out,
+new election
+times out,
+starts election
+Follower
+Candidate
+receives votes from
+majority of servers
+Leader
+discovers current
+leader or new term
+discovers server
+with higher term
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 8 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Raft basics: terms (I)
+•Epochs of arbitrary length
+–Start with the election of a leader
+–End when
+•Leader becomes unavailable
+•No leader can be selected (split vote) 
+•Different servers may observe transitions 
+between terms at different times or even miss 
+them
+===== PAGE 9 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Raft basics: terms (II)
+--- textos extraidos de imagens (OCR) ---
+Raft basics: terms (II)
+term 1
+term 2
+term 4
+terms
+election normal
+operation
+no emerging
+leader
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 10 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Raft basics: RPC
+•Servers communicate through idempotent RPCs
+•RequestVote
+–Initiated by candidates during elections
+•AppendEntry: Initiated by leaders to
+–Replicate log entries
+–Provide a form of heartbeat
+•Empty AppendEntry( ) calls
+===== PAGE 11 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Leader elections
+•Servers start being followers
+•Remain followers as long as they receive valid 
+RPCs from a leader or candidate
+•When a follower receives no communication 
+over a period of time (the election timeout), it 
+starts an election to pick a new leader
+===== PAGE 12 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+1
+1 1
+1 1
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+--- textos extraidos de imagens (OCR) ---
+S1
+S5
+1
+S2
+S4
+1
+1
+S3
+Follower
+Candidate
+Leader
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 13 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+1
+1 1
+1 2
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+ReqVote
+(2)
+ReqVote(2)
+ReqVote
+(2)
+ReqVote
+(2)
+S3 timeouts, switch to candidate state,
+increment term, vote itself as a leader and ask everyone else to confirm
+===== PAGE 14 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Concurrently S1 timeouts, switch to candidate state,
+increment term, vote itself as a leader and ask everyone else to confirm
+2
+1 1
+1 2
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+ReqVote
+(2)
+ReqVote
+(2) ReqVote
+(2)
+ReqVote
+(2)
+===== PAGE 15 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+2
+2 2
+2 2
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+Granted
+Granted
+S4, S5 grant vote to S1
+S2 grants vote to S3
+--- textos extraidos de imagens (OCR) ---
+S1
+Granted
+2
+S5
+N
+S2
+Granted
+S4
+2
+2
+S3
+Follower
+• Candidate
+Leader
+S4, S5 grant vote to S1
+S2 grants vote to S3
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 16 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+2
+2 2
+2 2
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+Denied
+Denied
+Denied
+--- textos extraidos de imagens (OCR) ---
+S1
+2
+Denied
+S5
+2
+2
+S2
+Denied
+S4
+Denied
+2
+2
+S3
+Follower
+Candidate
+Leader
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 17 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+2
+2 2
+2 2
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+Denied
+Denied
+Denied
+Denied
+Denied
+Neither candidate gets majority.
+After a random delay between 150-300ms try again.
+--- textos extraidos de imagens (OCR) ---
+2
+Denied
+S5
+Denied
+Denied
+Denied
+2
+S2
+S4
+Denied
+2
+2
+S3
+Follower
+Candidate
+Leader
+Neither candidate gets majority.
+After a random delay between 150-300ms try again.
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 18 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+3
+2 2
+2 2
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+ReqVote
+(3)
+ReqVote
+(3) ReqVote
+(3)
+ReqVote
+(3)
+S1 initiates another election for term 3.
+--- textos extraidos de imagens (OCR) ---
+S5
+2
+S1
+ReqVote
+ReqVote
+ReqVote (3)
+ReqVote (3)
+2
+S2
+S4
+2
+2
+S3
+Follower
+Candidate
+Leader
+S1 initiates another election for term 3.
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 19 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+3
+3 3
+3 3
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+Granted
+Granted
+Granted
+Granted
+Everyone grants the vote to S1
+--- textos extraidos de imagens (OCR) ---
+Granted
+Granted
+S5
+Granted
+Granted
+S2
+S4
+3
+3
+S3
+Follower
+Candidate
+Leader
+Everyone grants the vote to S1
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 20 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+3
+3 3
+3 3
+S1
+S5 S2
+S3S4 Follower
+Candidate
+Leader
+Granted
+Granted
+Granted
+Granted
+S1 becomes leader for term 3, 
+and the others become followers.
+--- textos extraidos de imagens (OCR) ---
+S5
+Granted
+Granted
+Granted
+Granted
+S2
+S4
+3
+3
+S3
+Follower
+Candidate
+Leader
+S1 becomes leader for term 3,
+and the others become followers.
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 21 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+RPCs
+--- textos extraidos de imagens (OCR) ---
+State
+Persistent state on all servers:
+(Updated on stable storage before responding to RPCs)
+current Term
+latest term server has seen (initialized to 0
+on first boot, increases monotonically)
+voted For
+candidateld that received vote in current
+term (or null if none)
+logil
+log entries; each entry contains command
+for state machine, and term when entry
+was received by leader (first index is 1)
+Volatile state on all servers:
+commitIndex
+index of highest log entry known to be
+committed (initialized to 0, increases
+monotonically)
+lastApplied
+index of highest log entry applied to state
+machine (initialized to 0, increases
+monotonically)
+Volatile state on leaders:
+(Reinitialized after election)
+nextindex||
+for each server, index of the next log entry
+to send to that server (initialized to leader
+last log index + 1)
+matchIndex|]
+for each server, index of highest log entry
+known to be replicated on server
+(initialized to 0, increases monotonically)
+RequestVote RPC
+Invoked by candidates to gather votes (§5.2).
+Arguments:
+term
+candidateld
+lastLogindex
+lastLogTerm
+candidate's term
+candidate requesting vote
+index of candidate's last log entry (§5.4)
+term of candidate's last log entry (§5.4)
+Results:
+term
+voteGranted
+currentTerm, for candidate to update itself
+true means candidate received vote
+Receiver implementation:
+1. Reply false if term < currentTerm (§5.1)
+2. If votedFor is null or candidateld, and candidate's log is at
+least as up-to-date as receiver's log, grant vote (§5.2, §5.4)
+AppendEntries RPC
+Invoked by leader to replicate log entries (§5.3); also used as
+heartbeat (§5.2).
+Arguments:
+term
+leaderld
+prevLogindex
+prevLogTerm
+entries|]
+leaderCommit
+leader's term
+so follower can redirect clients
+index of log entry immediately preceding
+new ones
+term of prevLogIndex entry
+log entries to store (empty for heartbeat;
+may send more than one for efficiency)
+leader's commitIndex
+Results:
+term
+success
+currentlerm, for leader to update itself
+true if follower contained entry matching
+prevLogIndex and prevLogTerm
+Receiver implementation:
+1. Reply false if term < currentTerm (§5.1)
+2. Reply false if log doesn't contain an entry at prevLogIndex
+whose term matches prevLogTerm (§5.3)
+3.
+If an existing entry conflicts with a new one (same index
+but different terms), delete the existing entry and all that
+follow it ($5.3)
+4.
+Append any new entries not already in the log
+5. If leaderCommit > commitIndex, set commitindex =
+min(leaderCommit, index of last new entry)
+Rules for Servers
+All Servers:
+• If commitindex > lastApplied: increment lastApplied, apply
+log[lastApplied] to state machine ($5.3)
+• If RPC request or response contains term T > currentTerm:
+set current Term = T, convert to follower (§5.1)
+Followers ($5.2):
+• Respond to RPCs from candidates and leaders
+• If election timeout elapses without receiving AppendEntries
+RPC from current leader or granting vote to candidate:
+convert to candidate
+Candidates (§5.2):
+• On conversion to candidate, start election:
+• Increment current Term
+• Vote for self
+• Reset election timer
+• Send RequestVote RPCs to all other servers
+• If votes received from majority of servers: become leader
+• If AppendEntries RPC received from new leader: convert to
+follower
+• If election timeout elapses: start new election
+Leaders:
+• Upon election: send initial empty AppendEntries RPCs
+(heartbeat) to each server; repeat during idle periods to
+prevent election timeouts ($5.2)
+• If command received from client: append entry to local log,
+respond after entry applied to state machine (§5.3)
+• If last log index ≥ nextindex for a follower: send
+AppendEntries RPC with log entries starting at nextIndex
+• If successful: update nextIndex and matchindex for
+follower ($5.3)
+• If AppendEntries fails because of log inconsistency:
+decrement nextIndex and retry (§5.3)
+• If there exists an N such that N> commitindex, a majority
+of matchindex(1] ≥ N, and log[N].term == current Term:
+set commitIndex = N ($5.3, §5.4).
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 22 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Log replication
+•Leaders
+–Accept client commands
+–Append them to their log (new entry)
+–Issue AppendEntryRPCs in parallel to all followers
+–Apply the entry to their state machine once it has 
+been safely replicated
+•Entry is then committed
+===== PAGE 23 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+A client sends a request
+•Leader stores request on its log and forwards it to 
+its followers
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+--- textos extraidos de imagens (OCR) ---
+A client sends a request
+Log
+Client
+State
+machine
+Log
+Log
+State
+machine
+State
+machine
+• Leader stores request on its log and forwards it to
+its followers
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 24 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+The followers receive the request
+•Followers store the request on their logs and 
+acknowledge its receipt
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+--- textos extraidos de imagens (OCR) ---
+The followers receive the request
+Log
+Client
+State
+machine
+Log
+Log
+State
+machine
+State
+machine
+• Followers store the request on their logs and
+acknowledge its receipt
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 25 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+The leader tallies followers' ACKs
+•Once it ascertains the request has been processed by a 
+majorityof the servers, it updates its state machine
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+===== PAGE 26 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+The leader tallies followers' ACKs
+•Leader's heartbeats convey the news to its 
+followers: they update their state machines 
+State
+machine
+Log
+Client
+State
+machine
+Log State
+machine
+Log
+===== PAGE 27 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Log organization
+Colors
+identify
+terms
+--- textos extraidos de imagens (OCR) ---
+Log organization
+1263456718
+x-3y/1/y59
+X+2
+x-4
+1=3/1-114-9x32x30
+log index
+leader
+Colors
+identify
+terms
+x+4
+followers
+1
+1
+x+3 |y+1
+1
+1
+12
+x+3 y+1y+9 x+2
+x-0 y+7 x+5
+committed entries
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 28 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Handling slow followers ,…
+•Leader reissues the AppendEntry RPC
+–They are idempotent
+--- textos extraidos de imagens (OCR) ---
+Handling slow followers ,...
+• Leader reissues the AppendEntry RPC
+- They are idempotent
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 29 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Committed entries
+•Guaranteed to be both
+–Durable
+–Eventually executed by all the available state machine
+•Committing an entry also commits all previous 
+entries
+–All AppendEntryRPCs—including heartbeats—include 
+the index of its most recently committed entry
+===== PAGE 30 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Why?
+•Raft commits entries in strictly sequential order
+–Requires followers to accept log entry appends in 
+the same sequential order
+•Cannot "skip" entries
+Greatly simplifies the protocol
+===== PAGE 31 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Raft log matching property
+•If two entries in different logs have the same 
+index and term
+–These entries store the same command
+–All previous entriesin the two logs are identical
+===== PAGE 32 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Safety
+•Two main questions
+1.What if the log of a new leader did not 
+contain all previously committed entries?
+–Must impose conditions on new leaders
+2.How to commit entries from a previous term?
+–Must tune the commit mechanism
+===== PAGE 33 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Election restriction (I)
+•The log of any new leader mustcontain all 
+previously committed entries
+–Candidates include in their  RequestVoteRPCs 
+information about the state of their log
+–Before voting for a candidate, servers check that 
+the log of the candidate is at least as up to date as 
+their own log.
+•Majority rule does the rest
+===== PAGE 34 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Election restriction (II)
+Servers holding
+the last committed
+log entry
+Servers having 
+elected the
+new leader
+Two majorities of the same cluster mustintersect
+--- textos extraidos de imagens (OCR) ---
+Election restriction (II)
+Servers holding
+the last committed
+log entry
+Servers having
+elected the
+new leader
+Two majorities of the same cluster must intersect
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 35 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Committing entries from previous term
+•A leader cannot conclude that an entry from a 
+previous termis committed even if stored on a 
+majority of servers.(!)
+•Leader should never commits log entries from 
+previous termsby counting replicas
+•Should only do it  for entries from the current term
+•Once it has been able to  do that  for one entry, all 
+prior entries are committed indirectly
+===== PAGE 36 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Committing entries from previous term
+S1 is leader and 
+partially replicates the 
+log entry at index 2.
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+12
+S1
+12
+12
+S3 [1
+S4
+S5
+1
+(a)
+S1 is leader and
+partially replicates the
+log entry at index 2.
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 37 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Committing entries from previous term
+S1 crashes; S5 is elected leader for term 
+3 with votes from S3, S4, and itself, and 
+accepts a different entry at log index 2.
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+12
+S1
+12
+S2
+12
+s3 [I
+S4
+S5
+(a)
+1 2
+12
+1
+3
+(b)
+S1 crashes; S5 is elected leader for term
+3 with votes from S3, S4, and itself, and
+accepts a different entry at log index 2.
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 38 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Committing entries from previous term
+S5 crashes; S1 restarts, 
+is elected leader, and 
+continues replication
+Log entry from term 2 has been 
+replicated on a majority of the 
+servers, but it is not committed
+===== PAGE 39 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Committing entries from previous term
+S1 crashes, S5 is elected leader (with 
+votes from S2, S3, and S4) and overwrites 
+the entry with its own entry from term 3.
+--- textos extraidos de imagens (OCR) ---
+Committing entries from previous term
+12
+S1
+12
+S2
+12
+S3
+S4
+S5
+1
+11
+(a)
+12
+12
+12
+1
+3
+(b)
+1 2 3
+1|24
+12
+1
+1
+3
+(c)
+1 2 3
+13
+13
+13
+1
+1
+13
+(d)
+S1 crashes, S5 is elected leader (with
+votes from S2, S3, and S4) and overwrites
+the entry with its own entry from term 3.
+Most slides from Diego Ongaro's & John Ousterhout's presentation: (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt)
+===== PAGE 40 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Committing entries from previous term
+However, if S1 replicates an entry from its current term on a 
+majority of the servers before crashing, this entry is 
+committed (S5 cannot win an election).At this point all 
+preceding entries in the log are committed as well
+===== PAGE 41 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Cluster membership changes
+•Not possible to do an atomic switch
+–Changing the membership of all servers at one
+•Will use a two-phase approach: 
+–Switch first to a transitional joint consensus
+configuration
+–Once the joint consensus has been committed, 
+transition to the new configuration
+===== PAGE 42 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+The joint consensus configuration
+•Log entries are transmitted to all servers, old 
+and new
+•Any server can act as leader
+•Agreements for entry commitment and 
+elections requires majorities from both old 
+and new configurations
+•Cluster configurations are stored and 
+replicated in special log entries
+===== PAGE 43 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 
+Summary
+•Consensus key building block in distributed 
+systems
+•Raft similar to Paxos
+•Raft arguably easier to understand than Paxos
+–It separates stages which reduces the algorithm 
+state space
+–Provides a more detailed implementation
+===== PAGE 44 =====
+Most slides from Diego Ongaro's& John Ousterhout'spresentation:   (http://www2.cs.uh.edu/~paris/6360/PowerPoint/Raft.ppt) 44
+Assumptions
+lFailures
+l“Fail Stop” assumption
+-When a node fails, it ceases to function entirely.
+-May resume normal operation when restarted.
+lMessages
+-May be lost.
+-May be duplicated.
+-May be delayed (and thus reordered).
+-May notbe corrupt.
+lStable Storage
