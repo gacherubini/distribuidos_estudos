@@ -41,7 +41,7 @@
   });
   function refreshProgress() {
     const n = sections.filter(x => done[x.id]).length;
-    $$('.pfill').forEach(p => p.style.width = (100 * n / sections.length) + '%');
+    $$('.pfill').forEach(p => p.style.transform = `scaleX(${n / sections.length})`);
     $('#plabel').textContent = `${n} de ${sections.length} etapas marcadas`;
     $$('#nav a').forEach((a, i) => { const ok = !!done[sections[i].id]; a.classList.toggle('done', ok); a.querySelector('.n').textContent = ok ? '✓' : i; });
   }

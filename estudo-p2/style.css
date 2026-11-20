@@ -70,7 +70,7 @@ th { font-weight: 600; background: var(--surface-2); }
 .side .brand { font-family: var(--serif); font-size: 1.25rem; font-weight: 700; margin: 0 0 2px; }
 .side .sub { color: var(--muted); font-size: .85rem; margin: 0 0 14px; }
 .progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
-.progress > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .4s; }
+.progress > i { display: block; height: 100%; width: 100%; background: var(--ok); transform: scaleX(0); transform-origin: left; transition: transform .4s; }
 .progress-label { font-size: .8rem; color: var(--muted); margin: 6px 0 16px; }
 .side nav a {
   display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 6px;
@@ -90,14 +90,14 @@ section.unit { max-width: 860px; margin: 0 auto 72px; }
 /* cards */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.def { border-left: 4px solid var(--accent); }
-.real { border-left: 4px solid var(--rust); background: linear-gradient(0deg, var(--surface), var(--surface)); }
-.real .tag, .def .tag, .trap .tag, .exam .tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; display: block; margin-bottom: 4px; }
+/* tipo de card: o rótulo diz o tipo; exemplos e pegadinhas ganham um fundo levemente tingido */
+.real { background: color-mix(in srgb, var(--rust-soft) 40%, var(--surface)); }
+.trap { background: color-mix(in srgb, var(--warn-soft) 40%, var(--surface)); }
+.real .tag, .def .tag, .trap .tag, .exam .tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.tag::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: currentColor; flex: none; }
 .def .tag { color: var(--accent); }
 .real .tag { color: var(--rust); }
-.trap { border-left: 4px solid var(--warn); }
 .trap .tag { color: var(--warn); }
-.exam { border-left: 4px solid var(--ok); }
 .exam .tag { color: var(--ok); }
 .card > :first-child { margin-top: 0; }
 .card > :last-child { margin-bottom: 0; }
