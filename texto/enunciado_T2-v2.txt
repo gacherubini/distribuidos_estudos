@@ -1,0 +1,233 @@
+Laboratório: Consistência, Latência e Vazão em
+Armazenamento Replicado
+
+1. Objetivo
+
+Medir empiricamente o custo da consistência forte (consenso) em comparação com a
+consistência eventual, em operação normal, em rede com latência elevada e sob falhas
+(partição de rede e falha de nó). Os resultados devem ser relacionados com rounds de
+consenso, quorum e teorema CAP (CGR, cap. 5 e 7; indicar seções exatas).
+
+2. Sistemas (N = 3 nós, Docker Compose)
+
+Cada grupo escolhe um sistema de cada classe, ambos com interface chave-valor. O
+armazenamento não é implementado: o trabalho é configurar, instrumentar e medir.
+
+Classe forte (linearizável) - exemplos - pode ser outro
+    • etcd (Raft): leitura linearizável (padrão), serializable como variante.
+    • Consul KV (Raft): modo de leitura consistent.
+    • Zookeeper (ZAB): sync() antes do getData.
+    • TiKV (Raft), modo raw ou transacional.
+
+Classe eventual - exemplos - pode ser outro
+    • Riak KV (siblings ou LWW configurável).
+    • Redis com réplicas assíncronas (leituras nas réplicas).
+    • Cassandra ou ScyllaDB, RF = 3, CL=ONE, com tabela (chave, valor) usada como KV.
+         Declarar esse uso no relatório.
+
+Regras
+    • Verificar na documentação que a configuração escolhida oferece a semântica da
+         classe. Isso faz parte da avaliação.
+    • Registrar hardware, versões, configuração de disco (fsync) e parâmetros de
+         replicação.
+    • Os sistemas diferem em linguagem, storage engine e cliente, o que ameaça a
+         validade da comparação. O gerador usa a mesma lógica de operações e distribuição
+         de chaves nos dois, com um adaptador fino por sistema.
+    • Lista fechada. Sistemas fora dela exigem aprovação prévia e interface KV com
+         modelo de consistência documentado.
+    • Verificar antes se as imagens Docker e os clientes são mantidos (Riak KV, por
+         exemplo, depende de mantenedores comunitários).
+
+3. Gerador de carga (loop fechado)
+
+Go, Python ou k6. O gerador executa N threads cliente, e N regula a intensidade da carga.
+Cada thread repete:
+
+    1. sorteia a operação (80% GET, 20% PUT) e uma chave uniforme em 10.000 chaves,
+         com valores de 256 B;
+
+    2. t0 = agora(); envia a requisição e aguarda a resposta ou o timeout;
+    3. t1 = agora(); registra uma amostra (início, latência, operação, sucesso/erro);
+    4. reinicia imediatamente (sem tempo de espera entre requisições).
+
+Requisitos:
+    • Timeout por requisição (ex.: 2 s). Em caso de timeout, não se registra latência: a
+         requisição é registrada como erro.
+
+    • Timestamps absolutos em todas as amostras, para reconstruir linhas do tempo.
+    • Semente fixa para o sorteio das operações e chaves.
+    • Monitorar a CPU do host do gerador, que não deve saturar.
+
+4. Experimentos
+
+Experimentos 1 a 3 são solicitados. Os demais são opcionais.
+
+E1. Saturação
+Variar N (1, 2, 4, ..., 512), 2 min por ponto, sem falhas (descartar os primeiros 30 s). O ponto
+N = 1 mede o caso livre de contenção. Traçar a curva latência (p99) × vazão efetiva (req/s
+com sucesso), com um ponto por valor de N, e identificar o ponto ótimo (joelho) e a
+saturação.
+
+Figura 1 (hipotética, apenas ilustrativa). Vazão efetiva (req/s) no eixo x e latência p99 (ms,
+escala log) no eixo y, com uma série por sistema e um ponto por valor de N. Os valores da
+tabela abaixo reproduzem a figura e servem como referência de formato, não como resultado
+esperado em termos absolutos. Neste exemplo, a razão vazão / latência p99 é máxima em N
+= 16 nos dois sistemas.
+
+N   Forte: vazão  Forte: p99 (ms)  Eventual: vazão Eventual: p99 (ms)
+
+    (req/s)                        (req/s)
+
+1   500           4                1.500    1,5
+
+2   950           4,5              2.900    1,6
+
+4   1.800         5                5.600    1,8
+
+8   3.300         6                10.500   2,2
+
+16  5.500         9                19.000   3
+
+32  7.200         18               28.000   6
+
+64  7.900         40               32.000   14
+N    Forte: vazão  Forte: p99 (ms)  Eventual: vazão Eventual: p99 (ms)
+
+     (req/s)                        (req/s)
+
+128  8.000         90               33.000   35
+
+256  8.000         190              33.000   80
+
+512  8.000         400              33.000   170
+
+Como interpretar a curva:
+
+    • N = 1: caso livre de contenção. A latência é o custo mínimo de uma operação, sem
+         concorrência com outros clientes.
+
+    • Região de crescimento: aumentar N aumenta a vazão de forma aproximadamente
+         proporcional, com a latência quase constante.
+
+    • Joelho (ponto ótimo): a latência começa a subir e a vazão cresce menos que N. O
+         ponto ótimo é o N com a maior razão vazão / latência p99 (req/s por ms).
+
+    • Saturação: a vazão para de crescer (platô) e só a latência continua subindo com N.
+         A vazão máxima sustentada é a do platô.
+
+Requisitos:
+    • Traçar os dois sistemas no mesmo gráfico e compará-los pela curva, e não pelo
+         mesmo N, pois o sistema mais rápido recebe mais requisições por segundo.
+
+    • Continuar aumentando N até a saturação estar claramente identificada (pelo menos
+         dois pontos no platô).
+
+    • Reportar, para cada sistema, o N ótimo, a razão vazão / latência p99 nesse ponto e
+         a vazão máxima sustentada.
+
+    • Monitorar a CPU do gerador. Se ele saturar antes do cluster, o platô reflete o
+         gerador. Nesse caso, usar mais de um processo gerador.
+
+E2. Baseline
+
+Usar, para cada sistema, o N ótimo obtido no E1, por 3 min, sem falhas. Coletar p50, p95 e
+p99 de GET e PUT e a vazão efetiva. Este N é a referência para E3 a E6.
+
+E3. Stale reads
+
+Um coordenador (que você deve criar) executa em loop PUT(k, v) com v único e crescente,
+enviado ao Nó 1. Quando o PUT retorna com sucesso (a resposta do sistema), o
+coordenador dispara GET(k) em outro nó (por exemplo, o Nó 3; no Redis, em uma réplica).
+O GET só começa depois do retorno do PUT.
+
+    • Stale read: valor lido menor que o último v cujo PUT retornou com sucesso.
+
+    • Um PUT que retorna erro ou timeout não conta como confirmado, pois pode ou não
+         ter sido aplicado.
+
+    • Registrar no relatório o nível de consistência/durabilidade configurado para a escrita
+         e para a leitura (ex.: quorum no etcd; CL=ONE no Cassandra), pois o que o retorno do
+         PUT garante varia entre sistemas.
+
+    • Executar em duas condições: com a latência original da rede e com a latência
+         elevada definida no E4. Usar no mínimo 10.000 pares por condição, nos dois
+         sistemas. Qualquer anomalia na classe forte deve ser investigada como erro de
+         configuração.
+ABAIXO: Experimentos opcionais
+
+E4. (opcional) Rede com latência elevada
+Mede o efeito de um atraso de comunicação maior e constante entre os nós (por exemplo,
+nós em datacenters distintos), sem nenhuma falha de nó. Todos os nós permanecem ativos
+e conectados durante todo o experimento.
+
+    • Como emular: acrescentar atraso fixo aos pacotes trocados entre os nós do
+         cluster, nos dois sentidos (por exemplo, tc netem delay 50ms na saída de cada nó,
+         filtrado para os endereços dos outros nós, ou Toxiproxy entre os nós). Atraso de 50
+         ms por sentido resulta em RTT de 100 ms entre nós. O tráfego entre o gerador de
+         carga e os nós não recebe atraso.
+
+    • Procedimento: com o N do E2, executar 3 min com o atraso configurado (descartar
+         os primeiros 30 s). Registrar o comando e os parâmetros usados e confirmar com
+         ping entre nós que o RTT esperado foi obtido.
+
+    • Métricas: p50, p95 e p99 de GET e PUT e a vazão efetiva, comparadas com o E2
+         (mesmo N). Com N fixo, a vazão tende a cair, e essa queda deve ser analisada junto
+         com a latência.
+
+E5. (opcional) Partição de rede
+Isolar o Nó 1 dos Nós 2 e 3 por 60 s (por exemplo, com iptables ou docker network
+disconnect), com clientes conectados a todos os nós. Registrar escritas e leituras de cada
+lado da partição. Curar a partição e verificar convergência e escritas confirmadas que foram
+perdidas.
+
+E6. (opcional) Falha de nó (failover)
+Interromper um nó (docker kill) com a carga do E2 em execução, sem latência adicional
+na rede. Executar duas variantes:
+
+    • (a) matar o líder (no Cassandra, Riak ou Redis, que podem não ter líder para a
+         chave, matar o nó que atende a maior parte das requisições ou o primário do Redis);
+
+    • (b) matar um seguidor.
+
+Medir o tempo até as escritas voltarem a ter sucesso, a taxa de erros durante a falha e o
+comportamento após o nó ser reiniciado.
+
+Em E5 e E6, reportar a linha do tempo de completações e erros por segundo, e não apenas
+percentis.
+
+5. Entregáveis
+
+Código e scripts reprodutíveis (Docker Compose, adaptadores, scripts de emulação de
+latência, partição e falha de nó) e relatório com:
+
+    • curva latência (p99) × vazão (E1), com o ponto ótimo e a saturação identificados;
+    • latência por percentil (E2) - (se fizer: E4);
+    • taxa de stale reads (E3), com a configuração de consistência usada;
+    • (opcional) linha do tempo de completações e erros por segundo (E5 e E6),
+    • (opcional) tempo de failover do E6.
+
+6. Perguntas do relatório
+
+    1. O que limitou a vazão de cada sistema no E1?
+    2. Por que o consenso restringe o scale-out de escritas?
+    3. Que características da implementação (não só do protocolo) contribuíram?
+    4. Quais stale reads foram observados e em que condições (com a latência original da
+
+         rede)?
+    5. (opcional) Como a latência de escrita (p99) e a vazão de cada sistema responderam
+
+         à rede com latência elevada (E4)? Explique em rounds de mensagens e quorum,
+         considerando o coordenador/líder.
+    6. (opcional) Na partição (E5), o que ocorreu com escritas e leituras em cada lado?
+         Qual sistema priorizou C e qual A? O que aconteceu na reconciliação?
+    7. (opcional) Qual foi o tempo de failover no E6 em cada sistema, e o que o determinou
+         (detecção de falha, timeout de eleição, reconfiguração do cliente)?
+
+7. Entrega e Apresentação
+
+Entrega na sala moodle.
+
+Apresentação no dia da aula, deverár reproduzir execução do experimento E2, gerando
+resultados do relatório entregue. Além disso, o professor fará perguntas sobre o que foi
+realizado, e sobre os resultados obtidos (no relatório) e sua interpretação.
+

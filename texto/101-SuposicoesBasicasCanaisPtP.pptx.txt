@@ -1,0 +1,356 @@
+Abstrações para Programação de
+ Sistemas Distribuídos Conﬁáveis
+
+          Suposições básicas e
+          Canais ponto a ponto
+
+                    Fernando Luís Do? – PUCRS
+
+                      Material baseado no livro
+Introduc)on to Reliable and Secure Distributed Programming
+
+       Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+     e em material didá1co disponibilizado pelos autores
+                                                Abstrações para Programação Distribuída
+
+                                                p  q  r                       z
+
+                                                         Processes
+
+                                                   Communication abstraction
+
+PUCRS – Escola Politécnica – Fernando Luís Do?    ● Coordenação entre N processos identicos
+
+                                                       – também ditos réplicas
+
+                                                  ● Processos implementam junto a aplicação
+
+                                                       – Precisam coordenação
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?  Arquitetura modular em camadas
+
+                                                                                       Events
+                                                                          Component A
+
+                                                                                       Events
+                                                                          Component B
+
+                                                                                       Events
+
+                                                  ● Todo processo consiste de modulos
+
+                                                       –  Modulos podem existir em diversas instâncias
+                                                          Cada uma tem um identificador único
+
+                                                  ● Modulos comunicam através de eventos
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+                                                Programação com Eventos
+
+                                                         Layer n+1
+
+                                                Request             Indication
+
+                                                (send) (deliver)
+
+                                                      Layer n
+
+                                                (invoke) (receive)
+
+                                                Request             Indication
+
+PUCRS – Escola Politécnica – Fernando Luís Do?                                          Layer n-1
+
+                                                •  Os módulos estão dispostos em camadas de uma pilha
+
+                                                •  Eventos assíncronos representam ﬂuxo de
+                                                   comunicação ou controle
+
+                                                    –  Os eventos de request ﬂuem para baixo
+
+                                                    –  Os eventos de indicaMon ﬂuem para cima
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?                 Processos
+
+                                                •  Sistema com N processos Π = {p, q, r ...} ou
+                                                  Π -> {1, ... N} ou Π = {p1, ... pN}
+
+                                                •  Os processos se conhecem
+                                                •  Todo processo consiste em um conjunto de
+
+                                                  módulos e interage através de eventos
+                                                •  Modelo de programação reaMva
+
+                                                       Upon event <mod, Evento | a\1, a\2 ...> do
+                                                          faça alguma coisa;
+                                                          trigger <mod ', Evento' | a\'1, a\'2 ...>;
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?           Falhas de Processos
+
+                                                                                                Crash
+                                                                                              Omission
+                                                                                      Crash with Recovery
+                                                                                          Eavesdropping
+                                                                                              Arbitrary
+
+                                                •  Nesta apresentação/disciplina consideramos
+
+                                                    –  Falhas Crash – um processo para de executar
+                                                    –  Comentamos outras situações
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?                    Links
+
+                                                •  Logicamente, cada processo pode se
+                                                  comunicar com qualquer outro processo: (a)
+
+                                                •  A implementação esica pode diferir: (b) - (d)
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?  •  Abstrações para comunicação ponto a ponto
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?                              the process sends the message. It is then up to the link abstraction to transmit the
+                                                                            message to the target process, according to the actual speciﬁcation of the abstraction.
+                                                                            The deliver indication is triggered by the algorithm implementing the abstraction on
+                                                                            a destination process. When this event occurs on a process p for a message m, we
+                                                                            say that p delivers m.
+
+                                                    Comunicação 2.4.2 Fair-Loss Links ponto a ponto
+
+                                                                            The fair-loss links abstraction is the weakest variant of the link abstractions con-
+                                                                            sidered here. Its interface is described by Module 2.1 and consists of two events: a
+
+                                                •  Fair-loss links: Modelo mais fraco request event, used to send messages, and an indication event, used to deliver the
+                                                                            messages.
+
+                                                                                Module 2.1: Interface and properties of fair-loss point-to-point links
+                                                                                 Module:
+
+                                                                                     Name: FairLossPointToPointLinks, instance ﬂl.
+                                                                                 Events:
+
+                                                                                     Request: ⟨ ﬂl, Send | q, m ⟩: Requests to send message m to process q.
+
+                                                                                     Indication: ⟨ ﬂl, Deliver | p, m ⟩: Delivers message m sent by process p.
+
+                                                                                 Properties:
+                                                                                     FLL1: Fair-loss: If a correct process p inﬁnitely often sends a message m to a
+                                                                                     correct process q, then q delivers m an inﬁnite number of times.
+
+                                                                                     FLL2: Finite duplication: If a correct process p sends a message m a ﬁnite number
+                                                                                     of times to process q, then m cannot be delivered an inﬁnite number of times by q.
+
+                                                                                     FLL3: No creation: If some process q delivers a message m with sender p, then m
+                                                                                     was previously sent to q by process p.
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?           2.4.3 Stubborn Links
+                                                         We deﬁne the abstraction of stubborn links in Module 2.2. This abstraction hides
+                                                         the lower-layer retransmission mechanisms used by the sender process, when using
+
+                                                   Comunicação ponto a ponto actual fair-loss links, to make sure its messages are eventually delivered by the
+
+                                                         destination process.
+                                                            The stubborn delivery property causes every message sent over the link to be
+
+                                                •  Stubborn links: retransmissão sobre fair-loss delivered at the receiver an unbounded number of times. The no creation property
+                                                         is the same as before and prevents the link from inventing messages.
+
+                                                          Module 2.2: Interface and properties of stubborn point-to-point links
+                                                          Module:
+
+                                                               Name: StubbornPointToPointLinks, instance sl.
+                                                          Events:
+
+                                                               Request: ⟨ sl, Send | q, m ⟩: Requests to send message m to process q.
+
+                                                               Indication: ⟨ sl, Deliver | p, m ⟩: Delivers message m sent by process p.
+
+                                                          Properties:
+                                                               SL1: Stubborn delivery: If a correct process p sends a message m once to a correct
+                                                               process q, then q delivers m an inﬁnite number of times.
+
+                                                               SL2: No creation: If some process q delivers a message m with sender p, then m
+                                                               was previously sent to q by process p.
+
+                                                Material baAsealdgoonroilitvhrom: In:troRduec)tornatonRsemliabilte aFndoSerceuvreeDris.triAbutlegdoPrroigtrhammmin2g.1C,hrisc)aanllCeadchin“, RRaechtirdaGnersramouiit, LuFísoRordervigeuers,”
+                                                         describes a very simple implementation of a stubborn link over a fair-loss link.
+                                                Comunicação ponto a ponto
+
+                                                •  Stubbo36rn links: algoritmo                                           2 Basic Abstractions
+
+PUCRS – Escola Politécnica – Fernando Luís Do?                          Algorithm 2.1: Retransmit Forever
+                                                                          Implements:
+
+                                                                                StubbornPointToPointLinks, instance sl.
+
+                                                                          Uses:
+                                                                                FairLossPointToPointLinks, instance ﬂl.
+
+                                                                         upon event ⟨ sl, Init ⟩ do
+                                                                                sent := ∅;
+                                                                               starttimer(∆);
+
+                                                                         upon event ⟨ Timeout ⟩ do
+                                                                                forall (q, m) ∈ sent do
+                                                                                     trigger ⟨ ﬂl, Send | q, m ⟩;
+                                                                               starttimer(∆);
+
+                                                                         upon event ⟨ sl, Send | q, m ⟩ do
+                                                                               trigger ⟨ ﬂl, Send | q, m ⟩;
+                                                                                sent := sent ∪ {(q, m)};
+
+                                                                         upon event ⟨ ﬂl, Deliver | p, m ⟩ do
+                                                                               trigger ⟨ sl, Deliver | p, m ⟩;
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+
+                                                                     Correctness. The fair-loss property of the underlying fair-loss links instance ﬂl
+PUCRS – Escola Politécnica – Fernando Luís Do?                 abstraction speciﬁcation is captured by Module 2.3. The interface of this module
+                                                               also consists of the same two events as the link abstractions introduced before:
+                                                               a request event (for sending messages) and an indication event (for delivering
+                                                               messages).
+
+                                                    Comunicação ponto a ponto Perfect links are characterized by three properties. The reliable delivery property
+                                                               together with the no duplication property ensures that every message sent by a cor-
+                                                               rect process is delivered by the receiver exactly once, if the receiver is also correct.
+
+                                                •  PerfeTchetthliirnd pkrosp:erety,lniomcreinatiaon,disuthepslaimceaastian sthe other link abstractions.
+
+                                                                 Module 2.3: Interface and properties of perfect point-to-point links
+                                                                  Module:
+
+                                                                       Name: PerfectPointToPointLinks, instance pl.
+
+                                                                  Events:
+
+                                                                       Request: ⟨ pl, Send | q, m ⟩: Requests to send message m to process q.
+
+                                                                       Indication: ⟨ pl, Deliver | p, m ⟩: Delivers message m sent by process p.
+
+                                                                  Properties:
+                                                                       PL1: Reliable delivery: If a correct process p sends a message m to a correct
+                                                                       process q, then q eventually delivers m.
+
+                                                                       PL2: No duplication: No message is delivered by a process more than once.
+
+                                                                       PL3: No creation: If some process q delivers a message m with sender p, then m
+                                                                       was previously sent to q by process p.
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+
+                                                               Algorithm: Eliminate Duplicates. Algorithm 2.2 (“Eliminate Duplicates”) con-
+PUCRS – Escola Politécnica – Fernando Luís Do?      Comunicação ponto a ponto
+
+                                                •  Perfect links: elim3i8na duplicatas
+
+                                                                                           Algorithm 2.2: Eliminate Duplicates
+                                                                                             Implements:
+
+                                                                                                   PerfectPointToPointLinks, instance pl.
+
+                                                                                             Uses:
+                                                                                                   StubbornPointToPointLinks, instance sl.
+
+                                                                                            upon event ⟨ pl, Init ⟩ do
+                                                                                                   delivered := ∅;
+
+                                                                                            upon event ⟨ pl, Send | q, m ⟩ do
+                                                                                                  trigger ⟨ sl, Send | q, m ⟩;
+
+                                                                                            upon event ⟨ sl, Deliver | p, m ⟩ do
+                                                                                                   if m ∉ delivered then
+                                                                                                         delivered := delivered ∪ {m};
+                                                                                                        trigger ⟨ pl, Deliver | p, m ⟩;
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+                                                Compunicação ponto a ponto
+
+                                                •  Logged Perfect links: registra msgs em log
+
+                                                –  ÚMl n40o modelo crash-recovery                    2 Basic Abstractions
+
+                                                Module 2.4: Interface and properties of logged perfect point-to-point links
+                                                Module:
+
+                                                Name: LoggedPerfectPointToPointLinks, instance lpl.
+
+                                                Events:
+
+                                                Request: ⟨ lpl, Send | q, m ⟩: Requests to send message m to process q.
+
+                                                Indication: ⟨ lpl, Deliver | delivered ⟩: Notiﬁes the upper layer of potential updates
+                                                to variable delivered in stable storage (which log-delivers messages according to
+                                                the text).
+
+PUCRS – Escola Politécnica – Fernando Luís Do?  Properties:
+
+                                                     LPL1: Reliable delivery: If a process that never crashes sends a message m to a
+                                                     correct process q, then q eventually log-delivers m.
+
+                                                LPL2: No duplication: No message is log-delivered by a process more than once.
+
+                                                LPL3: No creation: If some process q log-delivers a message m with sender p, then
+                                                m was previously sent to q by process p.
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+
+                                                                     log-delivers m. For this reason, the reliable delivery property requires only that a
+PUCRS – Escola Politécnica – Fernando Luís Do?      Comunicação ponto a ponto
+
+                                                •  Logged Perfect links:2.4 Abstracting Communication
+
+                                                                                                              Algorithm 2.3: Log Delivered
+                                                                                                                  Implements:
+
+                                                                                                                        LoggedPerfectPointToPointLinks, instance lpl.
+
+                                                                                                                  Uses:
+                                                                                                                        StubbornPointToPointLinks, instance sl.
+
+                                                                                                                 upon event ⟨ lpl, Init ⟩ do
+                                                                                                                        delivered := ∅;
+                                                                                                                       store(delivered);
+
+                                                                                                                 upon event ⟨ lpl, Recovery ⟩ do
+                                                                                                                       retrieve(delivered);
+                                                                                                                       trigger ⟨ lpl, Deliver | delivered ⟩;
+
+                                                                                                                 upon event ⟨ lpl, Send | q, m ⟩ do
+                                                                                                                       trigger ⟨ sl, Send | q, m ⟩;
+
+                                                                                                                 upon event ⟨ sl, Deliver | p, m ⟩ do
+                                                                                                                        if not exists (p′, m′) ∈ delivered such that m′ = m then
+                                                                                                                              delivered := delivered ∪ {(p, m)};
+                                                                                                                             store(delivered);
+                                                                                                                             trigger ⟨ lpl, Deliver | delivered ⟩;
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+PUCRS – Escola Politécnica – Fernando Luís Do?   Links ponto a ponto perfeitos (pl)
+
+                                                •  Eventos
+
+                                                    –  Request <pl, Send| q, m>
+                                                       Envia uma mensagem m para processo q
+
+                                                    –  IndicaMon <pl, Deliver | p, m>
+                                                       Entrega (deliver) uma mensagem m do remetente p
+
+                                                •  Propriedades
+
+                                                    –  PL1 (Reliability): se um processo correto envia a
+                                                       mensagem m para um processo correto q, então q
+                                                       eventualmente entrega m.
+
+                                                    –  PL2 (sem duplicação): nenhuma mensagem é entregue
+                                                       mais de uma vez.
+
+                                                    –  PL3 (sem criação): se um processo entregar uma
+                                                       mensagem m com o remetente p, então p enviou m.
+
+                                                Material baseado no livro: Introduc)on to Reliable and Secure Distributed Programming Chris)an Cachin, Rachid Gerraoui, Luís Rodrigues
+

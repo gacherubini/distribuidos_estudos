@@ -1,0 +1,503 @@
+Apêndice A: Guia de configuração do ambiente (Docker
+Compose)
+
+Este apêndice ajuda a montar o ambiente do laboratório. Os arquivos de configuração e os
+scripts estão disponíveis prontos no pacote lab-compose.zip (copiar deles, e não deste texto).
+As configurações são um ponto de partida: verifique as versões das imagens e ajuste o que for
+necessário ao seu sistema, documentando as mudanças no relatório.
+
+A.1 Pré-requisitos
+
+    • Docker Engine ou Docker Desktop com Docker Compose v2 (comando docker
+         compose).
+
+    • Memória: reservar pelo menos 6 GB para o Docker (o cluster Cassandra com 3 nós é o
+         mais pesado, cerca de 1,5 a 2 GB por nó). Em Docker Desktop, ajustar em Settings,
+         Resources.
+
+    • Linux (ou VM Linux) é o ambiente mais simples para a emulação de latência. Em
+         Docker Desktop (Windows/WSL2 ou macOS), verificar se o módulo netem está
+         disponível (ver A.8). Se não estiver, usar uma VM Linux ou Toxiproxy.
+
+    • Subir um cluster por vez, para que um não consuma CPU e disco do outro durante as
+         medições.
+
+A.2 Estrutura de diretórios
+
+lab/                   cluster etcd (3 nós) + gerador
+   etcd.yml            cluster Cassandra (3 nós) + gerador
+   cassandra.yml       Redis (1 primário + 2 réplicas) + gerador
+   redis.yml           código do gerador de carga (montado em /app)
+   gerador/
+   scripts/            atraso entre nós (E4)
+      latencia_on.sh   remove o atraso
+      latencia_off.sh  mede o RTT entre dois nós
+      rtt.sh           isola o n1 (E5)
+      particao.sh      reconecta o n1 (E5)
+      cura.sh
+
+A.3 Topologia de rede
+
+Cada nó participa de duas redes Docker. Essa separação é o que permite emular latência e
+partição sem afetar o gerador de carga:
+
+    • lab_cluster (172.20.0.0/24): tráfego entre nós (replicação, consenso, gossip). A
+         latência e a partição são aplicadas apenas nesta rede.
+
+    • lab_clientes (172.21.0.0/24): tráfego entre o gerador e os nós. Nunca recebe atraso
+         nem partição.
+
+Todos os endereços são fixos, para que scripts e configurações não dependam de DNS.
+
+Contêiner              Rede entre nós   Rede de clientes
+n1                     172.20.0.11      172.21.0.11
+n2                     172.20.0.12      172.21.0.12
+n3                     172.20.0.13      172.21.0.13
+gerador                (não participa)  172.21.0.100
+
+Os três arquivos .yml usam os mesmos nomes de contêineres (n1, n2, n3, gerador) e as
+mesmas redes, de modo que os scripts de falha funcionam com qualquer sistema.
+A.4 Cluster etcd (classe forte)
+
+Arquivo etcd.yml. A comunicação entre os membros (porta 2380) usa a rede lab_cluster; os
+clientes usam a porta 2379 na rede lab_clientes.
+name: lab-etcd
+
+x-etcd: &etcd
+   image: quay.io/coreos/etcd:v3.5.14
+   environment: &etcd-env
+      ETCD_DATA_DIR: /data
+      ETCD_LISTEN_PEER_URLS: http://0.0.0.0:2380
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_INITIAL_CLUSTER_TOKEN: lab
+      ETCD_INITIAL_CLUSTER_STATE: new
+      ETCD_INITIAL_CLUSTER:
+
+n1=http://172.20.0.11:2380,n2=http://172.20.0.12:2380,n3=http://172.20.0.13:2380
+
+services:
+   n1:
+      <<: *etcd
+      container_name: n1
+      environment:
+          <<: *etcd-env
+          ETCD_NAME: n1
+          ETCD_INITIAL_ADVERTISE_PEER_URLS: http://172.20.0.11:2380
+          ETCD_ADVERTISE_CLIENT_URLS: http://172.21.0.11:2379
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.11
+          clientes:
+             ipv4_address: 172.21.0.11
+   n2:
+      <<: *etcd
+      container_name: n2
+      environment:
+          <<: *etcd-env
+          ETCD_NAME: n2
+          ETCD_INITIAL_ADVERTISE_PEER_URLS: http://172.20.0.12:2380
+          ETCD_ADVERTISE_CLIENT_URLS: http://172.21.0.12:2379
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.12
+          clientes:
+             ipv4_address: 172.21.0.12
+   n3:
+      <<: *etcd
+      container_name: n3
+      environment:
+          <<: *etcd-env
+          ETCD_NAME: n3
+          ETCD_INITIAL_ADVERTISE_PEER_URLS: http://172.20.0.13:2380
+          ETCD_ADVERTISE_CLIENT_URLS: http://172.21.0.13:2379
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.13
+          clientes:
+             ipv4_address: 172.21.0.13
+
+   gerador:
+      image: python:3.12-slim
+      container_name: gerador
+      working_dir: /app
+      volumes:
+          - ./gerador:/app
+      command: sleep infinity
+      networks:
+          clientes:
+             ipv4_address: 172.21.0.100
+
+networks:
+   cluster:
+      name: lab_cluster
+      ipam:
+            config:
+               - subnet: 172.20.0.0/24
+
+     clientes:
+        name: lab_clientes
+        ipam:
+            config:
+               - subnet: 172.21.0.0/24
+
+Subir e verificar:
+
+  docker compose -f etcd.yml up -d
+  docker exec n1 etcdctl --endpoints=http://172.21.0.11:2379 \
+
+     endpoint status --cluster -w table
+
+A tabela mostra os três membros e qual deles é o líder (coluna IS LEADER). Para derrubar
+tudo e apagar os dados: docker compose -f etcd.yml down -v.
+
+Cliente no gerador. A forma mais simples em Python é a API HTTP do etcd (o endpoint
+/v3/kv/range é linearizável por padrão; leitura serializable exige o campo serializable:
+true). Chaves e valores vão em base64:
+
+  import base64, requests
+  b = lambda s: base64.b64encode(s.encode()).decode()
+  base = "http://172.21.0.11:2379/v3/kv"
+
+  requests.post(base + "/put", json={"key": b("k1"), "value": b("v1")})
+  r = requests.post(base + "/range", json={"key": b("k1")})
+  print(r.json())
+
+Fsync: o etcd grava o log com fsync por padrão. Os dados ficam na camada gravável do
+contêiner (/data). Registre o tipo de disco usado no relatório. Desativar o fsync (--unsafe-no-
+fsync) altera a semântica de durabilidade e só deve ser usado como variante declarada.
+
+A.5 Cluster Cassandra (classe eventual)
+
+Arquivo cassandra.yml. Os nós sobem em sequência (n2 espera n1 ficar saudável, n3 espera
+n2), pois o Cassandra não deve ter vários nós entrando ao mesmo tempo. A subida completa
+leva alguns minutos. O heap é limitado a 512 MB por nó para caber em máquinas de
+estudante.
+name: lab-cassandra
+
+x-cass: &cass
+   image: cassandra:4.1
+   healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' > /dev/null 2>&1"]
+      interval: 20s
+      timeout: 15s
+      retries: 30
+      start_period: 60s
+   environment: &cass-env
+      CASSANDRA_CLUSTER_NAME: lab
+      CASSANDRA_SEEDS: 172.20.0.11
+      CASSANDRA_RPC_ADDRESS: 0.0.0.0
+      MAX_HEAP_SIZE: 512M
+      HEAP_NEWSIZE: 128M
+
+services:
+   n1:
+      <<: *cass
+      container_name: n1
+      environment:
+          <<: *cass-env
+          CASSANDRA_LISTEN_ADDRESS: 172.20.0.11
+          CASSANDRA_BROADCAST_ADDRESS: 172.20.0.11
+          CASSANDRA_BROADCAST_RPC_ADDRESS: 172.21.0.11
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.11
+          clientes:
+             ipv4_address: 172.21.0.11
+   n2:
+      <<: *cass
+      container_name: n2
+      environment:
+          <<: *cass-env
+          CASSANDRA_LISTEN_ADDRESS: 172.20.0.12
+          CASSANDRA_BROADCAST_ADDRESS: 172.20.0.12
+          CASSANDRA_BROADCAST_RPC_ADDRESS: 172.21.0.12
+      depends_on:
+          n1:
+             condition: service_healthy
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.12
+          clientes:
+             ipv4_address: 172.21.0.12
+   n3:
+      <<: *cass
+      container_name: n3
+      environment:
+          <<: *cass-env
+          CASSANDRA_LISTEN_ADDRESS: 172.20.0.13
+          CASSANDRA_BROADCAST_ADDRESS: 172.20.0.13
+          CASSANDRA_BROADCAST_RPC_ADDRESS: 172.21.0.13
+      depends_on:
+          n2:
+             condition: service_healthy
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.13
+          clientes:
+             ipv4_address: 172.21.0.13
+
+   gerador:
+      image: python:3.12-slim
+      container_name: gerador
+      working_dir: /app
+      volumes:
+          - ./gerador:/app
+command: sleep infinity
+networks:
+
+   clientes:
+      ipv4_address: 172.21.0.100
+
+networks:
+   cluster:
+      name: lab_cluster
+      ipam:
+          config:
+             - subnet: 172.20.0.0/24
+   clientes:
+      name: lab_clientes
+      ipam:
+          config:
+             - subnet: 172.21.0.0/24
+
+Subir e verificar:
+
+docker compose -f cassandra.yml up -d
+
+docker exec n1 nodetool status        # esperar 3 linhas começando com UN
+
+Criar o esquema (fator de replicação 3, tabela usada como chave-valor):
+
+  docker exec -it n1 cqlsh -e "
+  CREATE KEYSPACE lab WITH replication =
+
+     {'class': 'SimpleStrategy', 'replication_factor': 3};
+  CREATE TABLE lab.kv (k text PRIMARY KEY, v blob);"
+
+Cliente no gerador (pip install cassandra-driver). O nível de consistência é definido por
+requisição. Para que as requisições de uma thread tenham sempre o mesmo nó como
+coordenador, use uma política de balanceamento restrita a um host (por exemplo,
+HostFilterPolicy), pois por padrão o driver distribui entre os nós:
+
+  from cassandra.cluster import Cluster
+  from cassandra import ConsistencyLevel
+  from cassandra.query import SimpleStatement
+
+  s = Cluster(["172.21.0.11"]).connect("lab")
+  put = SimpleStatement("INSERT INTO kv (k, v) VALUES (%s, %s)",
+
+                                       consistency_level=ConsistencyLevel.ONE)
+  get = SimpleStatement("SELECT v FROM kv WHERE k = %s",
+
+                                       consistency_level=ConsistencyLevel.ONE)
+  s.execute(put, ("k1", b"v1"))
+  print(s.execute(get, ("k1",)).one())
+
+A.6 Redis com réplicas assíncronas (classe eventual)
+
+Arquivo redis.yml: o n1 é o primário e n2 e n3 são réplicas assíncronas. A replicação trafega
+pela rede lab_cluster, portanto sofre o atraso e a partição dos experimentos. As escritas vão
+ao primário (172.21.0.11) e as leituras do E3 às réplicas (172.21.0.12 ou .13).
+name: lab-redis
+
+x-redis: &redis
+   image: redis:7
+
+services:
+   n1:
+      <<: *redis
+      container_name: n1
+      command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no", "--save", "", "--
+
+appendonly", "no"]
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.11
+          clientes:
+             ipv4_address: 172.21.0.11
+
+   n2:
+      <<: *redis
+      container_name: n2
+      command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no", "--save", "", "--
+
+appendonly", "no", "--replicaof", "172.20.0.11", "6379"]
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.12
+          clientes:
+             ipv4_address: 172.21.0.12
+
+   n3:
+      <<: *redis
+      container_name: n3
+      command: ["redis-server", "--bind", "0.0.0.0", "--protected-mode", "no", "--save", "", "--
+
+appendonly", "no", "--replicaof", "172.20.0.11", "6379"]
+      networks:
+          cluster:
+             ipv4_address: 172.20.0.13
+          clientes:
+             ipv4_address: 172.21.0.13
+
+   gerador:
+      image: python:3.12-slim
+      container_name: gerador
+      working_dir: /app
+      volumes:
+          - ./gerador:/app
+      command: sleep infinity
+      networks:
+          clientes:
+             ipv4_address: 172.21.0.100
+
+networks:
+   cluster:
+      name: lab_cluster
+      ipam:
+          config:
+             - subnet: 172.20.0.0/24
+   clientes:
+      name: lab_clientes
+      ipam:
+          config:
+             - subnet: 172.21.0.0/24
+
+docker compose -f redis.yml up -d          # connected_slaves:2
+docker exec n1 redis-cli info replication
+import redis                            # primário
+w = redis.Redis(host="172.21.0.11")     # réplica
+r = redis.Redis(host="172.21.0.12")
+w.set("k1", "v1")
+print(r.get("k1"))
+
+Atenção: esta configuração não tem failover automático. No E6, matar o primário deixa as
+réplicas sem primário. Para observar promoção de réplica, é preciso adicionar o Redis Sentinel
+(três instâncias), o que altera a topologia e deve ser documentado. Da mesma forma, no E5,
+sem Sentinel a partição apenas interrompe a replicação para o lado isolado.
+
+A.7 Outros sistemas da lista
+
+Consul, Zookeeper, TiKV e Riak KV não têm arquivo pronto. Ao configurá-los, aplique os
+mesmos princípios, para que os scripts de falha continuem válidos:
+
+    • nomes de contêiner n1, n2, n3 e gerador, com os mesmos IPs fixos;
+    • tráfego entre membros (consenso, replicação, gossip) na rede lab_cluster, e tráfego
+
+         de clientes na rede lab_clientes;
+    • endereços anunciados (advertise/broadcast) configurados explicitamente com o IP da
+
+         rede correta, pois contêineres com duas redes costumam anunciar o IP errado;
+    • registrar versões das imagens e parâmetros de consistência.
+
+A.8 Emulação de latência (E4)
+
+O comando tc (traffic control) precisa de privilégio de rede e muitas imagens de sistemas
+(etcd, por exemplo) não trazem essas ferramentas. Por isso, os scripts usam um contêiner
+auxiliar (nicolaka/netshoot) que compartilha o espaço de rede do nó (--net container:n1),
+sem alterar a imagem do sistema.
+
+Como a latência é aplicada na saída de cada nó, na interface da rede lab_cluster, o atraso
+informado vale por sentido: 50 ms em todos os nós resulta em RTT de 100 ms entre nós. O
+tráfego do gerador não é afetado.
+
+./scripts/latencia_on.sh 50ms n1 n2 n3  # confirmar RTT de cerca de 100 ms
+./scripts/rtt.sh n1 172.20.0.12
+# ... executar o experimento ...
+./scripts/latencia_off.sh n1 n2 n3
+
+#!/usr/bin/env bash
+# Uso: ./latencia_on.sh 50ms n1 n2 n3
+# Acrescenta atraso fixo na saida de cada no, apenas na rede entre nos (172.20.0.0/24).
+# Atraso de 50ms por sentido resulta em RTT de 100ms entre nos.
+set -euo pipefail
+ATRASO="$1"; shift
+for c in "$@"; do
+
+   docker run --rm --net "container:$c" --cap-add NET_ADMIN -e D="$ATRASO" nicolaka/netshoot sh -
+c'
+
+      IF=$(ip -o -4 addr show | awk "\$4 ~ /^172.20.0./ {print \$2}")
+      tc qdisc replace dev "$IF" root netem delay "$D"
+      echo "$(hostname): netem $D em $IF"'
+done
+
+Se o comando falhar com Specified qdisc kind is unknown, o kernel do host não tem o
+módulo sch_netem (comum em alguns kernels do WSL2). Alternativas: usar uma VM Linux ou
+emular o atraso com Toxiproxy como proxy entre os nós.
+A.9 Partição de rede (E5)
+
+O n1 é desconectado da rede lab_cluster, mas continua na rede lab_clientes. Assim, os
+clientes ainda o alcançam, e o lado minoritário pode ser observado.
+
+./scripts/particao.sh  # isola n1 de n2 e n3
+
+# ... 60 s de carga, registrar o que ocorre em cada lado ...
+
+./scripts/cura.sh      # reconecta n1 com o mesmo IP
+
+Verificação obrigatória antes de medir: ./scripts/rtt.sh n2 172.20.0.13 deve funcionar,
+./scripts/rtt.sh n1 172.20.0.12 deve falhar durante a partição, e o gerador deve continuar
+alcançando n1 (172.21.0.11). Se algum desses falhar, o resultado não é válido.
+
+Fixe o nome das redes (lab_cluster, lab_clientes), como nos arquivos, pois os scripts
+dependem deles.
+
+A.10 Falha de nó (E6)
+
+docker kill n1         # interrompe o nó abruptamente
+
+date +%T               # registrar o instante da falha
+
+# ... medir o tempo até as escritas voltarem a ter sucesso ...
+
+docker start n1        # reinicia o nó (observar a recuperação)
+
+Para identificar o líder do etcd antes de matar: docker exec n1 etcdctl --
+endpoints=http://172.21.0.11:2379 endpoint status --cluster -w table. O cliente do
+gerador deve conhecer os endereços de todos os nós, para poder redirecionar requisições
+após a falha (ou o tempo de failover medido incluirá a reconfiguração do cliente, o que deve
+ser registrado).
+
+A.11 Monitoramento e boas práticas
+
+    • Acompanhar a CPU de todos os contêineres durante os experimentos: docker stats
+         (inclui o gerador). Se o gerador saturar a CPU, os resultados refletem o gerador.
+
+    • Antes de cada execução, partir de um ambiente limpo: docker compose -f
+         <arquivo>.yml down -v e subir de novo. Aguardar o cluster ficar saudável e descartar o
+         período de aquecimento.
+
+    • Evitar rodar outros programas pesados na mesma máquina durante as medições.
+         Registrar processador, memória, disco e sistema operacional.
+
+    • Guardar os comandos exatos e os logs de cada experimento, para a reprodutibilidade
+         (30% do critério de reprodutibilidade/configuração).
+
+A.12 Problemas comuns
+
+Sintoma                      Causa provável e solução
+Nós do Cassandra não se
+juntam                       Subida simultânea ou pouca memória. Usar a subida em
+                             sequência do arquivo e aumentar a memória do Docker. Conferir
+Pool overlaps with other     nodetool status.
+one on this address space
+                             A sub-rede 172.20.0.0/24 ou 172.21.0.0/24 já está em uso.
+network lab_cluster has      Rodar docker network ls e remover redes antigas, ou trocar
+active endpoints ao dar      as sub-redes em todos os arquivos e scripts.
+down
+Cliente alcança o nó, mas o  Algum contêiner (por exemplo, o auxiliar do tc) ainda está
+cluster não forma quórum     conectado. Remover com docker rm -f e repetir.
+(etcd)
+                             Endereços anunciados com o IP da rede errada. Conferir
+                             ETCD_INITIAL_ADVERTISE_PEER_URLS (rede entre nós) e
+                             ETCD_ADVERTISE_CLIENT_URLS (rede de clientes).
+Sintoma                       Causa provável e solução
+Atraso não aparece no ping
+                              O atraso foi aplicado na interface errada ou em nós que não
+Após cura.sh, o nó não volta  foram listados. Rodar docker run --rm --net container:n1
+ao cluster                    nicolaka/netshoot tc qdisc show para conferir.
+
+                              Aguardar o tempo de reconvergência do sistema e conferir o IP
+                              do nó. O script reconecta com o mesmo IP (172.20.0.11).
+

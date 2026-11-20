@@ -1,0 +1,1220 @@
+Modelos de Computação Concorrente
+          Concorrência em Go
+
+           Fernando Luís Dotti – PUCRS
+PUCRS – Escola Politécnica – Fernando Luís Dotti              Disciplina MCC
+
+                                                  • Contexto:
+
+                                                      – Utilizamos Go nesta disciplina para exercitar
+                                                        concorrência
+
+                                                      – Optamos por Go por oferecer a abstração de canais
+                                                        (de forma condizente com nosso estudo de CSP)
+
+                                                      – Utilizaremos somente as abstrações de canais,
+                                                        semáforos e monitores. Demais mecanismos de
+                                                        sincronização oferecidos pela linguagem são
+                                                        secundários.
+
+                                                      – Exceto canais o uso de outros mecanismos de
+                                                        sincronização são comuns a outras linguagns
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti                 Conteúdo
+
+                                                  • Elementos básicos de Go
+                                                     (e muitas vezes diferentes de outras linguagens)
+
+                                                       – Passagem de parâmetros, retornos, atribuição múltipla, commando :=,
+                                                          for, guardas, defer, ponteiros, slices, funções como retorno, suporte a
+                                                          encapsulamento
+
+                                                       – (são dados exemplos de construções – maioria da internet – com
+                                                          referencias)
+
+                                                  • Concorrência em Go
+
+                                                       – Go rotinas
+                                                       – Canais
+
+                                                  • Semáforos
+
+                                                       – Semáforos em Go
+                                                       – Exercícios
+
+                                                  • Monitores
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Elementos básicos de Go
+
+                                                         (usando material da internet)
+
+                                                            Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti        Elementos básicos de Go
+
+                                                  • Considera-se que o aprendizado das
+                                                    construções básicas de Go (não concorrentes)
+                                                    é de autonomia dos estudantes
+
+                                                  • As construções relativas a concorrência serão
+                                                    detalhadas
+
+                                                  • Nos próximos slides, alguns aspectos básicos
+                                                    de Go
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Elementos básicos de Go
+
+                                                  Go conta com vários recursos on-line:
+
+                                                  • Veja os recursos em  https://golang.org/doc/
+
+                                                  • Faça o tour da linguagem https://tour.golang.org/
+
+                                                  • Veja exemplos de programas concorrentes e uma
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  forma de visualização da concorrência em
+                                                  https://divan.dev/posts/go_concurrency_visualize/
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti          Elementos básicos de Go
+                                                      https://tour.golang.org/basics/1
+
+                                                  • Programa Go é constituido de
+                                                      pacotes.
+
+                                                  • Iniciam rodando no pacote main
+
+                                                                                                                    package main
+
+                                                                                                                    import (
+                                                                                                                          "fmt"
+                                                                                                                          "math/rand"
+
+                                                                                                                    )
+
+                                                                                                                    func main() {
+                                                                                                                          fmt.Println("My favorite
+
+                                                                                                                    number is", rand.Intn(10))
+                                                                                                                    }
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                      Elementos básicos de Go
+                                                  https://tour.golang.org/basics/4
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  • Funcao pode ter 0 ou      package main
+                                                    mais argumentos
+                                                                              import "fmt"
+                                                  • Tipo vem depois do
+                                                                              func add(x int, y int) int {
+                                                    nome da variável                return x + y
+                                                  • For more about why
+                                                                              }
+                                                    types look the way they
+                                                    do, see the article on    func main() {
+                                                    Go's declaration syntax:        fmt.Println(add(42, 13))
+                                                    https://blog.golang.org/
+                                                                              }
+                                                    gos-declaration-syntax
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti       Elementos básicos de Go
+                                                  https://tour.golang.org/basics/6
+
+                                                  package main
+                                                  import "fmt"
+                                                  func swap(x, y string) (string, string) {
+
+                                                        return y, x
+                                                  }
+                                                  func main() {
+
+                                                        a, b := swap("hello", "world")
+                                                        fmt.Println(a, b)
+                                                  }
+
+                                                                              Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                      Elementos básicos de Go
+                                                  https://tour.golang.org/basics/7
+
+                                                  Naked return  package main
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti                import "fmt"
+
+                                                                func split(sum int) (x, y int) {
+                                                                      x = sum * 4 / 9
+                                                                      y = sum - x
+                                                                      return
+
+                                                                }
+
+                                                                func main() {
+                                                                      fmt.Println(split(17))
+
+                                                                }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Elementos básicos de Go
+
+                                                          package main
+                                                          import "fmt"
+                                                          var i, j int = 1, 2
+                                                          func main() {
+
+                                                                var c, python, java = true, false, "no!"
+                                                                fmt.Println(i, j, c, python, java)
+                                                          }
+
+                                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                        Elementos básicos de Go
+
+                                                  “:=“
+
+                                                  usado no lugar de uma declaração “var” com tipo
+
+                                                  implícito
+
+                                                             package main
+
+                                                             import "fmt"
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti             func main() {
+                                                                   var i, j int = 1, 2
+                                                                   k := 3
+                                                                   c, python, java := true, false, "no!"
+
+                                                                   fmt.Println(i, j, k, c, python, java)
+                                                             }
+
+                                                             Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Elementos básicos de Go
+
+                                                  package main                     package main                                                                     package main
+
+                                                  import "fmt"                     import "fmt"                                                                     import "fmt"
+
+                                                  func main() {                    func main() {                                                                    func main() {
+                                                        sum := 0                         sum := 1                                                                         sum := 1
+                                                        for i := 0; i < 10; i++ {        for ; sum < 1000; {                                                              for sum < 1000 {
+                                                              sum += i                         sum += sum                                                                       sum += sum
+                                                        }                                }                                                                                } // while
+                                                        fmt.Println(sum)                 fmt.Println(sum)                                                                 fmt.Println(sum)
+
+                                                  }                                }                                                                                }
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  package main
+
+                                                  func main() { // forever
+                                                        for {
+                                                        }
+
+                                                  }
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                    Elementos    package main
+                                                  básicos de Go
+                                                                 import (
+                                                                       "fmt"
+                                                                       "math"
+
+                                                                 )
+
+                                                                 func pow(x, n, lim float64) float64 {
+                                                                       if v := math.Pow(x, n); v < lim {
+                                                                             return v
+                                                                       } else {
+                                                                             fmt.Printf("%g >= %g\n", v, lim)
+                                                                       }
+                                                                       // can't use v here, though
+                                                                       return lim
+
+                                                                 }
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Saída                              func main() {
+                                                                                           fmt.Println(
+                                                  27 >= 20                                       pow(3, 2, 10),
+                                                  9 20                                           pow(3, 3, 20),
+                                                                                           )
+
+                                                                                     }
+
+                                                            Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                        Elementos básicos de Go
+
+                                                  • Argumentos avaliados na ordem que aparece
+                                                    o defer, execuçao ao final do contexto que
+                                                    contém a declaração
+
+                                                  package main
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  import "fmt"
+
+                                                  func main() {                                                            hello
+                                                        defer fmt.Println("world")                                         world
+                                                                    // argumento avaliado aqui
+                                                        fmt.Println("hello")
+
+                                                  }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Elementos básicos de Go
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  package main                      counting
+                                                                                    done
+                                                  import "fmt"                      9
+                                                                                    8
+                                                  func main() {                     7
+                                                        fmt.Println("counting")     6
+                                                                                    5
+                                                        for i := 0; i < 10; i++ {   4
+                                                              defer fmt.Println(i)  3
+                                                                                    2
+                                                        }                           1
+                                                                                    0
+                                                        fmt.Println("done")
+                                                  }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                     Elementos básicos de Go
+
+                                                  package main
+
+                                                  import "fmt"
+
+                                                  func main() {
+                                                        i, j := 42, 2701
+
+                                                     p := &i              // point to i
+
+                                                     fmt.Println(*p) // read i through the pointer                                       Saída
+
+                                                     *p = 21              // set i through the pointer                                   42
+                                                                                                                                         21
+PUCRS – Escola Politécnica – Fernando Luís Dotti     fmt.Println(i) // see the new value of i                                            73
+
+                                                     p = &j     // point to j
+
+                                                     *p = *p / 37 // divide j through the pointer
+
+                                                     fmt.Println(j) // see the new value of j
+
+                                                  }
+
+                                                                Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                     Elementos básicos de Go
+
+                                                  package main
+
+                                                  import "fmt"
+
+                                                  func main() {
+                                                        i, j := 42, 2701
+
+                                                     p := &i              // point to i
+
+                                                     fmt.Println(*p) // read i through the pointer                                       Saída
+
+                                                     *p = 21              // set i through the pointer                                   42
+                                                                                                                                         21
+PUCRS – Escola Politécnica – Fernando Luís Dotti     fmt.Println(i) // see the new value of i                                            73
+
+                                                     p = &j     // point to j
+
+                                                     *p = *p / 37 // divide j through the pointer
+
+                                                     fmt.Println(j) // see the new value of j
+
+                                                  }
+
+                                                                Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Elementos básicos de Go
+
+                                                  package main
+
+                                                  import "fmt"
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  type Vertex struct {                         Saída
+                                                        X, Y int                               {1 2} &{1 2} {1 0} {0 0}
+
+                                                  }
+
+                                                  var (
+                                                        v1 = Vertex{1, 2} // has type Vertex
+                                                        v2 = Vertex{X: 1} // Y:0 is implicit
+                                                        v3 = Vertex{} // X:0 and Y:0
+                                                        p = &Vertex{1, 2} // has type *Vertex
+
+                                                  )
+
+                                                  func main() {
+                                                        fmt.Println(v1, p, v2, v3)
+
+                                                  }
+
+                                                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Elementos básicos                               package main
+                                                         de Go                                    import "fmt"
+                                                                                                  func main() {
+                                                      package main
+                                                      import "fmt"                                      names := [4]string{
+                                                                                                              "John",
+                                                      func main() {                                           "Paul",
+                                                            primes := [6]int{2, 3, 5, 7, 11, 13}              "George",
+                                                            var s []int = primes[1:4]                         "Ringo",
+                                                            fmt.Println(s)
+                                                                                                        }
+                                                      }                                                 fmt.Println(names)
+
+                                                      Saída                                             a := names[0:2]
+                                                                                                        b := names[1:3]
+                                                                                                        fmt.Println(a, b)
+
+                                                                                                        b[0] = "XXX"
+                                                                                                        fmt.Println(a, b)
+                                                                                                        fmt.Println(names)
+                                                                                                  }
+
+                                                  [3 5 7]                                      [John Paul George Ringo]
+                                                                                               [John Paul] [Paul George]
+                                                                                               [John XXX] [XXX George]
+                                                                                               [John XXX George Ringo]
+
+                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Elementos                             package main
+                                                                                        import "fmt"
+
+básicos de Go                                                                           func main() {
+                                                                                              s := []int{2, 3, 5, 7, 11, 13}
+
+                                                  package main                          printSlice(s)
+                                                  import "fmt"                          // Slice the slice to give it zero length.
+                                                  func main() {                         s = s[:0]
+                                                                                        printSlice(s)
+                                                        s := []int{2, 3, 5, 7, 11, 13}  // Extend its length.
+
+                                                  s = s[1:4]                            s = s[:4]
+                                                  fmt.Println(s)                        printSlice(s)
+                                                                                        // Drop its first two values.
+
+                                                  s = s[:2]                                   s = s[2:]
+                                                  fmt.Println(s)                              printSlice(s)
+                                                                                        }
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti        s = s[1:]                       func printSlice(s []int) {
+                                                        fmt.Println(s)                        fmt.Printf("len=%d cap=%d %v\n", len(s), cap(s), s)
+                                                  }
+                                                                                        }
+                                                                                        Saída
+
+                                                                                        len=6 cap=6 [2 3 5 7 11 13]
+
+                                                  Saída                                 len=0 cap=6 []
+                                                  [3 5 7]                               len=4 cap=6 [2 3 5 7]
+                                                  [3 5]                                 len=2 cap=4 [5 7]
+
+                                                  [5]
+                                                                                          Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Elementos                         package main
+                                                básicos de Go
+                                                                                    import "fmt"
+                                                       The value: 42
+                                                       The value: 48                func main() {
+                                                       The value: 0                       m := make(map[string]int)
+                                                       The value: 0 Present? false
+                                                                                          m["Answer"] = 42
+                                                                                          fmt.Println("The value:", m["Answer"])
+
+                                                                                          m["Answer"] = 48
+                                                                                          fmt.Println("The value:", m["Answer"])
+
+                                                                                          delete(m, "Answer")
+                                                                                          fmt.Println("The value:", m["Answer"])
+
+                                                                                          v, ok := m["Answer"]
+                                                                                          fmt.Println("The value:", v, "Present?", ok)
+                                                                                    }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+  Elementos                                       package main
+básicos de Go
+                                                  import "fmt"
+
+                                                  type Vertex struct {
+                                                        Lat, Long float64
+
+                                                  }
+
+                                                  var m = map[string]Vertex{
+                                                        "Bell Labs": {40.68433, -74.39967},
+                                                        "Google": {37.42202, -122.08408},
+
+                                                  }
+
+                                                  func main() {
+                                                        fmt.Println(m)
+
+                                                  }
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  map[Bell Labs:{40.68433 -74.39967} Google:{37.42202 -122.08408}]
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Elementos                                   package main
+
+básicos de Go                                                                                 import "fmt"
+
+                                                  package main                                // fibonacci is a function that returns
+                                                  import "fmt"
+                                                                                              // a function that returns an int.
+
+                                                                                              func fibonacci() func() int {
+
+                                                  func adder() func(int) int {                   v1 := 0
+                                                        sum := 0
+                                                        return func(x int) int {                 v2 := 1
+                                                              sum += x
+                                                              return sum                         x := 0
+                                                        }
+                                                                                                 return func() int {
+                                                  }
+                                                                                                                                         x, v1, v2 = v1, v2, v1+v2
+                                                  func main() {
+                                                                                                                                         return x
+                                                        pos, neg := adder(), adder()
+                                                        for i := 0; i < 10; i++ {     00         }
+                                                                                      1 -2
+                                                              fmt.Println(            3 -6    }                                                            0
+                                                                                      6 -12
+                                                                    pos(i),           10 -20                                                               1
+                                                                                      15 -30
+PUCRS – Escola Politécnica – Fernando Luís Dotti                    neg(-2*i),        21 -42  func main() {                                                1
+                                                                                      28 -56
+                                                              )                       36 -72     f := fibonacci()                                          2
+                                                        }                             45 -90
+                                                                                                 for i := 0; i < 10; i++ {                                 3
+                                                  }
+                                                                                                                                         fmt.Println(f())  5
+
+                                                                                                 }                                                         8
+
+                                                                                              }                                                            13
+
+                                                                                                                                                           21
+
+                                                                                                                                                           34
+
+                                                                Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Elementos
+
+básicos de Go
+
+                                                  package main                               package main
+
+                                                  import (                                   import (
+                                                        "fmt"                                      "fmt"
+                                                        "math"                                     "math"
+
+                                                  )                                          )
+
+                                                  type Vertex struct {                       type Vertex struct {
+                                                        X, Y float64                               X, Y float64
+
+                                                  }                                          }
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  func Abs(v Vertex) float64 {               func (v Vertex) Abs() float64 {
+                                                        return math.Sqrt(v.X*v.X + v.Y*v.Y)        return math.Sqrt(v.X*v.X + v.Y*v.Y)
+
+                                                  }                                          }
+
+                                                  func main() {                              func main() {
+                                                        v := Vertex{3, 4}
+                                                        fmt.Println(Abs(v))                        v := Vertex{3, 4}
+                                                                                                   fmt.Println(v.Abs())
+                                                  }
+                                                                                             }
+
+                                                                        Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Concorrência em Go
+
+                                                       Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti           Concorrência em Go
+
+                                                  • repetindo:
+
+                                                      – Utilizamos Go nesta disciplina para exercitar
+                                                        concorrência
+
+                                                      – Optamos por Go por oferecer a abstração de canais
+                                                        (de forma condizente com nosso estudo de CSP)
+
+                                                      – Utilizaremos somente as abstrações de canais,
+                                                        semáforos e monitores. Demais mecanismos de
+                                                        sincronização oferecidos pela linguagem são
+                                                        secundários.
+
+                                                      – Exceto canais o uso de outros mecanismos de
+                                                        sincronização são comuns a outras linguagns
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti          Concorrência em Go
+
+                                                  • Go routine: um processo sequencial concorrente,
+                                                    uma thread
+
+                                                  • Comando go func1() cria um novo processo
+                                                    executando o código de func1
+
+                                                      – Escopo local de func1() é individual para cada
+                                                        instância de gorotina executando func1()
+
+                                                      – func1() pode ter acesso a variáveis do seu escopo
+                                                        global, neste caso diferentes instâncias de func1()
+                                                        acessarão variáveis compartilhadas
+
+                                                  • Equivale a criar thread em qualquer linguagem
+                                                    multithreaded
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís DottiConcorrência                               package main
+                                                    em Go
+                                                                                           import (
+                                                  Go rotinas                                     "fmt"
+                                                                                                 "time"
+                                                     main é um processo sequencial
+                                                     go cria outro processo sequencial     )
+
+                                                         executando a função especificada  func say(s string) {
+                                                                                                 for i := 0; i < 5; i++ {
+                                                           world                                       time.Sleep(100 * time.Millisecond)
+                                                           hello                                       fmt.Println(s)
+                                                           hello                                 }
+                                                           world
+                                                           world                           }
+                                                           hello
+                                                           hello                           func main() {
+                                                           world                                 go say("world")
+                                                           world                                 say("hello")
+                                                           hello
+                                                                                           }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti         Concorrência em Go
+
+                                                  • Se o processo main() acabar, todas as go
+                                                    rotinas criadas serão terminadas antes de
+                                                    acabarem a execução de seu Código
+
+                                                  • Cabe ao programador garantir a espera
+                                                  • Isto é comum a todas linguagens
+
+                                                    multithreaded
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti   Concorrência                       package main
+
+                                                        em Go                         import "fmt"
+
+                                                  Func sum()                          func sum(s []int, c chan int) {
+                                                  É instanciada duas vezes no               sum := 0
+                                                  programa                                  for _, v := range s {
+                                                  Suas variáveis de escopo local são              sum += v
+                                                  individuais                               }
+                                                                                            c <- sum // send sum to c
+                                                  A espera da main acontece na
+                                                  leitura de canais.                  }
+                                                  É comum lançar go rotinas
+                                                  passando canais de retorno por      func main() {
+                                                  parâmetro para que a computação           s := []int{7, 2, 8, -9, 4, 0}
+                                                  possa ocorrer concorrentemente e
+                                                  o resultado recebido                      c := make(chan int)
+                                                                                            go sum(s[:len(s)/2], c)
+                                                                                            go sum(s[len(s)/2:], c)
+                                                                                            x, y := <-c, <-c // receive from c
+
+                                                                                            fmt.Println(x, y, x+y)
+                                                                                      }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Concorrência                        package main
+                                                      em Go                           import "fmt"
+
+                                                  As instâncias de sum2 podem         func sum(s []int, c chan int) {
+                                                  acabar sem problemas antes das            sum := 0
+                                                  instancias de sum, as últimas             for _, v := range s {
+                                                  continuarão o processamento.                    sum += v
+                                                                                            }
+                                                  Este programa tem o mesmo                 c <- sum // send sum to c
+                                                  resultado do anterior.
+                                                                                      }
+                                                  Somente o término de main acaba     func sum2(s []int, c chan int) {
+                                                  as rotinas em andamento. O
+                                                  término da rotina pai que nao seja        go sum(s,c)
+                                                  main (que tenha criado uma filha)   }
+                                                  nao altera a continuação da filha.  func main() {
+
+                                                                                            s := []int{7, 2, 8, -9, 4, 0}
+
+                                                                                            c := make(chan int)
+                                                                                            go sum2(s[:len(s)/2], c)
+                                                                                            go sum2(s[len(s)/2:], c)
+                                                                                            x, y := <-c, <-c // receive from c
+
+                                                                                            fmt.Println(x, y, x+y)
+                                                                                      }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti                 Concorrência
+
+                                                                 em Go - canais
+
+                                                  • Canais permitem leitura e escrita de itens e podem ser
+                                                     compartilhados por processos
+
+                                                  • Canais são tipados
+                                                  • Canais de tamalho 0 sincronizam leituras e escritas, como em
+
+                                                     CSP
+                                                  • Canais bufferizados permitem escritas sem leituras
+
+                                                     sincronizadas até que esteja cheio, depois disso uma leitura
+                                                     deve acontecer
+                                                  • Leitura em canal vazio bloqueia
+                                                  • Leitura em canal com conteúdo retorna independente de
+                                                     escrita
+                                                  • A ordem dos elementos é FIFO
+                                                  • Leituras e escritas em canais são operações atômicas em Go
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  package main                Concorrência
+                                                                              em Go - canais
+
+                                                  import (                                                                                        package main
+                                                        "fmt"
+                                                                                                                                                  import "fmt"
+                                                  )
+                                                                                                                                                  func main() {
+                                                  func fibonacci(n int, c chan int) {                                                                   ch := make(chan int, 2)
+                                                        x, y := 0, 1                                                                                    ch <- 1
+                                                        for i := 0; i < n; i++ {                                                                        ch <- 2
+                                                              c <- x                                                                                    fmt.Println(<-ch)
+                                                              x, y = y, x+y                                                                             fmt.Println(<-ch)
+                                                        }
+                                                        close(c)                                                                                  }
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  }
+
+                                                  func main() {
+
+                                                     c := make(chan int, 10)
+
+                                                     go fibonacci(cap(c), c)
+
+                                                     for i := range c {
+
+                                                        fmt.Println(i)
+
+                                                     }
+
+                                                  }                      Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                                        package main
+
+                                                  Concorrência          import "fmt"
+                                                                        func fibonacci(c, quit chan int) {
+
+em Go - canais                                                             x, y := 0, 1
+                                                                           for {
+
+                                                                                                                             select {
+
+                                                                                                                             case c <- x:
+
+                                                  • Declaração e                                                                   x, y = y, x+y
+                                                                                                                             case <-quit:
+
+                                                  disparo de go rotina                                                          fmt.Println("quit")
+                                                                                                                                return
+
+                                                                                                                             }
+
+                                                                           }
+
+                                                                        }
+
+                                                                        func main() {
+
+                                                                           c := make(chan int)
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti                           quit := make(chan int)
+
+                                                                           go func() {
+
+                                                                                                                             for i := 0; i < 10; i++ {
+
+                                                                                                                                fmt.Println(<-c)
+
+                                                                                                                             }
+
+                                                                                                                             quit <- 0
+
+                                                                           }()
+
+                                                                           fibonacci(c, quit)
+
+                                                  } Este material utiliza recursos da linguagem Go disponíveis na internet.
+Concorrência                                                           package main
+em Go - canais
+                                                                       import (
+                                                                             "fmt"
+                                                                             "time"
+
+                                                                       )
+
+                                                  • Select/case        func main() {
+                                                                             tick := time.Tick(100 * time.Millisecond)
+
+                                                  como guardas            boom := time.After(500 * time.Millisecond)
+                                                  não determinísticas     for {
+                                                  usando leitura de
+                                                                                select {
+                                                                                case <-tick:
+
+                                                                                      fmt.Println("tick.")
+
+                                                  canais                     case <-boom:
+                                                                                   fmt.Println("BOOM!")
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti                                     return
+
+                                                                             default:
+
+                                                                                     fmt.Println(" .")
+
+                                                                                     time.Sleep(50 * time.Millisecond)
+
+                                                                             }
+
+                                                                          }
+
+                                                                       }
+
+                                                          Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Concorrência em Go - sincronização
+
+                                                   • Além de canais, Go oferece uma biblioteca de
+                                                     sincronização entre processos
+
+                                                   • https://golang.org/pkg/sync/
+                                                   • Todas estas primitivas podem ser construídas
+
+                                                     com canais
+
+                                                                                              Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti          Concorrência em Go
+                                                                semáforos
+
+                                                  analogia entre semáforos e canais
+
+                                                                            Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti   Concorrência em Go – sincronização
+                                                                   semáforos
+
+                                                  • https://golang.org/pkg/sync/ não oferece semáforos
+                                                  • https://golang.org/x é um conjunto de bibliotecas que
+
+                                                    não fazem parte da árvore principal do Go
+                                                  • https://golang.org/x/sync/semaphore oferece um
+
+                                                    semáforo do tipo “weighted semaphore”
+
+                                                      – É o mesmo que semáforo, mas podemos especificar
+                                                         quantos “itens” do valor do semároro são Acquired (wait)
+                                                         ou Released (signal)
+
+                                                      – Se usarmos com parametro 1 teremos o mesmo
+                                                         comportamento dos semáforos tradicionais vistos em aula
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti   Concorrência em Go – sincronização
+                                                                   semáforos
+
+                                                  • A razão de não oferecer o semáforo básico é
+                                                    que estes tem uma analogia direta com canais
+
+                                                  • Veja a seguir duas implementação de
+                                                    semáforos em Go
+
+                                                     – A primeira usa canais sincronizantes
+                                                     – A segunda usa um canal buferizado
+
+                                                  • Para efeitos de exercícios com semáforos,
+                                                    utilizaremos uma destas definições
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Concorrência em Go – semáforos
+
+                                                  package main                                                          func (s *Semaphore) Wait() {
+                                                  import (                                                                     s.wai <- struct{}{}
+
+                                                          "fmt"                                                         }
+                                                  )
+
+                                                  type Semaphore struct {                                               func (s *Semaphore) Signal() {
+                                                          wai, sig chan struct{}                                               s.sig <- struct{}{}
+                                                          val int
+
+                                                  }                                                                     }
+                                                  func NewSemaphore() *Semaphore {                                      // um exemplo de uso de semaforo
+                                                                                                                        func useSC(shared *int, s *Semaphore, st string) {
+                                                          s := &Semaphore{
+                                                                   wai: make(chan struct{}),                                   for {
+                                                                   sig: make(chan struct{}),                                           s.Wait()
+                                                                   val: 0}                                                             *shared = ((*shared) + 1) % 100000
+
+                                                          go func() { // comportamento do semáforo
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti                 for {                                                                 s.Signal()
+                                                                       if s.val == 0 { // se val == 0                                  fmt.Print(st + " ")
+                                                                             <-s.sig // permite signal                                 fmt.Println(*shared)
+                                                                             s.val++ // processo fazendo wait bloqueia         }
+                                                                       }                                                }
+                                                                                                                        func main() {
+                                                                       if s.val > 0 {
+                                                                              select {
+
+                                                                                  case <-s.sig: //permite signal        var blq chan int = make(chan int)
+                                                                                           s.val++                      s := NewSemaphore()
+                                                                                                                        sh := 0
+                                                                                  case <-s.wai: //permite wait          go useSC(&sh, s, "a")
+                                                                                                                        go useSC(&sh, s, "b")
+                                                                                           s.val--                      go useSC(&sh, s, "c")
+                                                                                  }
+                                                                         }
+                                                                 }
+
+                                                  }()                                                                   go useSC(&sh, s, "d")
+
+                                                          return s                                                      s.Signal() // incrementa semaforo para 1
+                                                  }                                                                     <-blq
+
+                                                                                                                              }
+
+                                                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  Concorrência em Go – semáforos
+                                                  package main
+                                                                                                      func (s *Semaphore) Wait() {
+
+                                                  import (                                                   <- s.sChan
+                                                         "fmt"                                        } // wait é uma leitura do canal
+
+                                                  )                                                   func (s *Semaphore) Signal() {
+                                                                                                             s.sChan <- struct{}{}
+                                                  const MaxInt = 32767
+                                                  type Semaphore struct {                             } // signal é uma escrita
+                                                                                                      // mesmo exemplo de uso de semaforo
+                                                         sChan chan struct{}                          func useSC(shared *int, s *Semaphore, st string) {
+                                                  }
+                                                  func NewSemaphore() *Semaphore {                           for {
+                                                                                                                     s.Wait()
+                                                         s := &Semaphore{                                            *shared = ((*shared) + 1) % 100000
+                                                                 sChan: make(chan struct{}, MaxInt),                 s.Signal()
+                                                                                                                     fmt.Print(st + " ")
+                                                         }                                                           fmt.Println(*shared)
+                                                         return s
+                                                  }                                                          }
+                                                  // semaforo é um canal bufferizado!                 }
+                                                  // valor do semaforo é numero de itens no canal
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti                                                      func main() {
+
+                                                                                                      var blq chan int = make(chan int)
+
+                                                                                                      s := NewSemaphore()
+
+                                                  Wait e signal em semáforo tem mesmo                 sh := 0
+                                                  comportamento de                                    go useSC(&sh, s, "a")
+                                                  leitura e escrita em um canal bufferizado,          go useSC(&sh, s, "b")
+                                                  com buffer hipoteticamente ilimitado, ou            go useSC(&sh, s, "c")
+                                                  limitado ao máximo valor do semáforo                go useSC(&sh, s, "d")
+                                                                                                      s.Signal() // incrementa semaforo para 1
+
+                                                                                                      <-blq
+
+                                                                                                            }
+
+                                                                Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                                  Usando Semáforos em Go
+
+                                                     • Nossa definiçao: Package MCCSemaforo
+
+                                                  package MCCSemaforo                                          func (s *Semaphore) Wait() { // fazer wait ee ter sucesso na sincronizacao em s.wai
+                                                                                                                         s.wai <- struct{}{} // se nao sincroniza, fica em espera, implementando o Wait()
+                                                  type Semaphore struct {
+                                                          wai, sig chan struct{} // canais para wait e signal  }
+                                                          val int // valor do semaforo
+                                                                                                               func (s *Semaphore) Signal() { // fazer signal ee ter sicesso na sincronizacao em s.sig
+                                                  }                                                                      s.sig <- struct{}{} // esta sincronizacao sempre ee possivel como visto acima
+
+                                                                                                               }
+
+                                                  func NewSemaphore(v int) *Semaphore {
+
+                                                     s := &Semaphore{
+
+                                                          wai: make(chan struct{}),
+
+                                                          sig: make(chan struct{}),
+
+                                                          val: v} // inicia semaforo com um valor, deve ser >= 0
+
+                                                     go func() {
+
+                                                          for {
+
+                                                                  if s.val == 0 { // se val == 0
+
+                                                                       <-s.sig // pode permitir apenas signal, processos fazendo wait bloqueiam
+
+                                                                       s.val++ // se acontecer signal, entao incrementa val
+
+                                                                  }
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti                  if s.val > 0 { // senao pode permitir tanto wait como signal, alterando val
+
+                                                                       select {
+
+                                                                       case <-s.sig:
+
+                                                                                 s.val++
+
+                                                                       case <-s.wai:
+
+                                                                                 s.val--
+
+                                                                       }
+
+                                                                  }
+
+                                                          }
+
+                                                     }()
+
+                                                     return s
+
+                                                  }                       Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti     Usando Semáforos em Go
+
+                                                  • Nossa definiçao: Package MCCSemaforo
+
+                                                     – Encontre na página moodle da disciplina
+
+                                                         // ATENCAO: codigo parcialmente encontrado na internet livremente
+                                                         // usado aqui com objetivo de exemplificacao de sincronizacao.
+                                                         // Note que a linguagem Go conta com sua propria biblioteca de
+                                                         // sincronizacao. Aqui estamos exemplificando como construir a
+                                                         // semantica de semaforos a partir do uso de canais como forma de
+                                                         // prover atomicidade. Funcoes s.wait() e s.signal() tem o
+                                                         // mesmo significado da literatura.
+                                                         // este pacote oferece a abstracao de semaforo da literatura
+                                                         // atraves da estrutura MCCSemaforo.Semaphore
+                                                         // semaphore.Wait() e .Signal() sao as operacoes de semaforos
+                                                         // tipicas
+                                                         // Instrucoes rapidas:
+                                                         // coloque o pacote MCCSemaforo (este arquivo) dentro de um diretorio
+                                                         // chamado MCCSemaforo, no diretorio corrente (onde esta seu codigo).
+                                                         //
+                                                         // No seu codigo que usa semaforo, faca:
+                                                         // import (
+                                                         // "./MCCSemaforo"
+                                                         // )
+                                                         // exemplo de declaracao e uso de um semaforo:
+                                                         // MCCSemaforo.Semaphore s = MCCSemaforo.NewSemaphore(1)
+                                                         // s.Wait()
+                                                         // s.Signal() Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                        Usando Semáforos em Go
+
+                                                     • Exemplo: usando o Package MCCSemaforo
+
+                                                  package main
+
+                                                  import (
+                                                         "./MCCSemaforo"
+
+                                                     "fmt"
+
+                                                  )
+
+                                                  func useSC(shared *int, s *MCCSemaforo.Semaphore, fim chan int) {
+                                                         for i := 0; i < 100; i++ {
+
+                                                            s.Wait()             // entrada na SC
+
+                                                            *shared = ((*shared) + 1) % 100000 // SC
+
+                                                            s.Signal()           // saida da SC
+
+                                                     }
+
+                                                     fim <- 1
+
+                                                  }
+                                                  func main() {
+
+                                                     var ch_fim chan int = make(chan int)
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti     s := MCCSemaforo.NewSemaphore(1) // semaforo iniciado em 1, para SC
+
+                                                     sh := 0                     // A VARIAVEL COMPARTILHADA!!
+
+                                                     // -----------------------
+
+                                                     for i := 0; i < 100; i++ { // inicia 100 processos que usam SC
+
+                                                            go useSC(&sh, s, ch_fim) // todos usam sh, o mesmo semaroro e sinalizam fim em ch_fim
+
+                                                     }
+                                                     for i := 0; i < 100; i++ { // espera os 100 processos acabarem
+
+                                                            <-ch_fim
+
+                                                     }
+                                                     fmt.Println("Resultado COM semaforos para SC ", sh)
+
+                                                  }
+
+                                                                                        Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti   Exercícios com Semáforos em Go
+
+                                                  q 1 - Usando o package MCCSemaforo, teste o SC-semaforo.go, ambos disponíveis na página moodle
+
+                                                          q Rode o programa com SC e depois retire as proteções da SC (entrada e saida da SC) e avalie ambos resultados
+
+                                                  q 2 - Substitua o semáforo por um canal buferizado, de tamanho 1, de um tipo vazio, e use leitura e
+                                                       escrita no canal para substituir wait e signal de semaforo
+
+                                                  q 3 – Implemente os filósofos (com ou sem deadlock)
+
+                                                          q Modelando garfos como canais
+                                                          q Modelando garfos como semáforos. Usando equivalencia de canais e semaforos aporesentada em SC-
+
+                                                               semaforo e SC-canal acima, implemente filosofos tendo garfos como semaforos, substituindo os canais.
+
+                                                  q 4 – Implemente o modelo produtor consumidor onde o um ou mais produtores inserem valores em
+                                                       um buffer e o(s) consumidor(es) consome(m) o próximo valor disponível no buffer.
+
+                                                          q Use canais para:
+
+                                                                     q Regular acesso a seção critica
+                                                                     q Controlar caso de buffer cheio
+                                                                     q Controlar caso de buffer vazio
+
+                                                          q Faça outra implementação substituindo canais por semaforos.
+
+                                                  q 5 – Implemente o modelo produtor consumidor onde um ou mais produtores inserem valores em um
+                                                       buffer, e um ou mais consumidores retiram valores, entretanto temos consumidores de valores pares
+                                                       e de valores impares que somente retiram valores conforme seu tipo
+
+                                                  q 6 – Veja como a sua solução, ou a solução apresentada na pagina moodle, para o exercício 4 acima
+                                                       tem relação direta com a solução do mesmo problema na página 71 do “little book of semaphores” .
+
+                                                  q 7 - Com base nesta mesma analogia implemente a solução de dois problemas do “little book of
+                                                       semaphores” a sua escolha.
+
+                                                  q 8 - Escolha uma de suas soluções e transforme o uso de semáforos em canais, como anteriormente.
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti       Monitores
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti     Concorrência em Go - mutex
+
+                                                  • Mutex oferece exclusão mútua com operações
+                                                    de type Mutex
+
+                                                     – func (m *Mutex) Lock()
+                                                     – func (m *Mutex) Unlock()
+
+                                                  • Análogo a um semáforo iniciado em 1 onde
+                                                    wait = lock e signal = unlock
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+PUCRS – Escola Politécnica – Fernando Luís Dotti   Concorrência em Go - condição
+
+                                                  • Junto a Mutex, pode-se utilizer variáveis condição para
+                                                    implementar semântica de monitores: type Cond
+
+                                                      – func NewCond(l Locker) *Cond
+                                                      – func (c *Cond) Broadcast()
+                                                      – func (c *Cond) Signal()
+                                                      – func (c *Cond) Wait()
+
+                                                  • Locker deve implementar a mesma interface
+                                                    lock/unlock de Mutex
+
+                                                  • Na criação a variável condição é associada a um locker
+                                                  • Mesma semântica de variáveis condição de monitores
+
+                                                                                           Este material utiliza recursos da linguagem Go disponíveis na internet.
+                                                  package main                                                       func (mbc *monitorBufferCircular) insere(x int) {
+                                                  import (
+                                                                                                                        mbc.mx.Lock()               // entrada no monitor
+                                                            "fmt"
+                                                            "sync"                                                      for isFull(mbc.in, mbc.out) { // se buffer cheio ?
+                                                            //"time"
+                                                  )                                                                               mbc.cheio.Wait()
+                                                  const N = 10
+                                                                                                                        }                           // entao espera nao estar mais cheio
+                                                  type monitorBufferCircular struct {
+                                                            mx sync.Mutex                                               mbc.buffer[mbc.in] = x // agora tem espaco, produz novo elemento
+                                                            cheio *sync.Cond
+                                                            vazio *sync.Cond                                                      fmt.Println("ins: ", x, " in: ", mbc.in)
+                                                            // dados do problema
+                                                            buffer [N]int                                               mbc.in = (mbc.in + 1) % N // ajusta marcador de entrada
+                                                            in int
+                                                            out int                                                     mbc.entraram++              // contabiliza para verificar
+                                                            entraram int
+                                                            sairam int                                                  mbc.vazio.Signal()          // como produziu, se alguem espera para consumir
+
+                                                  }                                                                                                 // pois estava vazio, pode ser acordada!!
+
+                                                  func monitorExampleInit() *monitorBufferCircular {                                        // se nao houver ninguem esperando, signal é vazio, nao afeta!!
+                                                            mbc := monitorBufferCircular{}
+                                                            mbc.cheio = sync.NewCond(&mbc.mx)                           mbc.mx.Unlock()             // sai do monitor
+                                                            mbc.vazio = sync.NewCond(&mbc.mx)
+                                                            mbc.in = 0                                               }
+                                                            mbc.out = 0
+                                                            mbc.entraram = 0                                         func (mbc *monitorBufferCircular) retira() int {
+                                                            mbc.sairam = 0
+                                                            return &mbc                                                 mbc.mx.Lock()               // entrada no monitor
+
+                                                  }                                                                     for isEmpty(mbc.in, mbc.out) { // se buffer vazio ?
+
+                                                  func isFull(i int, o int) bool {                                                mbc.vazio.Wait()
+                                                            return (((i + 1) % N) == o) // condicao de buffer cheio
+                                                                                                                        }                        // entao espera ter algo no buffer para poder consumir
+                                                  }
+                                                                                                                        c := mbc.buffer[mbc.out] // agora tem algo! pega o item
+
+                                                                                                                                  fmt.Println("     retira ", c)
+
+                                                                                                                        mbc.out = (mbc.out + 1) % N // ajusta marcador de saida
+
+                                                                                                                        mbc.sairam++ // contabiliza para verificar
+
+                                                                                                                        mbc.cheio.Signal() // como consumiu, se alguem espera para produzir pois
+
+                                                                                                                                            // estava cheio, pode ser acordada!!
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti                                                                        mbc.mx.Unlock() // se nao houver ninguem esperando, signal é vazio, nao afeta !!
+
+                                                                                                                        return c            // retorna o item consumido
+
+                                                                                                                     }
+
+                                                  func isEmpty(i int, o int) bool {
+                                                            return (i == o) // condicao de buffer vazio
+
+                                                  }
+
+                                                  Este material utiliza recursos da linguagem Go disponíveis na internet.
+

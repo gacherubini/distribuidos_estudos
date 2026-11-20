@@ -1,0 +1,446 @@
+Replicação e Consistência
+
+           Fernando Luís Dotti – PUCRS
+PUCRS – Escola Politécnica – Fernando Luís Dotti        Modelos de Consistência
+
+                                                  • para dados replicados
+                                                  • contrato entre processos que usam dados de um
+
+                                                    sistema replicado
+
+                                                                    sistema
+                                                                    replicado
+PUCRS – Escola Politécnica – Fernando Luís Dotti        Modelos de Consistência
+
+                                                  • Modelos
+
+                                                      – Strict
+                                                      – Sequential
+                                                      – Causal
+                                                      – FIFO
+                                                      – Weak
+                                                      – Eventual
+                                                      – Linearizabilidade
+PUCRS – Escola Politécnica – Fernando Luís Dotti           Strict Consistency
+
+                                                  • uma leitura retorna o valor da escrita mais
+                                                    recente (em 'tempo real', em qualquer ponto
+                                                    do sistema)
+
+                                                      – assume existência de relógio global
+                                                      – escrita imediatamente visível aos processos
+
+                                                      – em sistemas distribuídos - inalcançável
+PUCRS – Escola Politécnica – Fernando Luís Dotti         Consistência Sequencial
+
+                                                  • para qualquer execução existe um
+                                                    entrelaçamento das operações de todos
+                                                    processos que
+
+                                                     – é coerente em relação aos dados: se uma leitura
+                                                        de x retorna 'a' então a última escrita em x foi 'a'
+                                                        ou não houve escrita e era 'a'
+
+                                                     – as opeações respeitam a ordem do programa de
+                                                        cada processo
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+                                                  Consistência Sequencial
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+                                                  Consistência Sequencial
+                                                           Consistência Causal
+
+                                                  • consistência sequencial se aplica para
+                                                    operações relacionadas causalmente
+
+                                                     – escritas relacionadas causalmente devem ser
+                                                        vistas na mesma ordem
+
+                                                     – escritas concorrentes podem ser vistas em
+                                                        qualquer ordem
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+                                                             Consistência FIFO
+
+                                                  • escritas de um processo são vistas na ordem
+                                                    do processo
+
+                                                  • escritas de diferentes processos podem ser
+                                                    vistas em diferentes ordens
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+PUCRS – Escola Politécnica – Fernando Luís Dotti            Consistência Fraca
+
+                                                  • limita o momento em que se chega a
+                                                    consistência ao invés da forma de consistência
+
+                                                  • garante consistência para um grupo de
+                                                    operações e não operações individuais
+
+                                                  • usa uma variável de sincronização
+
+                                                     – operação em variável de sincronização exige que
+                                                        todas escritas pendentes sejam realizadas antes
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+
+                                                  Consistência Fraca
+                                                          Consistência Eventual
+
+                                                  • Se nenhuma nova atualização for feita em um
+                                                    dado, eventualmente todas as réplicas que
+                                                    armazenam esse dado convergirão e
+                                                    retornarão o mesmo valor
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti  Convergência eventual para o mesmo valor         ✓ sim
+                                                  Quando vai convergir                             ✗ não especificado
+                                                  Ordem das escritas observada por todos           ✗ não
+                                                  Leitura reflete a escrita mais recente           ✗ não
+                                                  Leitura de P1 = leitura de P2 no mesmo instante  ✗ não
+                                                  Você lê sua própria escrita                      ✗ não (por padrão)
+                                                             Linearizabilidade
+
+                                                  • todos processos percebem as operações em
+                                                    uma mesma ordem (consistência sequencial)
+
+                                                  • se uma operação acaba antes de outra iniciar
+                                                    então os resultados da primeira estão visíveis
+                                                    para a segunda (consistência externa)
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+                                                             Linearizabilidade
+
+                                                  • a operação tem efeito em algum momento no
+                                                    intervalo entre sua submissão e recepção do
+                                                    retorno
+
+                                                  • a seguir, slides de Herlihy and Shavit
+
+PUCRS – Escola Politécnica – Fernando Luís Dotti
+Example
+
+time
+
+Art of Multiprocessor  15
+
+Programming
+          Example
+
+q.enq(x)
+
+          time
+
+          Art of Multiprocessor  16
+
+          Programming
+          Example
+
+q.enq(x)
+
+q.enq(y)
+                              time
+
+          Art of Multiprocessor     17
+
+          Programming
+          Example
+
+q.enq(x)
+
+q.enq(y)  q.deq(x)
+            time
+
+          Art of Multiprocessor  18
+
+          Programming
+          Example
+
+q.enq(x)                         q.deq(y)
+q.enq(y)
+          q.deq(x)
+            time
+
+          Art of Multiprocessor            19
+
+          Programming
+          Example
+
+q.enq(x)                         q.deq(yl)inearizable
+q.enq(y)
+          q.deq(x)
+            time
+
+          Art of Multiprocessor  20
+
+          Programming
+          Example
+
+q.enq(x)            q.deq(y)
+q.enq(y)
+          q.deq(x)
+
+             replicated system
+                                        time
+
+                                         time
+
+                                                                                                                                                21
+
+Art of Multiprocessor Programming
+Example
+
+time
+
+Art of Multiprocessor  22
+
+Programming
+          Example
+
+q.enq(x)
+
+          time
+
+          Art of Multiprocessor  23
+
+          Programming
+          Example
+
+q.enq(x)        q.deq(y)
+
+          time
+
+          Art of Multiprocessor  24
+
+          Programming
+          Example
+
+q.enq(x)  q.deq(y)
+
+           q.enq(y)
+          time
+
+          Art of Multiprocessor  25
+
+          Programming
+          Example
+
+q.enq(x)  q.deq(y)
+
+           q.enq(y)
+          time
+
+          Art of Multiprocessor  26
+
+          Programming
+q.enq(x)  Example
+            q.deq(y) not linearizable
+
+           q.enq(y)
+          time
+
+          Art of Multiprocessor  27
+
+          Programming
+Example
+
+time
+
+Art of Multiprocessor  28
+
+Programming
+Example
+
+q.enq(x)
+
+time
+
+Art of Multiprocessor  29
+
+Programming
+Example
+
+q.enq(x)
+
+ q.deq(x)
+time
+
+Art of Multiprocessor  30
+
+Programming
+Example
+
+q.enq(x)
+
+ q.deq(x)
+time
+
+Art of Multiprocessor  31
+
+Programming
+Example
+
+          q.enq(x)     linearizable
+
+       q.deq(x)                                   32
+     time
+
+Art of Multiprocessor
+Programming
+          Example
+
+q.enq(x)
+
+          time
+
+          Art of Multiprocessor  33
+
+          Programming
+          Example
+
+q.enq(x)
+
+q.enq(y)
+
+          time
+
+          Art of Multiprocessor  34
+
+          Programming
+          Example
+
+q.enq(x)        q.deq(y)
+
+q.enq(y)
+
+          time
+
+          Art of Multiprocessor  35
+
+          Programming
+          Example
+
+q.enq(x)        q.deq(y)
+
+q.enq(y)               q.deq(x)
+
+          time
+
+          Art of Multiprocessor  36
+
+          Programming
+Comme ci Example
+Comme ça                         q.deq(y)qm.deuq(lxtl)iipnleeaorridzearbsleOK
+
+          q.enq(x)
+                 q.enq(y)
+
+                           time
+
+Art of Multiprocessor            37
+
+Programming
+Read/Write Register Example
+
+write(0)  read(1)                write(2)
+
+              write(1)                     read(0)
+
+               time                        38
+
+          Art of Multiprocessor
+          Programming
+Read/Write Register Example
+
+write(0)  read(1)                                  write(2)
+
+                                 write(1)                    read(0)
+
+write(1) already                                             39
+   happened time
+
+                            Art of Multiprocessor
+                            Programming
+Read/Write Register Example
+
+write(0)  read(1)                                  write(2)
+
+                                 write(1)                    read(0)
+
+write(1) already                                             40
+   happened time
+
+                            Art of Multiprocessor
+                            Programming
+Read/Write Register Example
+
+write(0)  read(1)  nworitte(2li)nearizable
+
+                                 write(1)          read(0)
+
+write(1) already                                   41
+   happened time
+
+                            Art of Multiprocessor
+                            Programming
+Read/Write Register Example
+
+write(0)  read(1)                                  write(2)
+
+                                 write(1)                    read(1)
+
+write(1) already                                             42
+   happened time
+
+                            Art of Multiprocessor
+                            Programming
+Read/Write Register Example
+
+write(0)  read(1)                                  write(2)
+
+                                 write(1)                    read(1)
+
+write(1) already                                             43
+   happened time
+
+                            Art of Multiprocessor
+                            Programming
+Read/Write Register Example
+
+write(0)  read(1)  nworitte(2li)nearizable
+
+                                 write(1)          read(1)
+
+write(1) already                                   44
+   happened time
+
+                            Art of Multiprocessor
+                            Programming
+Read/Write Register Example
+
+write(0)                               write(2)
+
+              write(1)                           read(1)
+               time
+          Art of Multiprocessor                  45
+          Programming
+Read/Write Register Example
+
+write(0)                               write(2)
+
+              write(1)                           read(1)
+               time
+          Art of Multiprocessor                  46
+          Programming
+Read/Write Register Example
+
+write(0)                          linearizable
+
+                                 write(2)
+
+              write(1)           read(1)
+
+               time              47
+
+          Art of Multiprocessor
+          Programming
+

@@ -1,0 +1,79 @@
+  Blockchains
+
+        Introdução
+
+                   Fernando Dotti (PUCRS)
+com alguns slides de Ricardo Guimarães (mestrando)
+Agenda
+Blockchains
+Blockchains – aspectos principais cfe. paper ...
+Blockchains – Estrutura
+Blockchains – Estrutura
+Membership
+Membership
+
+            ● po-authority
+            ● po-space
+            ● po-location
+            ● ...
+Consensus
+
+● Em presença de Partição (tetorema CAP)
+
+        ○ Avaliability oriented
+                ■ acordo e terminação probabilístitcos
+                ■ ex PoW (Bitcoin)
+
+        ○ Consistency oriented
+                ■ acordo e terminação determinísticos
+                ■ PBFT based
+                ■ DAG based solutions
+Consensus
+
+● BFT based solutions
+
+        ○ openess, etc. addressed via membership
+        ○ PBFT based
+PBFT based
+
+ ● maior parte dos algoritmos atuais
+PBFT
+Hotstuff
+
+ ● linear
+ ● view change
+Kauri
+
+● linear
+● view change
+● disseminação
+Kauri
+
+● linear
+● view change
+● disseminação
+Tenderint
+
+● view change
+● gossip
+
+               go go  go
+
+               ssi ssi ssi
+
+               p  p   p
+Multi-leader
+
+● em cada altura, cada nodo propõe um bloco
+● decide O(N) blocos por altura
+● estabelece ordem deterministica entre blocos aceitos
+DAG
+
+● Construir um DAG durante
+    disseminação de blocos
+
+● localmente, decidir uma
+    ordem total de blocos
+
+● https://arxiv.org/html/2411.10026v1
+

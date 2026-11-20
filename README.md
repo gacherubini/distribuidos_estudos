@@ -6,6 +6,7 @@ Curso da PUCRS (prof. Fernando Dotti), baseado no livro "Introduction to Reliabl
 
 | Pasta | Slides | Conteúdo |
 | --- | --- | --- |
+| [00-disciplina](00-disciplina/README.md) | plano, auxiliares | Plano de ensino, composição da nota, **o que cai na P2 (unidades 4 e 5)**, avisos do fórum, links das vídeo-aulas, slides auxiliares (canais PtP, Go, RPC) |
 | [01-fundamentos](01-fundamentos/README.md) | 1.a, 1.b, 1._ | Motivação, abstrações, modelo de sistema e pressupostos, tipos de falha, experimentos mentais de eleição |
 | [02-modulos-e-especificacoes](02-modulos-e-especificacoes/README.md) | 1.c | Modelo composicional de módulos, eventos, especificação de propriedades, links fair-loss, stubborn, perfect, difusão e exclusão mútua |
 | [03-relogios-fisicos](03-relogios-fisicos/README.md) | 2 | Deriva, skew, sincronização interna e externa, Cristian, Berkeley, NTP, PTP, TrueTime |
@@ -21,6 +22,11 @@ Curso da PUCRS (prof. Fernando Dotti), baseado no livro "Introduction to Reliabl
 | [13-variacoes-de-consenso](13-variacoes-de-consenso/README.md) | 11 | Variações de consenso, fast consensus, máquina de estados replicada, ordenação total |
 | [14-pbft](14-pbft/README.md) | 12 | PBFT, resiliência 3f+1, fases, view change e custo O(N^3) |
 | [15-exercicios](15-exercicios/) | listas | Resoluções das quatro listas, com provas em passos |
+| [16-consistencia-dados-replicados](16-consistencia-dados-replicados/README.md) | 7 (Módulo 4) | Strict, linearizável, sequencial, causal, FIFO, fraca, eventual; como checar linearizabilidade; ligação com CAP e com o T2 |
+| [17-blockchain](17-blockchain/README.md) | Blockchains_intro | Membership (PoW, PoA), consenso probabilístico vs determinístico, PBFT, HotStuff, Kauri, Tendermint, DAG |
+| [18-trabalho-1](18-trabalho-1/README.md) | T1 | Template DiMEx em Go (PP2PLink + exclusão mútua) |
+| [19-trabalho-2](19-trabalho-2/README.md) | T2 | Enunciado do laboratório etcd/Raft vs eventual: E1 saturação, E2 baseline, E3 stale reads, anexos Docker |
+| [artigos](artigos/README.md) | papers | FLP, Chandra-Toueg, Part-Time Parliament, Paxos Made Live, Spanner, Raynal, Babaoğlu-Marzullo |
 
 ## Ordem de estudo sugerida
 

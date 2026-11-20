@@ -1,0 +1,178 @@
+ESCOLA: Escola Politécnica
+
+DISCIPLINA: Sistemas Distribuídos
+
+CÓDIGO: 4647B
+
+CRÉDITOS: 4                        ( x ) Presencial ( ) On-line
+CARGA HORÁRIA: Total: 60 hs
+
+PROFESSOR
+
+                NOME                                    E-MAIL
+
+Fernando Dotti                     Fernando.Dotti@pucrs.br
+
+EMENTA: Discussão de considerações arquiteturais para a concepção de sistemas
+distribuídos. Apresentação dos conceitos de estados locais e globais, relógios lógicos
+e grupos de processos. Exame de modelos de falhas para sistemas distribuídos e suas
+implicações. Exploração de mecanismos para implementação de acordo em problemas
+distribuídos.
+
+OBJETIVOS DE APRENDIZAGEM/COMPETÊNCIAS
+
+O cumprimento da disciplina busca dar ao aluno, ao final do semestre, condições de:
+1. Conhecer as diferentes arquiteturas de sistemas distribuídos, para diferentes
+
+   ambientes de execução, entendendo os limites de funcionalidade em cada caso;
+2. Dominar os princípios fundamentais, independentes de tecnologia, para a
+
+   construção de sistemas distribuídos;
+3. Construir sistemas distribuídos e saber argumentar por construção sobre as
+
+   propriedades dos algoritmos (distribuídos) envolvidos;
+4. Utilizar diversas plataformas de distribuição e avaliar criticamente sua
+
+   funcionalidade.
+
+Nº DA UNIDADE: 01
+
+    1. Introdução a Sistemas Distribuídos
+         1.1. Conceituação
+         1.2. Objetivos
+         1.3. Tipos
+         1.4. Arquiteturas
+         1.5. Descrição de sistemas e computações distribuídos
+              1.5.1. Modelo para descrição modular de sistemas distribuídos
+              1.5.2. Representação gráfica de computações distribuídas
+
+Nº DA UNIDADE: 02
+
+2. Aspectos fundamentais para projeto de sistemas distribuídos
+
+2.1. Tempo
+
+2.1.1. Sistemas Síncronos
+
+2.1.2. Sistemas Assíncronos
+
+2.1.3. Sistemas Parcialmente Síncronos
+
+2.1.4. Relógios Físicos
+
+           2.1.4.1. Algoritmos de sincronização de relógios
+
+                2.1.4.1.1.         Tipos de algoritmos
+
+                2.1.4.1.2.         Limitações
+
+2.1.5. Relógios Lógicos
+                   2.1.5.1. Relógios de Lamport
+                   2.1.5.2. Relógios Vetoriais
+         2.2. Tempo e Estados
+              2.2.1. Estados Locais e Estados Globais
+              2.2.2. Cortes, cortes consistentes, execuções
+              2.2.3. Limites para a observação de estados globais
+              2.2.4. Algoritmo de instantâneo
+              2.2.5. Noções de monitoração distribuída
+         2.3. Tempo e Falhas
+              2.3.1. Discussão de (as)sincronia e Falhas
+              2.3.2. Resultado da impossibilidade
+              2.3.3. Detecção de defeitos
+              2.3.4. Eleição de líder
+              2.3.5. Modelos de falhas
+
+Nº DA UNIDADE: 03
+
+    3. Difusões
+         3.1. Considerando falhas de parada
+              3.1.1. Melhor esforço (best effort)
+              3.1.2. Confiável (reliable)
+              3.1.3. Confiável Uniforme (uniform reliable)
+         3.2. Ordenações
+              3.2.1. FIFO (firt-in-first-out)
+              3.2.2. Causal
+         3.3. Difusões bizantinas
+
+Nº DA UNIDADE: 04
+
+    4. Consenso
+         4.1. Definição do problema
+         4.2. Consenso como funcionalidade básica em sistemas distribuídos
+              4.2.1. Consenso e Difusão Atômica
+              4.2.2. Consenso e Replicação Máquina de Estados
+              4.2.3. Uso prático de Replicação Máquina de Estados
+         4.3. Tipos e Algoritmos básicos
+              4.3.1. Consenso regular
+              4.3.2. Consenso uniforme
+              4.3.3. Consenso fail-noisy
+                   4.3.3.1. Paxos
+                   4.3.3.2. Raft
+              4.3.4. Consenso bizantino
+                   4.3.4.1. PBFT – Practical Byzantine Fault Tolerance
+                   4.3.4.2. Relação com blockchains
+
+Nº DA UNIDADE: 05
+
+    5. Variantes do consenso
+         5.1. Comunicação em Grupo
+              5.1.1. Gerência de grupos
+              5.1.2. Comunicação com sincronia de visão
+         5.2 Efetivação Atômica (Atomic Commit) não bloqueante
+PROCEDIMENTOS METODOLÓGICOS
+O módulo 1 apresenta alguns problemas onde se evidencia a característica conceitual do objeto
+de estudo, deixando claro que não bastam – a partir do que os alunos já sabem - apenas
+tecnologias para a construção de sistemas distribuídos corretos.
+O módulo 2 usa a disponibilização de artigos e vídeo aulas. Neste módulo tenta-se a sala de aula
+invertida, onde os alunos lêem e/ou assistem vídeo aulas para discutir o assunto e suas dúvidas em
+aula.
+O módulo 3 apresenta diferentes algoritmos de difusão, com diferentes propriedades. Aqui o
+trabalho se presta para que os alunos em pequenos grupos compreendam e discutam com o
+professor diferentes protocolos, para então fazer breves apresentações mútuas aos colegas, com
+intervenções do professor.
+Os módulos 4 e 5 apresentam alguns algoritmos um pouco mais complexos. Aqui sugere-se o
+uso de exposição detalhada de algoritmos de consenso fail-stop e fail-noisy pelo professor, para
+então abordar outros protocolos de forma comparativa. Nesta etapa os alunos podem estar
+realizando seminários sobre diferentes temas, incluindo protocolos de consenso.
+
+AVALIAÇÃO
+G1 é composto 60% por duas provas e 40% em trabalhos práticos, estes podendo ser em duplas.
+Os trabalhos de implementação versam sobre alguns dos diversos algoritmos distribuídos vistos
+na disciplina.
+
+AVALIAÇÃO:
+
+                            G1 = P1*0.3 + P2*0.3 + T1*0.2 + T2*0.2
+
+Onde:
+P1 - Prova 1, abrange conteúdos das unidades 1, a 4;
+P2 - Prova 2, abrange conteúdos das unidades 4 e 5;
+T1 e T2 – trabalhos práticos envolvendo implementação;
+
+BIBLIOGRAFIA:
+• BÁSICA:
+
+    1. Christian Cachin, Rachid Guerraoui and Luís Rodrigues. Introduction to
+         Reliable and Secure Distributed Programming. Springer-Verlag. 2011.
+         367p.
+
+    2. Maarten van Steen and Andrew S. Tanenbaum. Distributed Systems. Third
+         edition Version 3.01. 2017.
+
+    3. George Coulouris, Jean Dollimore, Tim Kindberg and Gordon Blair. Distributed
+         systems: concepts and design. 5th edition. Addison-Wesley, 2012.
+
+• COMPLEMENTAR:
+
+    1. M. Ben-Ari. Pinciples of Concurrent and Distributed Programming.
+         Second edition. Addison-Wesley, 2006. 361p.
+
+    2. SINHA, P. K. Distributed operating systems: concepts and design. New
+         York: IEEE CS Press, 1997. 743p.
+
+    3. ANDREW, G. R. Paradigms for process interaction in distributed
+         programs. ACM Comp. Surveys, vol. 23,no. 1, Mar. 1991, pp. 49-90.
+4. Birman K. Reliable Distributed Systems. Springer, 2005.
+5. Lynch, Nancy. Distributed Algorithms. Morgan Kaufmann. 1996.
+6. Artigos selecionados.
+

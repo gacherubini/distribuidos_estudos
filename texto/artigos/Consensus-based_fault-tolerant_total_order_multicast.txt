@@ -1,0 +1,429 @@
+IEEE TRANSACTIONS ON PARALLEL AND DISTRIBUTED SYSTEMS, VOL. 12, NO. 2, FEBRUARY 2001
+
+147
+
+Consensus-Based Fault-Tolerant
+
+Total Order Multicast
+
+skeen + crash at groups
+
+Udo Fritzke Jr., Philippe Ingels, Achour Mostefaoui, and Michel Raynal
+
+AbstractÐWhile Total Order Broadcast (or Atomic Broadcast ) primitives have received a lot of attention, this paper concentrates on Total Order Multicast to Multiple Groups in the context of asynchronous distributed systems in which processes may suffer crash failures. ªMulticast to Multiple Groupsº means that each message is sent to a subset of the process groups composing the system, distinct messages possibly having distinct destination groups. ªTotal Orderº means that all message deliveries must be totally ordered. This paper investigates a consensus-based approach to solve this problem and proposes a corresponding protocol to implement this multicast primitive. This protocol is based on two underlying building blocks, namely, Uniform Reliable Multicast and Uniform Consensus. Its design characteristics lie in the two following properties: The first one is a Minimality property, more precisely, only the sender of a message and processes of its destination groups have to participate in the total order multicast of the message. The second property is a Locality property: No execution of a consensus has to involve processes belonging to distinct groups (i.e., consensus is executed on a ªper groupº basis). This Locality property is particularly useful when one is interested in using the Total Order Multicast primitive in large-scale distributed systems. In addition to a correctness proof, an improvement that reduces the cost of the protocol is also suggested.
+Index TermsÐAsynchronous systems, consensus, groups, reliable multicast, total order, group multicast.
+æ
+
+1 INTRODUCTION
+TOTAL Order Broadcast (also called Atomic Broadcast) is one of the most important agreement problems encountered in the design and implementation of faulttolerant distributed systems. This problem consists of providing processes with a communication primitive that allows them to broadcast and deliver messages in such a way that processes agree not only on the set of messages they deliver but also on the order of message deliveries. Total order broadcast has been identified as a basic communication primitive in many systems (such as the ones described in [19]). It is particularly useful to implement fault-tolerant services by using software-based replication. By employing this primitive to disseminate updates, all correct (i.e., noncrashed) copies of a service are delivered the same set of updates in the same order and, consequently, the state of the service is kept consistent [23].
+It has been shown in [5] that Total Order Broadcast and Consensus are equivalent problems in asynchronous systems prone to process crash failures. So, all results attached to the consensus problem also hold for total order broadcast. More specifically, the Fisher-LynchPaterson's impossibility result [8] also applies to total order broadcast. Namely, it is impossible to solve the total order broadcast problem in an asynchronous system prone to even a single process crash. To circumvent this impossibility result, Chandra and Toueg have introduced the Unreliable Failure Detector concept. More precisely, they have shown that it is possible to solve the consensus
+. The authors are with IRISA, Campus de Beaulieu, 35042 Rennes Cedex, France. E-mail: {ufritzke, ingels, achour, raynal}@irisa.fr.
+Manuscript received 1 Mar. 2000; revised 1 Aug. 2000; accepted 15 Aug. 2000. For information on obtaining reprints of this article, please send e-mail to: tpds@computer.org, and reference IEEECS Log Number 112983.
+
+problem (and, hence, the total order broadcast problem) in an asynchronous distributed system equipped with unreliable failure detectors if those satisfy some minimal properties (called weak completeness and eventual weak accuracy). Consensus protocols based on such failure detectors are described in [5], [16], [18], [21].
+Usually, at some abstraction level, a system can be perceived as a set of (nonintersecting) groups, each group being composed of a set of processes (for example, a group can be a set of replicas implementing a fault-tolerant object). In such a system, the adequate communication primitive is the Multicast to Multiple Groups. While the target of a broadcast primitive is the set of all processes composing the system, the target of a multicast is limited to the processes belonging to a set of groups, distinct multicasts possibly having distinct targets. So, the target of a multicast is a set of groups dynamically defined by a parameter of the multicast (or, equivalently, by a field of the multicast message).
+As for broadcast, according to the properties related to the sets of delivered messages and to the order of message deliveries, several multicast primitives can be defined [14]. Here, we are interested in the Total Order Multicast primitive defined in the following way. Let m ` mH if a process delivers m before mH. Then, the message delivery relation ª<º must be acyclic (this primitive is called Global Atomic Multicast in [14]).
+Total order multicast to multiple groups is particularly interesting either to implement data consistency criteria, such as linearizability [15] or normality [11] (which allows an operation to be on several objects) or to implement a specific class of transactions. Let us consider the following example taken from [22]. Consider a classical transaction that transfers $1,000 from bank account #1 to bank account #2. To achieve fault tolerance, assume that each
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do 1R0i4o5-G92ra19n/d0e1/$d1o0.S00ulß(P2U00C1/RIESE)E. Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+148
+
+IEEE TRANSACTIONS ON PARALLEL AND DISTRIBUTED SYSTEMS, VOL. 12, NO. 2, FEBRUARY 2001
+
+bank account is replicated on several nodes and assume that every replica is managed by a process. Let gI be the faulttolerant group of processes that manage bank account #1 and let gP be the fault-tolerant group of processes that manage bank account #2. The two operations (withdrawal and deposit) can be aggregated into a single message by defining m as: (remove $1,000 from account #1; add $1,000 to account #2). When a process in gI delivers m, it removes $1,000 from the bank account it manages; when a process in gP delivers m, it adds $1,000 to the bank account it manages. In this distributed setting, the money transfer transaction can be expressed as the total order multicast of m to the groups gI and gP. It is easy to see that the total order property of multicast ensures the serializability property of transactions.
+A simple way to implement total order multicast to multiple groups is to use total order broadcast. Each message is sent with the total order broadcast primitive and only processes belonging to a destination group are required to deliver it. This implementation is particularly inefficient; for instance, in a transaction system, such an approach would require that the implementation of any transaction accesses all the objects. So, the notion of genuine implementation of total order multicast has been introduced in [12]. An implementation is genuine if it satisfies the following Minimality property: ªThe only processes involved in the implementation of a total order multicast are the sender of the message and the processes belonging to destination groups.º The brute force implementation based on total order broadcast obviously does not satisfy this Minimality property. It has been shown in [12] that it is not possible to design a genuine implementation of total order multicast to multiple groups when both groups and failure detectors are unreliable. That is why, in the following, we consider that groups are reliable (i.e., in each group, there are a majority of processes that do not crash).
+In this paper, we consider asynchronous distributed systems where processes may crash and investigate the use of consensus to implement a Total Order Multicast to Multiple Groups primitive in such a context. This proposed implementation has two noteworthy properties. The first is the previous Minimality property. The protocol is based on the following principle: Each group has a logical clock to generate timestamps for the messages it receives. When they receive a message m, processes of a group gx use a consensus protocol as a subprotocol to associate a single timestamp with m; this is the timestamp proposed by the group gx for m. Then, the groups that are destinations of m exchange their proposals and compute the maximal one, which becomes the definitive timestamp associated with m. Then, within each group, processes execute a second consensus protocol to consistently update their logical clocks that locally implement the clock of the group. Finally, a message can be delivered by a process as soon as it has the lowest timestamp among all undelivered messages. If each group reduces to a single reliable process, the proposed protocol reduces to the well-known Skeen's protocol (described in [2]). On the other hand, if the system is composed of a single group, the proposed protocol
+
+reduces to a protocol close to the one designed by Chandra and Toueg for total order broadcast [5].
+The second noteworthy property of the protocol is a Locality property. From a scalability point of view, a protocol in which each consensus is limited to a single group is preferable to a protocol in which several groups are involved in a consensus. So, we say that a consensusbased group protocol has the Locality property when none of its underlying consensus operations involve multiple groups (the term Locality is borrowed from [15] where, albeit in a different context, it is used with a similar ªmodularityº meaning). Such an approach favors a hierarchical decomposition of the problem and a modular implementation (each group can have its own consensus protocol). This is particularly attractive to implement total order multicast to multiple groups in large-scale distributed systems. So, in asynchronous systems where communications are reliable and where processes can crash, the proposed protocol works when a consensus protocol works in each group taken individually.
+The implementation of a multicast to multiple groups primitive has been addressed in several works [6]. Here, we review a few of them. Like the protocol proposed in [20], the ISIS system [3] implements a weaker primitive, namely, Local Total Order multicast (the relation ª<º on message deliveries need not be acyclic; only its projections on each group have to be acyclic). Total order multicast protocols implemented in TOTEM [1] and in TRANSIS [7] do not satisfy the Minimality property. The total order multicast protocol proposed in [10] assumes a reliable failure detector. Finally, the protocol presented in [13] uses an underlying communication layer providing causal message delivery; so, it does not satisfy the Minimality property; moreover, it also fails to meet the Locality property and does not ensure the acyclicity of ª<º in all scenarios.
+This paper is comprised of eight sections. First, Section 2 defines Total Order Multicast to Multiple Groups in asynchronous systems. Then, Section 3 presents the two underlying building blocks on top of which the proposed protocol is built. These building blocks are Uniform Reliable Multicast and Uniform Consensus. Then, Section 4 presents the basic principles of the protocol and describes it. This protocol satisfies the Locality and the Minimality properties. Section 5 proves the protocol works (provided a consensus protocol works in each group). Section 6 describes an improvement that reduces the cost of the protocol. Finally, Section 7 describes two particular instances of the protocol and Section 8 concludes the paper.
+2 TOTAL ORDER MULTICAST IN ASYNCHRONOUS SYSTEMS
+2.1 Asynchronous Systems and Groups
+We consider a system comprised of a finite set Å of processes pIY pPY F F F Y pn. A process can fail by crashing, i.e., by prematurely halting. A process behaves correctly (i.e., according to its specification which is defined by its program text) until it (possibly) crashes. By definition, a correct process is a process that never crashes. Moreover, a crashed process remains crashed forever.
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+FRITZKE ET AL.: CONSENSUS-BASED FAULT-TOLERANT TOTAL ORDER MULTICAST
+
+149
+
+Processes communicate and synchronize by exchanging messages through communication channels. Every pair of processes is connected by a channel whose reliability is defined in the following way: A message sent by a process pi to a process pj is eventually received by pj if pi and pj are correct. The multiplicity of processes and message-passing communication make the system distributed. There is no bound on process relative speed and on message transfer delays. This absence of timing assumptions makes the system asynchronous.
+The set Å of processes is statically partitioned into nonempty nonintersecting groups gIY gPY F F F Y gk (i.e., Vi X gi T Y, Vi T j X gi  gj  Y and i gi  Å). How and why these groups are defined depends on the structure of the system or on the needs of upper layer applications. From the point of view of this paper, these points are irrelevant; we only consider groups which do exist.
+
+The second one (case 2) is when the message has been TO-delivered by a process. Said another way, the only case in which a multicast cannot terminate is when the sender process crashes (e.g., during its invocation of TO_multicast(m)). . Global Total Order. Let ª<º be the relation on messages defined in the following way: If a process TO-delivers mI before mP, then mI ` mP. The relation ª<º is acyclic.
+This property expresses that the set of delivered messages can be totally ordered (by doing a topological sort of ª<º) in a way consistent with the message delivery order at each process. From a ªlogicalº point of view (e.g., the point of view of an external observer), this means that it is possible to consider that the messages have been delivered one after the other, all deliveries of the same message occurring ªsimultaneously.º
+
+2.2 Total Order Multicast to Multiple Groups
+We assume that all messages are different (this can be easily ensured by adding an identity to each message, an identity being a pair (sequence number, sender identity)). Let m be a message. Its field, named mXdest, denotes the nonempty set of groups to which m is sent. This field is filled in with group names by the sender before it sends m.
+Total Order Multicast to Multiple Groups (in short TOmulticast) is defined by two primitives, namely, TO_multicast(m) and TO_deliver(m). TO_multicast(m) allows a process to send a message m to the processes of each group belonging to mXdest. TO_deliver(m) allows a process to deliver the message m sent by the invocation TO_multicast(m). As in [14], when a process executes TO_multicast(m) (resp. TO_deliver(m)), we say that it ªTO-multicastsº m (resp. ªTO-deliversº m). The semantics of these primitives are defined by the following four properties1 [14]:
+. Uniform Validity. If a process p TO-delivers m, then some process has TO-multicast m and p belongs to a group g such that g P mXdest. This property expresses that there are no spurious messages; it defines the value domain of a delivered message.
+. Uniform Integrity. A process TO-delivers a message m at most once. This property expresses that there is no duplication.
+. Termination. If 1) a correct process TO-multicasts m or if 2) a process TO-delivers m, then all correct processes that belong to a group of mXdest TO-deliver m. This property defines the situations in which the multicast must terminate, i.e., the message m must eventually be delivered to its correct destination processes. There are two such situations. The first one (case 1) is when the sender is correct (in that case, it executed TO_multicast (m) without crashing).
+1. Some properties are qualified as being uniform [14]. The process that is mentioned in a uniform property can crash later. Conversely, the process that is mentioned in the same but nonuniform property is always supposed to be correct, i.e., to never crash. In this paper, we consider only uniform properties. From a practical point of view, this is particularly meaningful: Until it (possibly) crashes, any process is a priori considered as being potentially correct.
+
+3 UNDERLYING PROTOCOLS AND FAILURES RELATED ASSUMPTIONS
+The protocol presented in Section 4 provides an implementation of TO-multicast that satisfies both the Minimality and the Locality properties. It is based on two building blocks, each of them solving a particular problem, namely, Uniform Reliable Multicast and Uniform Consensus. This section presents these two problems and states the additional assumptions that have to be satisfied in order for these problems can be solved.
+3.1 Uniform Reliable Multicast
+Uniform Reliable Multicast to Multiple Groups is defined by two primitives [14]: R_multicast(m) and R_deliver(m). The semantics of these primitives are defined by the first three properties of TO-multicast, namely, uniform validity, uniform integrity, and termination, where the primitive identifiers TO_multicast and TO_deliver are replaced by R_multicast and R_deliver, respectively. Said in another way, TO-multicast = Uniform Reliable Multicast + Global Total Order.
+Implementation of Uniform Reliable Multicast is relatively easy. When a process receives a message m for the first time, it first forwards m to the processes belonging to groups in mXdest and only then considers the delivery of m [14]. As we will see in Section 4, adding a total order delivery constraint to uniform reliable multicast is not a trivial task. Moreover, when the system is comprised of a single group, multicast is reduced to broadcast and, as indicated in Section 1, Chandra and Toueg have shown in [5] that total order broadcast and consensus are equivalent problems.
+3.2 Uniform Consensus
+As in our TO-multicast protocol, each instance of the consensus problem is local to a group (i.e., involves processes of a single group) and we use a single group to formulate this problem.
+In the Consensus problem, each process proposes a value and all correct processes have to decide on some value v that is related to the set of proposed values [8]. Formally, the Uniform Consensus problem is defined in terms of two
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+150
+
+IEEE TRANSACTIONS ON PARALLEL AND DISTRIBUTED SYSTEMS, VOL. 12, NO. 2, FEBRUARY 2001
+
+primitives: propose and decide. As in previous works (e.g., [5]), when a process p invokes proposew, where w is its proposal to the consensus, we say that p ªproposesº w. In the same way, when p invokes decide and gets v as a result, we say that p ªdecidesº v (denoted decidev).
+The semantics of propose and decide are defined by the following properties:
+. Uniform Validity. If a process decides v, then v was proposed by some process. This property defines the value domain of the result.
+. Uniform Integrity. A process decides at most once. This property states there are no ªduplicates:º
+From the point of view of each process, there is a single decision.2 . Termination. All correct processes eventually decide.
+This property states that at least all correct processes decide. . Uniform Agreement. No two processes (correct or not) decide differently.
+This property gives its global meaning to the consensus: From the point of view of all processes, there is a single decision.3
+3.3 About Failures
+As noted in Section 1, it has been shown by Fischer et al. [8] that the consensus problem has no deterministic solution in asynchronous distributed systems that are subject to even a single process crash failure. Intuitively, this negative result is due to the impossibility of safely distinguishing (in an asynchronous setting) a crashed process from a slow process (or from a process with which communications are very slow).
+This impossibility result has motivated researchers to find a set of minimal assumptions that, when satisfied by a distributed system, makes consensus solvable in this system. Chandra-Toueg's Unreliable Failure Detector concept constitutes an answer to this challenge [5]. From a practical point of view, an unreliable failure detector can be seen as a set of oracles: Each oracle is attached to a process and provides it with a list of processes it suspects to have crashed. An oracle can make mistakes by not suspecting a crashed process or by suspecting a not crashed one. By restricting the domain of mistakes they can make, several classes of failure detectors can be defined. From a formal point of view, a failure detector class is defined by two properties: a liveness property, called Completeness, which addresses detection of actual failures, and a safety property, called Accuracy, which restricts the mistakes a failure detector can make. Among the classes of failure detectors defined by Chandra and Toueg, the class Å  is characterized by the two following properties: Its liveness property, called Strong Completeness, states that: Eventually, every crashed process is permanently suspected by every correct process. Its safety property, called Eventual Weak Accuracy, states that: There is a time after which some correct process is never
+2. Here, the meaning of single is local: It locally forbids the occurence of several decisions.
+3. Here, single has a global meaning: It forbids the occurrence of distinct decisions.
+
+suspected. It has been shown in [4] that, provided a majority of processes are correct, these conditions are the weakest ones to solve the consensus problem. Consensus protocols, based on unreliable failure detectors of the class Å, have been proposed in [5], [16], [18], [21]. So, in the following, we suppose that:
+. Each group is equipped with a failure detector of the class Å.
+. Let fi be the maximum number of processes of the group gi that can crash. We assume that Vi X fi `j gi j aP: A majority of processes are correct in each group. (This is why groups are qualified ªreliableº in Section 1.)
+Note that each group can use a distinct consensus protocol. As previously noted, this is particularly attractive for scalability when implementing total order multicast in large-scale distributed systems.
+4 THE PROTOCOL
+4.1 Underlying Principles
+Our TO-multicast protocol borrows its basic principles 1) from the Lamport's clock protocol [17] (and from its adaptation to the TO-multicast protocol designed by Skeen for failure-free systems) and 2) from Chandra-Toueg's total order broadcast protocol described in [5].
+The protocol associates a timestamp with each message and delivers messages according to the order defined by their timestamps. Each group is equipped with a clock with which it can generate timestamps. A timestamp is a pair (clock value, group identity). The timestamp associated with a message m is denoted mXts.
+The protocol proceeds in four consecutive steps. Let m be a message that has been TO-multicast to the set of groups defined by mXdest  fgxY gyY F F Fg.
+Step 1. Each group gx P mXdest defines a timestamp for m (denoted mXtsx). This timestamp is gx's proposal to be the definitive timestamp for m.
+Step 2. Each group of mXdest proposes its timestamp for m to the other groups of mXdest. Then, each group computes the greatest timestamp proposed for m. Let mXts be this greatest timestamp; it is the definitive timestamp associated with m. (Note that, by construction, it is the same for all groups.)
+Step 3. Each group updates its clock according to the clock value of mXts.
+Step 4. Finally, a group delivers m when mXts is the lowest timestamp among all the timestamped messages it has not yet delivered (be these timestamps proposals or definitive timestamps).
+To implement the previous principle, each process pi of a group gx is endowed with 1) a local clock variable, loki initialized to 0 that represents its view of the clock of the group gx and with 2) a queue ei, initially empty. When a message m sent to gx is received by a process pi P gx, it is stored at the tail of ei. Message m remains in this queue until it is TO-delivered. Its progress toward TO-delivery is expressed by a linear automaton. More precisely, each
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+FRITZKE ET AL.: CONSENSUS-BASED FAULT-TOLERANT TOTAL ORDER MULTICAST
+
+151
+
+Fig. 1. Local thread im associated with the processing of a message m.
+
+message has a field mXstte whose meaning is the following one:
+mXstte  qH means that m has not yet been assigned a timestamp (initially, for any message m, mXstte  qH).
+mXstte  qI means that m has been assigned a timestamp by the group gx (mXtsx).
+mXstte  qP means that m has its final timestamp (mXts).
+mXstte  qQ means that the clock of gx (for pi, this clock is locally represented by loki) has been resynchronized with respect to the clock value of the definitive timestamp of m (namely, mXts).
+4.2 Description of the Protocol
+4.2.1 Implementation of TO_multicast(m) The implementation of TO_multicast(m) is easy. When a process p invokes TO_multicast(m), it issues a call to the uniform reliable multicast primitive, i.e., it calls R_multicast(m). As indicated in Section 3.1, this ensures that if pi is correct or if a process (belonging to a group gx such that gx P mXdest) R-delivers m, then all correct processes that belong to groups of mXdest eventually Rdeliver m.
+Remark. Note that, in the implementation of R_multicast (m), when a process receives a message for the first time, it needs to forward this message 1) to all processes of its group and 2) only to a majority of processes of each other group of mXdest. As by assumption, in each group, there is at least one correct process in any majority, the Termination property of uniform reliable multicast is ensured.
+This shows that the implementation of the TO-multicast primitive is simple. However, as we will see in the next parts of this section, the implementation of the TO-deliver primitive is far from being trivial; we have to build the Global Total Order property that distinguishes uniform reliable multicast from TO-multicast.
+4.2.2 Structure of a Process In addition to the execution of the application program it is associated with, each process pi of a group gx is made up of several threads. A thread im is associated with each message m R-delivered but not yet TO-delivered to pi. Moreover, a permanent thread ions ensures that loki (the
+
+local clock of pi) provides pi with a correct implementation of the clock of the group gx. Its role is fundamental. It guarantees that each process pi of a group gx provides the same timestamps to the same messages and, consequently, ensures that all processes of a group gx offer to the other groups the same view of gx's clock. The next two sections describe these two types of threads that (in addition to the local user program) compose a process pi.
+To ease explanations, we assume that, at any time, among the set of threads im and the thread ions of pi, at most one of them is active. Moreover, except when it executes a wait until statement, a thread executes atomically (i.e., it cannot be interrupted). This ensures local consistency of the local variable ei (loki is accessed only by ions).
+4.2.3 Thread Associated with the Processing
+of a Message
+When a message m is R-delivered at a process pi belonging to a group gx, this process creates and associates with m a new thread whose behavior is defined in Fig. 1. This thread im first initializes mXstte to qH and adds m to the tail of ei (line 1.1). Then, as indicated previously, im progresses toward the TO-delivery of m by executing the four steps mentioned in Section 4.1. This progress of m is ªmeasuredº by its field mXstte (which takes the successive values qHY qIY qP and, finally, qQ).
+Step 1 (Line 1.2). im first blocks until m has been assigned a group timestamp mXtsx (gx is the group to which the concerned process pi belongs: pi P gx  gx P mXdest (line 1.2).
+This timestamp is computed by the set of threads ions of processes P gx, as described the next paragraph (Fig. 2). im knows m has received this timestamp when it discovers that mXstte has taken the value qI. (Recall that a timestamp is a pair (clock value, group identity).)
+Step 2 (Lines 1.3-1.5). Then, im sends this timestamp mXtsx to all processes belonging to groups appearing in mXdest (line 1.3). mXtsx is gx's proposal to compute the definitive timestamp that will be assigned to m.
+im then waits until it has received a timestamp proposal mXtsy from each group gy of mXdest (line 1.4); this is done as soon as it has received a timestamp from at least one process of each group gy of mXdest. After having received all these values, im computes the definitive timestamp for m
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+152
+
+IEEE TRANSACTIONS ON PARALLEL AND DISTRIBUTED SYSTEMS, VOL. 12, NO. 2, FEBRUARY 2001
+
+Fig. 2. Local thread ions implementing the clock of group gx.
+
+(denoted mXts); it is the greatest timestamp proposed for m by its destination groups. As soon as m has received its final timestamp, im makes its state evolve to qP (line 1.5).
+Step 3 (Line 1.6). Then, im waits until the clock of the group gx (locally represented by loki) has been resynchronized to mxlokiY clock value of mXts). This resynchronization is not managed by im; it is done by the thread ions described in Fig. 2. im learns this clock synchronization due to m is done by discovering that mXstte  qQ (line 1.6).
+Note that, as soon as mXstte is set to qQ, all messages mH in ei such that mHXstte  qH will get a timestamp greater than mXts.
+Step 4 (Lines 1.7-1.8). When m has the lowest timestamp with respect to all the messages mH in ei such that mHXstte  qIY qP or qQ, then im TO-delivers m (line 1.8). Moreover, the thread im is killed.
+Remark. If a message m is TO-Multicast to a single group gx, then the thread im can be simplified. Lines 1.3-1.6 can be replaced by the single statement mXstte 2 qQ; as m is addressed only to gx, it can skip Steps 2 and 3 as these steps are due to the multiplicity of destination groups. Moreover, in the extreme case where the system is composed of a single group, additional simplifications can be done: The message state qP can be suppressed and the message states qI and qQ can be merged. These simplifications result in a TO-broadcast protocol whose behavior is close to the consensus-based TO-broadcast protocol proposed by Chandra and Toueg in [5].
+4.2.4 Thread Associated with the Management
+of a Group Clock
+The set of threads ions of processes pi P gx play a crucial role with respect to the group gx. They implement the clock of the group gx. This clock, represented by loki at pi, increases like a Lamport's clock [17] and is used by gx to define a timestamp (mXtsx) for each message R-delivered to the group gx. (Note that im does not access loki.)
+This thread is described in Fig. 2. Its core is a consensus protocol executed within gx. Let us consider the situation where each noncrashed process, pi P gx, has R-delivered one or several messages. So, at each pi, we have Wm P ei X mXstte  qH. In this situation, the thread
+
+ions of any noncrashed process pi P gx, increases its local variable loki (line 2.3). Let k be the new value of loki and launch a uniform consensus within gx by proposing a message (line 2.4). All executions of consensus within gx are identified by a clock value. So, as in [5], within gx, the consensus execution numbered k is tagged with the clock
+value k and the corresponding primitives are proposekY À
+and decide kY À (line 2.4). The aim of the consensus
+execution numbered k is either 1) to associate a timestamp
+kY x (where x is the identity of gx) with some message m R-delivered to gx (ªtimestamping consensusº) or 2) to entail a resynchronization of the clock of gx (ªresynchronization consensusº).
+Let us consider both cases. ions has proposed m to the consensus execution numbered k and the result of this consensus is some message mH (line 2.4). According to the state of the message mH that is output by the consensus
+numbered k, this consensus is either a ºtimestamping consensusº (when mHXstte  qH, line 2.6) or a ºresynchronization consensusº (when mHXstte  qP, line 2.7).
+. We first consider case 1: mHXstte  qH. In this case, mH has been recommended by some process of gx for this message to get a group timestamp mHXtsx. So, mH gets one, namely, kY x, and mHXstte is updated to qI (line 2.6). Note that, from the Uniform Agreement property of consensus, the pair kY x is consistently considered as the single value of mHXtsx by every noncrashed process pi P gx. So, the group acts as if it had used a single clock to timestamp mH. This is the case where the consensus gives a
+group timestamp to a message. That is why we call it
+ºtimestamping consensus.º . Let us consider case 2: mHXstte  qP. As we have
+seen in Section 4.1, a group gx has to resynchronize its clock (perceived by pi as loki) after it has learned that a message m has received its definitive timestamp mXts. From the point of view of pi, this resynchronization is expressed as loki 2 mx(loki, clock value of mXts). To ensure all loki variables consistently implement the clock of gx, they must take the same sequence of values: If a local clock progresses from k to k  I, the other local clocks of gx have to progress from k to k  I; if a clock jumps from k to kH, the other clock
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+FRITZKE ET AL.: CONSENSUS-BASED FAULT-TOLERANT TOTAL ORDER MULTICAST
+
+153
+
+variables must also jump from k to kH. In other words, if local clocks of processes of gx are equal before being resynchronized (let k be their value), the resynchronization will entail the same jump for all of them, namely, they will jump from k to mx(kY clock value of mXts. And, consequently, all local clocks of a group will take the same sequence of values.
+A way to ensure that all local clocks have the same value before being resychronized is to do the resynchronization immediately after a consensus: Just after the consensus numbered k, all clocks are equal to k. That is why, within a group, processes recommend consensus messages that require this group to resynchronize its clocks, i.e., they recommend messages mH such that mHXstte  qP (lines 2.1 and 2.4). When such a message mH with mHXstte  qP is output by consensus numbered k (i.e., ions executes decidekY mH at line 2.4), ions does the corresponding clock resynchronization (line 2.7).
+That is why, when the result of a consensus execution is a message mH such that mHXstte  qP, the consensus is called ºresynchronization consensus.º
+To sum up, let us consider a message m recommended by ions to consensus numbered k.
+. If mXstte  qH, then ions proposes m for it to obtain a group timestamp. Message m will get this timestamp when it will be output by some consensus numbered kH. The clock value of mXtsx will be the number kH (ªtimestamping consensusº).
+. If mXstte  qP, then ions proposes m for all the clocks of the group resynchronize consistently with respect to the clock value of the definitive timestamp mXts. This resynchronization occurs when m is output by a consensus (ªresynchronization consensusº).
+5 CORRECTNESS PROOF
+A simple examination of the protocol shows that it satisfies the Locality property stated in Section 1. It also satisfies the Minimality property, i.e., it provides a genuine [12] implementation of TO-multicast provided that the protocols implementing the underlying uniform reliable multicast and uniform consensus is genuine. The simple implementation of the R_multicast(m) and R_deliver(m) primitives sketched in Section 3.1 (and based on the uniform reliable broadcast protocol described in [14]) is genuine. Moreover, any uniform consensus protocol (such as the ones described in [5], [16], [18], [21]) can be used within a group, thus providing a genuine implementation.
+5.1 Uniform Validity and Integrity As threads im and ions neither create messages nor duplicate messages that have been R-delivered, Uniform Validity and Uniform Integrity of TO-multicast follow directly from the corresponding properties of the underlying uniform reliable multicast protocol that is used.
+
+5.2 Termination This section first establishes a set of lemmas which make modular the proof of the Termination property.
+
+Lemma 1. 1) If a correct process TO-multicasts a message m or
+
+2) if a process TO-delivers m, then any correct process pi
+belonging to a group gx P mXdest R-delivers m and launches a thread im.
+
+Proof. TO-multicast(m) is implemented by a call to
+
+R_multicast(m). Moreover, let us note that if a process
+
+TO-delivers m, it has previously R-delivered m (line
+
+2.5). The lemma follows directly from the Termination
+
+property of the R_multicast issued by the sender of m.
+
+More explicitly, if the sender is correct or if a
+
+destination process R-delivers m, then any correct
+
+destination process pi R-delivers m and, consequently,
+
+launches a thread im.
+
+tu
+
+Lemma 2. Let us consider any two processes pi and pj P gx. As long as none of them has crashed, if pi executes propose kY À, then pj executes proposekY À.
+
+Proof. The proof is by induction on the number k (clock
+value) identifying each consensus executed within a
+group gx. Initially, all local clocks of processes of gx are initialized to 0. So, the first consensus in which a
+noncrashed process of gx participate is numbered 1 (lines 2.3-2.4).
+As long as the output of the current consensus (numbered k) is a message mH such that mHXstte  qH, there is no clock resynchronization and the next
+consensus executed by processes of gx is numbered k  I. When the result of consensus numbered k is a message mH such that mHXstte  qP, then a clock resynchronization occurs (line 2.7). But, then, all
+noncrashed processes do the same update: Each is
+terminating consensus number k and immediately
+updates its loki local variable to the same value as the others, namely, to the value mxkY clock value of mHXts. It follows that all noncrashed processes of gx execute the same sequence of numbered consensus. ut
+
+Lemma 3. Any message m R-delivered at a correct process pi and
+such that mXstte  qH eventually progresses to mXstte  qI
+(or, equivalently, V pi that is correct and belongs to a group gx P mXdest, the thread im does not remain permanently blocked at line 1.2).
+
+Proof. Let us consider a group gx P mXdest. Due to the Termination property of the underlying uniform reliable
+multicast, if W pi such that m P ei with mXstte  qH, then, for any correct process pj of mXdest (and, hence, for all correct processes of gx), we will have m P ej with mXstte  qH.
+The proof is by contradiction. Let us assume that m is
+never output as a result of a consensus executed by gx. The number of messages mH that precede m in a queue ei and that are such that mHXstte  qH or qP is finite. So, the total number of messages mH that precede m in any
+queue ei (with pi P gx) and that are such that mHXstte  qH or qP is finite. Let w be this number.
+Due to Lemma 2, noncrashed processes of gx launch and execute the same sequence of consensus: proposekIY À,
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+154
+
+IEEE TRANSACTIONS ON PARALLEL AND DISTRIBUTED SYSTEMS, VOL. 12, NO. 2, FEBRUARY 2001
+
+decidekIY À, proposekPY À, decidekPY À, etc. (with kI ` kP ` Á Á Á ). Note that as, by assumption, there is a majority of correct processes P gx that are correct (i.e., that never crash), each of these consensus executions terminates. A message mH output by any of these consensus
+executions ªprogressesº from qH to qI (line 2.6) or from qP to qQ (line 2.7). So, such a message mH is output at most twice as a result of a consensus within gx. It follows from this observation that at most P Ã w executions of consensus can
+occur before m is proposed by all noncrashed processes pi P gx (more precisely, by their threads ions). As any thread ions proposes the first message m of its queue ei such that mXstte  qH or qP (line 2.2), we conclude that Wk P Ã w such that all noncrashed processes eventually
+propose m to the consensus execution numbered k (i.e.,
+they do the same invocation proposekY m). From the
+Validity property of uniform consensus, it follows that m is
+the result of this consensus execution numbered k, a
+contradiction. Consequently, k becomes the timestamp
+associated with m by gx and mXstte takes the value qI. ut
+Lemma 4. Any message m R-delivered at a correct process pi and such that mXstte  qI eventually progresses to mXstte  qP (or, equivalently, V pi that is correct and belongs to a group gx P mXdest, the thread im does not remain permanently blocked at line 1.4).
+
+Proof. Due to Lemma 3, a message progresses from qH to qI at all noncrashed processes of its destination groups. So, each noncrashed process of mXdest sends the timestamp mXtsx associated with m by its group gx. As there is at least one correct process per group4 and
+
+as communications are reliable, it follows that a thread
+
+im (of a correct process pi P mXdest) cannot block
+
+forever at line 2.4. Consequently, any such thread im
+
+executes mXstte 2 qP.
+
+tu
+
+Lemma 5. Any message m R-delivered at a correct process pi and
+such that mXstte  qP eventually progresses to mXstte  qQ
+(or, equivalently, V pi that is correct and belongs to a group gx P mXdest, the thread im does not remain permanently blocked at line 1.6).
+
+Proof. Let us first note that, due to the previous lemma,
+
+each noncrashed process of gx will have m in its queue ei with mXstte  qP. The proof is then by contradiction. It is similar to the one of Lemma 3. (Within gx, there is a finite number of consensus executions that can output a message mH T m. So, m will eventually be
+
+output by a consensus and mXstte will consequently be
+
+updated to qQ.)
+
+tu
+
+Lemma 6. Let us consider two distinct messages mI and mP that have been timestamped. (Such a timestamp can be a timestamp proposed by a group gx or a definitive timestamp.) These two timestamps are different.
+
+Proof. If the timestamps have been forged by distinct
+
+groups, they differ in the field ªgroup identity.º If they
+
+have been forged by the same group, due to line 2.3, they
+
+have different clock values.
+
+tu
+
+4. Actually, within a group, for the consensus protocol to work, the group must contain a majority of correct processes (Section 3.3).
+
+Lemma 7. Let us consider a message m that has been R-delivered
+
+by a process. Then, m will get a single definitive timestamp
+
+mXts and mXts will be greater than or equal to any of its group timestamps mXtsx (gx P mXdest).
+
+Proof. This lemma follows from Lemma 1, from the proper-
+
+ties of uniform consensus (applied to consensus executed
+
+within each group belonging to mXdest and deciding m
+
+when mXstte  qH), and from from lines 1.3-1.5.
+
+ut
+
+Lemma 8. Any message m R-delivered at a correct process pi and
+such that mXstte  qQ will eventually be TO-delivered (or,
+equivalently, V pi that is correct and belongs to a group gx P mXdest, the thread mi cannot remain blocked forever at line 1.7). Moreover, pi TO-delivers messages according to the
+order defined by their definitive timestamps.
+
+Proof. Let tim be the time (local to pi) at which mXstte takes the value qQ. From tim on, all the messages mH that are in ei with mHXstte  qH and all the messages that will be R-delivered to pi will get a timestamp higher than mXts. This is due to the fact that the clock value in mXts is
+
+loki and to the fact that the next action on loki will
+necessarily be an increment (line 2.3). Let us consider the messages mH that are in ei and
+such that mHXstte  qIY qP or qQ. Due to Lemma 6, these messages mH have distinct timestamps. Consequently,
+
+the number of such messages is finite. Due to Lemmas 4 and 5, each of these message mH will progress to state qQ.
+From the condition stated at line 1.7 and Lemma 7, we
+
+conclude that these messages will be delivered according
+
+to the order defined by their definitive timestamps. The
+
+lemma follows.
+
+tu
+
+Theorem 1. If 1) a correct process TO-multicasts m or if 2) a process TO-delivers m, then all correct processes that belong to a group of mXdest TO-deliver m.
+
+Proof. Due to Lemma 1, if 1) a correct process TO-multicasts
+
+m or if 2) a process TO-delivers m, then any correct
+
+process pi that belongs to a group of mXdest launches a
+
+thread im. Due to Lemmas 3, 5, and 8, it follows that any
+
+correct process pi P gx TO-delivers m.
+
+ut
+
+5.3 Global Total Order
+
+Theorem 2. Let ª<º be the relation on messages defined by their
+definitive timestamps in the following way: mI ` mP if mIXts ` mPXts. This relation is acyclic and expresses the order in which messages are TO-delivered.
+
+Proof. As any message has a single definitive timestamp, by
+
+applying Lemma 6 to messages that have received their
+
+definitive timestamps, it follows that ª<º is acyclic.
+
+No message is TO-delivered before it has received its
+
+definitive timestamp mXts (i.e., before it enters state qQ, line 1.6). Due to Lemma 8, the theorem (and, hence, the
+
+Global Total Order property) follows.
+
+tu
+
+6 REDUCING THE COST OF THE PROTOCOL
+When considering the proposed protocol, the cost of TOmulticasting a message is the addition of the cost of uniform reliable multicast, plus the cost of consensus, plus the cost of Step 2 (the exchange of group timestamps to compute the
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+FRITZKE ET AL.: CONSENSUS-BASED FAULT-TOLERANT TOTAL ORDER MULTICAST
+
+155
+
+greatest one). This section shows how this cost can be reduced.
+In Section 4, the proposal of a thread ions to a consensus execution is composed of a single message. Actually, it is possible to modify this protocol in order to allow a thread ions to propose several messages to a given consensus (the same is done in the total order broadcast protocol proposed in [5]). Now, the size of a proposal is not reduced to a single message, it may include a set of messages wq  fmIY F F F Y mpg such that some of them are in state qH and others are in state qP. So, within a group gx, the result of the consensus numbered k can be a set of messages wqH  fmIH Y mPH Y F F F Y mqH g. Each message m is required to carry its identity mXid and message identities must be such that two distinct messages must have distinct but comparable identities (message identities of the form (sequence number, sender identity) have the required properties).
+When a thread ions executes decidekY wqH with wqH  fmIH Y mHPY F F F Y mHqg, it has to sequentially do the following actions:
+. Let wqHH  fmH P wqH X mHXstte  qHg. If wqHH T Y, then VmH P wqHH , ions associates
+with mH the following group timestamp: kY xY mHXid. So, a timestamp is now made of three fields: a clock value, a group identity, and the message identity. As several messages can now have the same first two timestamp fields, it is necessary to add the third field in order to have different messages which have different timestamps. Note that these timestamps are lexicographically ordered and, consequently, they define a total order. . Let wqHP  fmH P wqH X mHXstte  qPg.
+If wqHP T YY ions computes the highest clock value kH among the set of timestamps of messages P wqPH , then each ions resynchronizes its loki local variable to maxlokiY kH, i.e., loki is directly resynchronized to the highest clock value without going through the other resynchronization values. (This is due to the fact that clock resynchronizations are only required to ensure the liveness propertyÐterminationÐof the protocol.)
+When applied within each group, these modifications can considerably reduce the number of consensus executions. Consequently, the cost of the original protocol can be reduced at the price of a small increase in the timestamp size.
+A prototype of our TO-multicast protocol has been implemented on a network of Unix work-stations. Preliminary experiments were made with the version of the protocol given in Figs. 1 and 2, where each consensus decides on a single message. The experiments show that the consensus acts as a bottleneck, limiting the efficiency of the protocol. A second prototype based on the modification proposed in this section has been implemented. As, in this prototype, each consensus can decide on several messages, the performance of the system improves. More details can be found in [9].
+
+7 TWO PARTICULAR CASES
+The proposed protocol enjoys an interesting methodological property. In ªextremeº configurations, it becomes equivalent to well-known protocols.
+. Let us first consider the case where there is a single group. In that case, the proposed protocol implements a Total Order Broadcast (also called Atomic Broadcast) primitive. As suggested in Section 4.2 (see the remark after the explanation of Step 4), the protocol can be simplified and we obtain a variant of a consensus-based Atomic Broadcast protocol defined by Chandra and Toueg [5].
+. Let us now consider the case where each process constitutes a group. In that case, the consensus among the processes of a group is no longer necessary. So, the thread ions reduces to the part of the process pi that manages its Lamport clock. The protocol can be simplified accordingly and we get a Total Order Multicast protocol similar to the one proposed by Skeen (this protocol is described in [2]).
+Actually, the proposed protocol can be seen as a combination of these two particular protocols that produces a consensus-based protocol solving the Total Order Multicast to Multiple Groups problem.
+8 CONCLUSION
+This paper has investigated a consensus-based approach to solving the Total Order Multicast to Multiple Groups problem in the context of asynchronous distributed systems in which processes may suffer crash failures. ªMulticast to Multiple Groupsº means that a message is sent to a subset of the process groups composing the system, distinct messages possibly having distinct destination groups. ªTotal Orderº means that all message deliveries must be totally ordered.
+A protocol for such a multicast primitive has been proposed. This protocol uses two underlying building blocks, namely, Uniform Reliable Multicast and Uniform Consensus. As we have seen, this protocol enjoys two noteworthy properties: Minimality and Locality. Minimality means that only the sender of a message and processes of its destination groups do participate in its multicast. Locality means that any consensus execution is restricted to processes of a single group. These properties are particularly useful when one is interested in using a total order multicast primitive in large-scale distributed systems. Moreover, it has been shown that the consensus cost of the protocol can be reduced.
+ACKNOWLEDGMENTS
+The authors would like to thank the anonymous referees whose insightful comments helped us improve the presentation of the paper. Udo Fritzke Jr. was supported in part by a grant from the CNPq/Brazil.
+REFERENCES
+[1] Y. Amir, L.E. Moser, P.M. Melliar-Smith, D.A. Agarwal, and P. Ciarfella, ªThe Totem Single-Ring Ordering and Membership Protocol,º ACM Trans. Computer Systems, vol. 13, no. 4, pp. 311± 342, Nov. 1995.
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+156
+
+IEEE TRANSACTIONS ON PARALLEL AND DISTRIBUTED SYSTEMS, VOL. 12, NO. 2, FEBRUARY 2001
+
+[2] K.P. Birman and T.A. Joseph, ªReliable Communication in the Presence of Failures,º ACM Trans. Computer Systems, vol. 5, no. 1, pp. 47±76, Feb. 1987.
+[3] K. Birman, A. Schiper, and P. Stephenson, ªLightweight Group Multicast,º ACM Trans. Computer Systems, vol. 9, no. 3, pp. 272± 314, Aug. 1991.
+[4] T. Chandra, V. Hadzilacos, and S. Toueg, ªThe Weakest Failure Detector for Solving Consensus,º J. ACM, vol. 43, no. 4, pp. 685± 722, July 1996.
+[5] T. Chandra and S. Toueg, ªUnreliable Failure Detectors for Reliable Distributed Systems,º J. ACM, vol. 43, no. 1, pp. 225± 267, Mar. 1996.
+[6] C. Diot, W. Dabbous, and J. Crowcrotf, ªMultipoint Communication: A Survey of Protocols, Functions and Mechanisms,º IEEE J. Selected Areas in Comm., vol. 15, no. 3, pp. 277±290, 1997.
+[7] D. Dolev, S. Kramer, and D. Malkhi, ªEarly Delivery Totally Ordered Broadcast in Asynchronous Environments,º Proc. 23rd IEEE Int'l Symp. Fault-Tolerant Computing (FTCS-23), pp. 544±553, June 1993.
+[8] M.J. Fischer, N. Lynch, and M.S. Paterson, ªImpossibility of Distributed Consensus with One Faulty Process,º J. ACM, vol. 32, no. 2, pp. 374±382, Apr. 1985.
+[9] U. Fritzke Jr., ªLes SysteÁmes Transactionnels ReÂpartis pour DonneÂes DupliqueÂes FondeÂs sur la Communication de Groupes,º PhD thesis (in French), Univ. of Rennes, http://www.irisa.fr/ bibli/publi/theses/theses01.html.
+[10] H. Garcia-Molina and A. Spauster, ªOrdered and Reliable Multicast Communication,º ACM Trans. Computer Systems, vol. 9, no. 3, pp. 242±272, Aug. 1991.
+[11] V.K. Garg and M. Raynal, ªNormality: A Correctness Condition for Concurrent Objects,º Parallel Processing Letters, 1999.
+[12] R. Guerraoui and A. Schiper, ªGenuine Atomic Multicast,º Proc. 11th Int'l Workshop Distributed Algorithms (WDAG), M. Mavronicolas and P. Tsigas, eds., pp. 141±154, 1997.
+[13] R. Guerraoui and A. Schiper, ªTotal Order Multicast to Multiple Groups,º Proc. 17th IEEE Int'l Conf. Distributed Computing Systems, pp. 578±585, May 1997.
+[14] V. Hadzilacos and S. Toueg, ªReliable Broadcast and Related Problems,º Distributed Systems, second ed., pp. 97±145, 1993.
+[15] M. Herlihy and J. Wing, ªLinearizability: A Correctness Condition for Concurrent Objects,º ACM Trans. Programming Languages and Systems, vol. 12, no. 3, pp. 463±492, 1990.
+[16] M. Hurfin and M.A. Raynal, ªSimple and Fast Asynchronous Consensus Protocol Based on a Weak Failure Detector,º Distributed Computing, vol. 12, no. 4, pp. 209±223, 1999.
+[17] L. Lamport, ªTime, Clocks, and the Ordering of Events in a Distributed System,º Comm. ACM, vol. 21, no. 7, pp. 558±565, 1978.
+[18] A. Mostefaoui and M. Raynal, ªSolving Consensus Using Chandra-Toueg's Unreliable Failure Detectors: A Generic Quorum-Based Approach,º Proc. 13th Int'l Symp. Distributed Computing (DISC '99), pp. 49±63, 1999.
+[19] Special Issue on Group Communication, Comm. ACM, D. Powell, ed., vol. 39, no. 4, Apr. 1996.
+[20] L. Rodrigues, H. Fonseca, and P. Verissimo, ªTotally Ordered Multicast in Large-Scale Systems,º Proc. 16th IEEE Int'l Conf. Distributed Computing Systems, pp. 503±510, May 1996.
+[21] A. Schiper, ªEarly Consensus in an Asynchronous System with a Weak Failure Detector,º Distributed Computing, vol. 10, pp. 149± 157, 1997.
+[22] A. Schiper and M. Raynal, ªFrom Group Communication to Transactions in Distributed Systems,º Comm. ACM, vol. 39, no. 4, pp. 84±87, Apr. 1996.
+[23] F.B. Schneider, ªImplementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial,º ACM Computing Surveys, vol. 22, no. 4, pp. 299±320, Dec. 1990.
+
+Udo Fritzke Jr. received the BEng and MSc degrees in electrical engineering from the Federal University of Santa Catarina (UFSC, Brazil) in 1990 and 1995, respectively. From 1987 to 1993, he worked at the CERTI Foundation (Centro Regional de Tecnologia em InformaÂ tica, Brazil) developing communication protocols and distributed applications in the context of computer integrated manufacturing systems. From 1993 to 1997, his research at the UFSC-LCMI (LaboÂ ratrio de ControÃ le e MicroinformaÂ tica) included the use of group communication systems and distributed object technologies in groupware systems. Since 1997, he has been a PhD candidate at the University of Rennes, France, and his research concerns fault tolerance in distributed systems with a focus both on group communication services and highly available transaction systems.
+Philippe Ingels is currently an assistant professor in the Computer Science Department of the University of Rennes, France. He is member of the IRISA research group ªAlgorithmes distribus et protocolesº and his research interests include distributed algorithms and fault-tolerant distributed systems.
+Achour Mostefaoui received his BEng degree in computer science in 1990 from the University of Algiers (USTHB) and the PhD degree in computer science in 1994 from the University of Rennes, France. He is currently an assistant professor in the Computer Science Department of the University of Rennes, France. His research interests include fault tolerance in distributed systems, group communication, consistency in DSM systems, and checkpointing distributed computations. Dr. Mostefaoui has published more than 30 scientific publications and served as a reviewer for more than 20 major journals and conferences.
+Michel Raynal has been a professor of computer science at the University of Rennes, France, since 1984. At IRISA (CNRS-INRIA-University joint computing laboratory located in Rennes), he is the leader of the ADP (Distributed Algorithms and Protocols) research group that he created in 1986. He has served as program cochair of WDAG (now DISC, the Symposium on Distributed Computing) in 1989 and 1995, respectively. He has also served several times as vice-chair for the ªDistributed Algorithmsº track of the IEEE Inernational Conference on Distributed Computing Systems. Furthermore, he has served as a program committee member of several international conferences. Finally, he was the general cochair of the Second IEEE International Symposium on Object-Oriented Real-Time Distributed Computing (ISORC '99). He is a program committee member of PODC 2001. Dr. Raynal has written seven books (two published by Wiley & Sons, and two by the MIT Press). He has published more than 50 papers in journals and 100 in conferences. Together with other European leaders, he is currently a member of the ESPRIT Basic Research Network of excellence in Distributed Computing Architectures (CABERNET) currently headed by B. Randell. On the theoretical side, Dr. Raynal's research interests include distributed algorithms, distributed systems, distributed computing, and fault-tolerance. His main interests lie in the fundamental concepts, principles, and mechanisms that under, i.e., the design and the construction of distributed systems. Currently, he is more interested in the study of the Causality concept and in Consensus-related fault tolerance problems. On the practical side, he is interested in the implementation of reliable communication primitives, the consistency of distributed data, the design and use of checkpointing protocols, and, in general, in the set of problems that can be solved on top of a consensus ªbuilding block.º
+
+Authorized licensed use limited to: Pontificia Universidade Catolica do Rio Grande do Sul (PUC/RS). Downloaded on July 13,2022 at 13:32:55 UTC from IEEE Xplore. Restrictions apply.
+
+
