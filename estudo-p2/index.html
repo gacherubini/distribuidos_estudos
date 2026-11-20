@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo P2 SD</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="mobile-top">
+  <button id="menuBtn" aria-label="Abrir menu">☰ Menu</button>
+  <div class="progress"><i class="pfill"></i></div>
+</div>
+<div class="shell">
+<aside class="side" id="side">
+  <p class="brand">P2 · Sistemas Distribuídos</p>
+  <p class="sub">Unidades 4 e 5 · prof. Dotti · 2026/2</p>
+  <div class="progress"><i class="pfill"></i></div>
+  <p class="progress-label" id="plabel">0 de 0 etapas marcadas</p>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button id="themeBtn" class="ghost">Tema claro/escuro</button>
+  </div>
+</aside>
+
+<main>
+
+<!-- ============================ 0 MAPA ============================ -->
+<section class="unit" id="s0" data-title="Mapa da prova">
+  <p class="kicker">Etapa 0</p>
+  <h2>O que cai e como usar esta página</h2>
+  <p class="lede">Pelo plano de ensino, a P2 cobre a <b>unidade 4</b> (consenso, Paxos, Raft, PBFT e blockchain) e a <b>unidade 5</b> (comunicação em grupo, sincronia de visão e atomic commit). Vale 30% do G1.</p>
+
+  <div class="card">
+    <pre>G1 = P1·0.3 + <b>P2·0.3</b> + T1·0.2 + T2·0.2</pre>
+    <p>A trilha vai do mais básico ao mais difícil. Cada etapa depende da anterior:</p>
+    <ol>
+      <li><b>Base:</b> modelo de sistema, falhas, detectores e FLP (revisão rápida da P1).</li>
+      <li><b>Replicação e consistência:</b> o que significa "todas as cópias têm o mesmo dado". É aqui que entra o exemplo do Nubank.</li>
+      <li><b>Quórum:</b> por que maioria. Dá a resposta da questão 13.</li>
+      <li><b>Consenso:</b> o problema formal e os algoritmos do livro (fail-stop, épocas).</li>
+      <li><b>Máquina de estados replicada:</b> consenso repetido vira um log.</li>
+      <li><b>Paxos</b>, depois <b>Raft</b>, depois a comparação entre os dois.</li>
+      <li><b>PBFT</b> e <b>blockchain</b>: quando o nó pode mentir.</li>
+      <li><b>Unidade 5:</b> difusão atômica, NBAC, group membership e view synchrony.</li>
+      <li><b>As 16 questões da lista</b> e um quiz final.</li>
+    </ol>
+    <p>No fim de cada etapa há uma caixa "Entendi esta etapa". A barra de progresso fica salva neste navegador.</p>
+  </div>
+
+  <div class="card trap">
+    <span class="tag">Questões que você marcou</span>
+    <p>A <b>6</b> (papéis no Paxos), a <b>7</b> (para que serve a fase 1) e a <b>13</b> (por que f &lt; N/2) aparecem com ⭐ na <a href="#s12">lista de questões</a>. Cada uma tem uma demo ligada: a 7 e a 13 usam o <a href="#quorum">playground de quórum</a> e o <a href="#paxos-sim">simulador de Paxos</a>.</p>
+  </div>
+</section>
+
+<!-- ============================ 1 BASE ============================ -->
+<section class="unit" id="s1" data-title="Base: modelo e falhas">
+  <p class="kicker">Etapa 1</p>
+  <h2>Base: o mundo em que os algoritmos rodam</h2>
+  <p class="lede">Todo algoritmo de consenso começa dizendo o que pode dar errado. Essas quatro ideias aparecem em todas as respostas da P2.</p>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Tempo</span>
+      <p><b>Síncrono:</b> há limite conhecido para atraso de mensagem e velocidade de processo.<br>
+      <b>Assíncrono:</b> não há limite nenhum. Lento e morto são indistinguíveis.<br>
+      <b>Parcialmente síncrono:</b> é assíncrono por um tempo e depois de um instante desconhecido (GST) passa a respeitar limites.</p>
+    </div>
+    <div class="card real"><span class="tag">Vida real</span>
+      <p>Você manda um Pix e o app fica girando. O servidor caiu ou só está lento? Sem limite de tempo, não dá para saber. A internet é assíncrona na maior parte do tempo e "quase síncrona" quando está tudo bem. Por isso os sistemas reais assumem sincronia parcial.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Falhas</span>
+      <p><b>Crash (parada):</b> o processo para e não volta. <b>Crash-recovery:</b> para e pode voltar com o que estava em disco. <b>Bizantina:</b> o processo faz qualquer coisa, inclusive mentir e mandar mensagens diferentes para cada um.</p>
+    </div>
+    <div class="card real"><span class="tag">Vida real</span>
+      <p>Crash: o servidor da AWS reinicia. Bizantina: um nó de blockchain controlado por alguém tentando gastar a mesma moeda duas vezes, ou um disco que corrompe dados sem avisar.</p>
+    </div>
+  </div>
+
+  <div class="card def"><span class="tag">Detectores de defeito</span>
+    <div class="tablewrap"><table>
+      <tr><th>Detector</th><th>O que garante</th><th>Modelo</th></tr>
+      <tr><td><b>P</b> (perfeito)</td><td>nunca suspeita de quem está vivo e sempre acaba suspeitando de quem caiu</td><td>fail-stop (síncrono)</td></tr>
+      <tr><td><b>◇P</b> (eventualmente perfeito)</td><td>pode errar no começo; depois de algum tempo para de errar</td><td>fail-noisy (sincronia parcial)</td></tr>
+      <tr><td><b>Ω</b> (líder eventual)</td><td>em algum momento todos os corretos confiam no mesmo líder correto, para sempre</td><td>fail-noisy; é o que Paxos e Raft usam</td></tr>
+    </table></div>
+    <p>Na prática, detector = <b>heartbeat + timeout</b>. No Raft, o "election timeout" é o detector: se o follower não ouve o líder por 150 a 300 ms, suspeita dele.</p>
+  </div>
+
+  <div class="card exam"><span class="tag">FLP em 4 linhas</span>
+    <p>Fischer, Lynch e Paterson: num sistema <b>assíncrono</b>, nenhum algoritmo <b>determinístico</b> garante consenso se <b>um único</b> processo pode falhar por crash. Sempre existe uma execução que nunca decide.</p>
+    <p>O que o FLP quebra é a <b>terminação</b> (liveness). Safety (acordo, validade) continua possível. Paxos e Raft nunca violam safety; eles só podem ficar sem decidir enquanto a rede está ruim. A saída é sincronia parcial, um detector como Ω ou aleatoriedade (o timeout aleatório do Raft).</p>
+  </div>
+</section>
+
+<!-- ============================ 2 CONSISTÊNCIA ============================ -->
+<section class="unit" id="s2" data-title="Replicação e consistência">
+  <p class="kicker">Etapa 2</p>
+  <h2>Replicação e consistência</h2>
+  <p class="lede">Começa aqui o que você disse que não estava claro. A pergunta central é: se eu guardo o mesmo dado em 3 computadores, o que um cliente pode ler depois de uma escrita?</p>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Replicação</span>
+      <p>Guardar cópias do mesmo dado em vários nós (réplicas). Serve para <b>não perder dados</b> se um nó cair e para <b>atender mais leituras</b>.</p>
+      <p>O problema: uma escrita chega primeiro em um nó e leva tempo para chegar nos outros. Nesse meio tempo, as réplicas discordam.</p>
+    </div>
+    <div class="card def"><span class="tag">Modelo de consistência</span>
+      <p>Um <b>contrato</b> entre o armazenamento replicado e quem o usa: define quais valores uma leitura pode devolver, dado o histórico de escritas.</p>
+      <p>Quanto mais forte o contrato, mais coordenação entre as réplicas e mais lenta a escrita.</p>
+    </div>
+  </div>
+
+  <div class="card real"><span class="tag">Vida real: o seu exemplo do Nubank</span>
+    <p>Você deposita R$ 100. O app confirma. Um segundo depois você abre o extrato, e a leitura cai em <b>outra</b> réplica do banco de dados. Se ela ainda mostra o saldo antigo, o cliente acha que o dinheiro sumiu. Pior: duas compras simultâneas podem cada uma ver "saldo suficiente" em réplicas diferentes e o saldo fica negativo.</p>
+    <p>Para dinheiro, as réplicas precisam <b>concordar na ordem das operações</b> antes de confirmar. Isso é consenso. Na prática: o Nubank guarda os dados no Datomic, com o Amazon DynamoDB por baixo, e cada partição do DynamoDB é um grupo de réplicas que usa <b>Multi-Paxos</b> para eleger líder e replicar cada escrita numa maioria antes de confirmar. O Nubank não escreve Paxos; ele herda essa garantia da infraestrutura. Já o Kubernetes guarda o estado no etcd, que usa <b>Raft</b>, e o Kafka moderno usa KRaft (Raft) para os metadados.</p>
+  </div>
+
+  <h3>A escada dos modelos</h3>
+  <p>Clique em cada degrau. Do mais forte (em cima) ao mais fraco (embaixo):</p>
+  <div class="ladder" id="ladder"></div>
+  <div class="card ladder-detail" id="ladderDetail"><p>Escolha um modelo acima.</p></div>
+
+  <h3 id="repl-demo">Demo: forte versus eventual</h3>
+  <p>Três réplicas guardam o saldo. Faça um depósito e logo depois leia na réplica N3. No modo <b>eventual</b>, N1 confirma na hora e replica depois. No modo <b>forte</b>, N1 só confirma quando a maioria (2 de 3) gravou. É exatamente o experimento E3 do seu T2.</p>
+  <div class="demo" id="replDemo"></div>
+
+  <h3>Linearizável ou não? Treine com linhas do tempo</h3>
+  <p>Cada barra é uma operação: começa quando o cliente chama e termina quando recebe a resposta. A operação "acontece" em algum ponto dentro da barra. A regra prática: <b>se A termina antes de B começar, B tem que ver o efeito de A</b>. Barras sobrepostas podem ser ordenadas de qualquer jeito.</p>
+  <div class="demo" id="linDemo"></div>
+
+  <div class="grid2">
+    <div class="card trap"><span class="tag">Pegadinha clássica</span>
+      <p><b>Linearizável x sequencial:</b> as duas exigem uma ordem total única, igual para todos. A sequencial só precisa respeitar a ordem de cada processo. A linearizável também respeita o <b>tempo real</b> entre processos diferentes. Toda execução linearizável é sequencial, mas o contrário não vale.</p>
+    </div>
+    <div class="card def"><span class="tag">CAP</span>
+      <p>Durante uma <b>partição</b> de rede, escolha: <b>C</b> (consistência linearizável, então o lado minoritário recusa operações) ou <b>A</b> (disponibilidade, então todo lado responde e as réplicas divergem). etcd/Raft escolhe C. Cassandra com CL=ONE escolhe A.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 3 QUÓRUM ============================ -->
+<section class="unit" id="s3" data-title="Quórum e maioria">
+  <p class="kicker">Etapa 3</p>
+  <h2 id="quorum">Quórum: por que maioria resolve quase tudo</h2>
+  <p class="lede">Se você entender esta etapa, responde as questões 13 e 14 e metade das provas de Paxos, Raft e épocas.</p>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Quórum</span>
+      <p>Um subconjunto de processos grande o suficiente para tomar uma decisão. Com <b>maioria</b> (mais de N/2), <b>quaisquer dois quóruns têm pelo menos um processo em comum</b>.</p>
+      <p>Esse processo em comum é a "testemunha": quem decide depois pergunta a uma maioria e, com certeza, encontra alguém que viu a decisão anterior.</p>
+    </div>
+    <div class="card real"><span class="tag">Vida real</span>
+      <p>Uma turma de 5 pessoas decide a data da festa por maioria (3). Se 3 votaram "sexta" e depois 3 outras pessoas se reúnem para revisar, pelo menos 1 delas estava na primeira votação e lembra que já foi decidido sexta. Com só 2 de 5 por decisão, os grupos {A,B} e {C,D} decidiriam datas diferentes sem nunca se encontrar.</p>
+    </div>
+  </div>
+
+  <div class="card exam"><span class="tag">A conta</span>
+    <pre>|Q1 ∩ Q2| = |Q1| + |Q2| − |Q1 ∪ Q2|  &gt;  N/2 + N/2 − N = 0</pre>
+    <p><b>Crash:</b> preciso ouvir N − f e quero que isso seja maioria: N − f &gt; N/2, logo <b>f &lt; N/2</b>, ou N ≥ 2f + 1.<br>
+    <b>Bizantino:</b> das N − f respostas, até f podem ser mentiras, então as honestas precisam ganhar: N − 2f &gt; f, logo <b>f &lt; N/3</b>, ou N ≥ 3f + 1. Dois quóruns de 2f+1 se cruzam em f+1, com pelo menos 1 honesto.</p>
+  </div>
+
+  <h3>Playground de quórum</h3>
+  <div class="demo" id="quorumDemo"></div>
+</section>
+
+<!-- ============================ 4 CONSENSO ============================ -->
+<section class="unit" id="s4" data-title="Consenso">
+  <p class="kicker">Etapa 4</p>
+  <h2>O problema do consenso</h2>
+  <p class="lede">Vários processos propõem valores e todos precisam terminar com o mesmo valor, mesmo que alguns caiam no meio.</p>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Definição (livro CGR, módulo 5.1)</span>
+      <p>Interface: <code>⟨c, Propose | v⟩</code> e <code>⟨c, Decide | v⟩</code>.</p>
+      <ul>
+        <li><b>C1 Terminação:</b> todo processo correto eventualmente decide.</li>
+        <li><b>C2 Validade:</b> o valor decidido foi proposto por alguém.</li>
+        <li><b>C3 Integridade:</b> ninguém decide duas vezes.</li>
+        <li><b>C4 Acordo:</b> dois processos <i>corretos</i> não decidem diferente.</li>
+      </ul>
+    </div>
+    <div class="card real"><span class="tag">Vida real</span>
+      <p>Três servidores precisam decidir qual transação entra na posição 1.042 do log do banco: "transferência de R$ 50 para Ana" ou "compra de R$ 300 no mercado". Cada um recebeu uma primeiro. Consenso garante que todos escrevem a mesma na posição 1.042, e que ela foi pedida por algum cliente (não inventada).</p>
+    </div>
+  </div>
+
+  <div class="card def"><span class="tag">Regular x uniforme</span>
+    <p><b>Uniforme</b> troca C4 por <b>UC4: dois processos quaisquer</b> (inclusive os que caem depois) não decidem diferente.</p>
+    <p>Cenário que separa: p decide "A", responde ao cliente e cai; os outros decidem "B". O regular aceita (p não era correto). O uniforme proíbe, e é o que importa no mundo real, porque o cliente já viu "A". No modelo fail-noisy, todo algoritmo de consenso é automaticamente uniforme: um processo lento falsamente suspeitado é indistinguível de um morto.</p>
+  </div>
+
+  <h3>Os dois modelos e seus algoritmos</h3>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Fail-stop</th><th>Fail-noisy</th></tr>
+    <tr><td>Tempo</td><td>síncrono</td><td>sincronia parcial</td></tr>
+    <tr><td>Detector</td><td>P</td><td>◇P / Ω</td></tr>
+    <tr><td>Tolera</td><td>f &lt; N (basta 1 correto)</td><td>f &lt; N/2 (maioria correta)</td></tr>
+    <tr><td>Algoritmos</td><td>Flooding (cada round todos difundem tudo; decide quando o conjunto de vivos para de mudar) e Hierarchical (líder do round i = processo de rank i impõe seu valor)</td><td>Leader-Driven Consensus: epoch change + epoch consensus. É o "Paxos do livro".</td></tr>
+  </table></div>
+  <p>Por que o fail-noisy precisa de maioria? Porque ◇P pode suspeitar de um processo vivo. O algoritmo não consegue esperar "todos os corretos" e passa a depender da interseção de maiorias.</p>
+
+  <h3>Leader-Driven Consensus com épocas (questões 4 e 5)</h3>
+  <div class="grid2">
+    <div class="card def"><span class="tag">Epoch change</span>
+      <p>Usa Ω para escolher o líder. Cada época é (ts, líder). Os timestamps são particionados por rank (ts = rank, rank+N, rank+2N...), então duas épocas nunca têm o mesmo ts.</p>
+      <p><b>EC3:</b> em algum momento todos os corretos ficam na mesma última época, com líder correto.</p>
+    </div>
+    <div class="card def"><span class="tag">Epoch consensus (read/write)</span>
+      <p>O líder faz <b>READ</b> numa maioria: cada um devolve seu par (valts, val). O líder adota o valor de <b>maior timestamp</b> (ou o seu, se ninguém tem). Depois faz <b>WRITE</b> numa maioria; cada um grava (ts, v) e responde ACCEPT. Com maioria de ACCEPT, <b>DECIDED</b>.</p>
+      <p><b>EP4 Lock-in:</b> se alguém decidiu v numa época antiga, nenhuma época futura decide outro valor.</p>
+    </div>
+  </div>
+  <div class="card exam"><span class="tag">Por que o lock-in funciona, em uma frase</span>
+    <p>Quem decidiu v gravou (ts', v) numa maioria M. O READ da próxima época pega outra maioria M', que <b>cruza</b> M, então o líder novo vê (ts', v) e é <b>obrigado</b> a adotar v, porque escolhe por maior timestamp e não pelo valor que gostaria. Teste isso no <a href="#quorum">playground</a>, aba "Interseção".</p>
+    <p><b>Terminação (Q5):</b> EC3 estabiliza um líder correto, ninguém mais aborta, e pelo EP5 esse líder faz todos decidirem. Antes disso, épocas concorrentes podem abortar, mas não decidem valores diferentes.</p>
+  </div>
+</section>
+
+<!-- ============================ 5 SMR ============================ -->
+<section class="unit" id="s5" data-title="Máquina de estados replicada">
+  <p class="kicker">Etapa 5</p>
+  <h2>Máquina de estados replicada: consenso vira log</h2>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Definição</span>
+      <p>Réplicas que começam no <b>mesmo estado</b>, recebem a <b>mesma sequência</b> de comandos e são <b>determinísticas</b> passam pelos mesmos estados. O consenso decide qual comando ocupa cada posição (slot) do log: <b>uma instância de consenso por slot</b>.</p>
+    </div>
+    <div class="card real"><span class="tag">Vida real</span>
+      <p>Um saldo começa em R$ 0. Log decidido: [+100, −30, +50]. Toda réplica que aplica nessa ordem termina com R$ 120. Se uma réplica aplicasse [−30, +100, +50], ela recusaria o −30 por falta de saldo e divergiria. É isso que o etcd, o CockroachDB e cada partição do DynamoDB fazem.</p>
+    </div>
+  </div>
+  <div class="card def"><span class="tag">Difusão atômica (total order broadcast)</span>
+    <p>Total order broadcast = todos entregam as mesmas mensagens <b>na mesma ordem</b>. Construção do livro (alg. 6.1): reliable broadcast das mensagens + uma instância de consenso por rodada para decidir o <i>lote</i> a entregar, em ordem determinística. Consenso e difusão atômica são equivalentes: um constrói o outro.</p>
+  </div>
+</section>
+
+<!-- ============================ 6 PAXOS ============================ -->
+<section class="unit" id="s6" data-title="Paxos">
+  <p class="kicker">Etapa 6</p>
+  <h2>Paxos</h2>
+  <p class="lede">Lamport, "The Part-Time Parliament": legisladores entram e saem do parlamento, mensageiros perdem recados, e mesmo assim o decreto 37 nunca pode ter dois textos diferentes.</p>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Papéis</span>
+      <ul>
+        <li><b>Proposer</b> (o distinguido é o <b>líder</b>): propõe e coordena.</li>
+        <li><b>Acceptor:</b> vota e <b>guarda em disco</b> o que aceitou. É a memória do sistema.</li>
+        <li><b>Learner</b> (na SMR, a <b>réplica</b>): aprende o decidido e executa.</li>
+      </ul>
+      <p>Um processo pode ter os três papéis.</p>
+    </div>
+    <div class="card def"><span class="tag">Ballot (cédula)</span>
+      <p>Número único e crescente de cada tentativa, por exemplo (rodada, id do líder). O acceptor guarda o maior ballot que prometeu e <b>recusa tudo abaixo dele</b>.</p>
+      <p>Um ballot pode decidir vários slots, e um slot pode precisar de vários ballots.</p>
+    </div>
+  </div>
+
+  <div class="card exam"><span class="tag">As duas fases</span>
+    <div class="tablewrap"><table>
+      <tr><th>Fase</th><th>Mensagem</th><th>O que faz</th></tr>
+      <tr><td>1a</td><td><code>prepare(b)</code></td><td>proposer pede a uma maioria: "prometa ignorar ballots menores que b"</td></tr>
+      <tr><td>1b</td><td><code>promise(b, último aceito)</code></td><td>acceptor promete e conta o que já aceitou (ballot e valor), se aceitou algo</td></tr>
+      <tr><td>2a</td><td><code>accept(b, v)</code></td><td>proposer manda v. <b>Regra de ouro:</b> v = valor de maior ballot entre as promessas; só se nenhuma trouxe valor ele escolhe livremente</td></tr>
+      <tr><td>2b</td><td><code>accepted(b, v)</code></td><td>acceptor aceita se não prometeu ballot maior. Maioria aceitou → v está <b>escolhido</b></td></tr>
+    </table></div>
+  </div>
+
+  <h3 id="paxos-sim">Simulador passo a passo</h3>
+  <p>Escolha um cenário e avance com "Próximo". O cenário 2 é a resposta visual da <b>questão 7</b>.</p>
+  <div class="demo" id="paxosDemo"></div>
+
+  <div class="card trap"><span class="tag">Por que a fase 1 existe (Q7)</span>
+    <ol>
+      <li><b>Descobrir o que pode já ter sido escolhido.</b> O proposer novo não sabe se algum valor já foi aceito por uma maioria. As promessas trazem isso, e a regra de ouro faz o valor antigo "renascer".</li>
+      <li><b>Trancar ballots antigos.</b> Depois da promessa, o acceptor recusa propostas atrasadas de ballots menores, e duas tentativas não se misturam.</li>
+      <li><b>Interseção.</b> Fase 1 e fase 2 usam maiorias, então a maioria que aceitou v cruza a maioria da fase 1 seguinte.</li>
+    </ol>
+    <p>Sem fase 1, um segundo proposer mandaria seu próprio valor direto e o mesmo slot teria dois valores escolhidos. Com <b>líder estável</b> (Multi-Paxos), a fase 1 é feita uma vez para todos os slots futuros e depois pulada. Quando o líder muda, ela volta.</p>
+  </div>
+
+  <h3>Multi-Paxos e Paxos Made Moderately Complex</h3>
+  <div class="grid2">
+    <div class="card def"><span class="tag">Multi-Paxos</span>
+      <p>Um líder estável roda a fase 1 <b>uma vez</b> para "todos os slots daqui pra frente". Daí em diante, cada comando só custa a fase 2: accept → accepted. Se o líder cai, outro roda a fase 1, aprende o que estava aceito, preenche buracos com no-op e segue.</p>
+    </div>
+    <div class="card def"><span class="tag">MMC (Van Renesse)</span>
+      <p>Separa os processos em <b>réplicas</b> (f+1, estado da aplicação), <b>líderes</b> (f+1, com <i>scouts</i> para a fase 1 e <i>commanders</i> para a fase 2 de cada slot) e <b>acceptors</b> (2f+1).</p>
+      <p>O cliente manda <code>⟨request, (κ, cid, op)⟩</code> para todas as réplicas. Cada réplica propõe no seu slot livre mais baixo. A deduplicação por <code>(κ, cid)</code> impede executar duas vezes.</p>
+    </div>
+  </div>
+  <div class="card real"><span class="tag">Vantagens dos papéis separados (Q6), com analogia</span>
+    <p>Pense num cartório. O <b>atendente</b> (réplica) fala com o cliente e mantém a cópia dos documentos. O <b>tabelião</b> (líder) põe ordem e numera os registros. O <b>livro oficial</b> em várias cópias (acceptors) é a memória que não pode se perder.</p>
+    <ul>
+      <li><b>Tolerância à falha do líder:</b> o tabelião pode trocar, mas a memória está nos acceptors. O novo roda a fase 1 e continua. O líder serve à liveness, não à safety.</li>
+      <li><b>Desempenho:</b> com líder estável a fase 1 some; vários slots andam em paralelo (um commander por slot).</li>
+      <li><b>Só os acceptors precisam de disco estável</b> no caminho da escrita; réplicas e líderes são mais baratos.</li>
+      <li><b>Reconfiguração independente:</b> trocar acceptors não mexe nas réplicas e vice-versa.</li>
+      <li><b>Cliente fala com qualquer réplica:</b> se uma cai, outra já tem o log.</li>
+    </ul>
+    <p>Preço: mais tipos de processo e mais mensagens (6 passos contra 4 do Raft).</p>
+  </div>
+
+  <h3>Caminho de uma requisição no MMC com líder estável (Q8e)</h3>
+  <div class="demo" id="mmcDemo"></div>
+
+  <div class="card real"><span class="tag">Onde Paxos roda de verdade</span>
+    <p><b>Google Chubby</b> (serviço de lock) e <b>Spanner</b> (cada grupo de réplicas é um grupo Paxos). <b>Amazon DynamoDB</b> usa Multi-Paxos por partição, e é a base do Datomic do Nubank. O artigo "Paxos Made Live" na pasta <code>artigos/</code> conta o que deu trabalho ao implementar no Chubby.</p>
+  </div>
+</section>
+
+<!-- ============================ 7 RAFT ============================ -->
+<section class="unit" id="s7" data-title="Raft">
+  <p class="kicker">Etapa 7</p>
+  <h2>Raft</h2>
+  <p class="lede">Ongaro e Ousterhout projetaram o Raft para ser <b>entendível</b>. Faz o mesmo que Multi-Paxos, mas quebra o problema em três partes: eleição, replicação do log e safety.</p>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Estados</span>
+      <ul>
+        <li><b>Follower:</b> passivo, responde ao líder.</li>
+        <li><b>Candidate:</b> não ouviu o líder dentro do timeout; incrementa o termo, vota em si e pede votos.</li>
+        <li><b>Leader:</b> recebe os clientes, replica o log e manda heartbeats.</li>
+      </ul>
+    </div>
+    <div class="card def"><span class="tag">Termo</span>
+      <p>Número que só cresce. Cada termo começa com uma eleição e tem <b>no máximo um líder</b>. Toda RPC carrega o termo: quem vê termo maior vira follower; RPC com termo menor é recusada.</p>
+      <p>Só 2 RPCs: <code>RequestVote</code> e <code>AppendEntries</code> (que também é o heartbeat, quando vazio).</p>
+    </div>
+  </div>
+
+  <div class="card exam"><span class="tag">As regras que garantem safety (Q10)</span>
+    <ol>
+      <li><b>Um voto por termo</b>, gravado em disco (<code>votedFor</code>) → no máximo um líder por termo, porque duas maiorias se cruzam.</li>
+      <li><b>Election restriction:</b> só voto em quem tem log <b>pelo menos tão atualizado</b> quanto o meu (compara o termo da última entrada e depois o índice). Assim o novo líder sempre tem todas as entradas commitadas.</li>
+      <li><b>Commit:</b> uma entrada está commitada quando está numa maioria <b>e é do termo atual do líder</b>. Entradas de termos antigos só são commitadas indiretamente, junto com uma do termo atual.</li>
+      <li><b>Log matching:</b> mesmo índice + mesmo termo ⇒ mesmo comando e mesmo prefixo. O AppendEntries leva <code>prevLogIndex/prevLogTerm</code>; se não bate, o follower recusa e o líder recua <code>nextIndex</code> até achar o ponto comum e sobrescrever o resto.</li>
+    </ol>
+    <p><b>Progresso:</b> timeouts aleatórios (150 a 300 ms) tornam empates de votos raros, e os termos crescentes encerram disputas antigas.</p>
+  </div>
+
+  <h3 id="raft-sim">Simulador de Raft (ao vivo)</h3>
+  <p>Cinco servidores. O anel em volta de cada um é o election timeout esvaziando. Clique num servidor para <b>derrubar</b> ou <b>religar</b>. Mande requisições e veja o log replicar. O tempo está desacelerado umas 15 vezes para dar para acompanhar.</p>
+  <div class="demo" id="raftDemo"></div>
+  <div class="card trap"><span class="tag">Experimentos para fazer no simulador</span>
+    <ol>
+      <li>Espere um líder, mande 3 requisições e veja as entradas ficarem sólidas (commitadas) quando 3 dos 5 têm a entrada.</li>
+      <li>Derrube o líder. Conte quanto tempo até outro ser eleito e veja o termo subir.</li>
+      <li>Derrube 3 servidores. Mande uma requisição: ela entra no log do líder mas <b>nunca commita</b>, porque não há maioria. É o CAP escolhendo C.</li>
+      <li>Religue um servidor que ficou para trás e veja o líder recuar o <code>nextIndex</code> e completar o log dele.</li>
+    </ol>
+  </div>
+
+  <h3>Caminho de uma requisição no Raft com líder estável (Q11)</h3>
+  <div class="demo" id="raftPathDemo"></div>
+
+  <div class="card real"><span class="tag">Onde Raft roda de verdade</span>
+    <p><b>etcd</b> (guarda todo o estado do Kubernetes), <b>Consul</b>, <b>CockroachDB</b> e <b>TiKV</b> (um grupo Raft por faixa de chaves), <b>Kafka KRaft</b> (metadados do cluster sem ZooKeeper). No seu T2, o etcd é o sistema da classe forte, e a latência maior que você medir é o round trip do AppendEntries até a maioria mais o fsync.</p>
+  </div>
+</section>
+
+<!-- ============================ 8 COMPARA ============================ -->
+<section class="unit" id="s8" data-title="Paxos x Raft x época">
+  <p class="kicker">Etapa 8</p>
+  <h2>Paxos x Raft x épocas (Q12)</h2>
+  <p class="lede">Os três usam um número crescente para separar tentativas e descartar mensagens velhas. O que muda é o que esse número governa.</p>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Época (livro)</th><th>Ballot (Paxos)</th><th>Termo (Raft)</th></tr>
+    <tr><td>Identifica</td><td>tentativa de liderança (ts, líder); valores carregam a época em que foram gravados</td><td>rodada de uma instância (ou do conjunto de slots reservado pelo líder)</td><td>era inteira de liderança</td></tr>
+    <tr><td>Como cresce</td><td>ts = rank, rank+N, rank+2N…</td><td>inteiro ou (rodada, id), comparação lexicográfica</td><td>+1 a cada eleição</td></tr>
+    <tr><td>Novo líder…</td><td>lê de uma maioria e adota o valor de maior ts</td><td>fase 1: adota o valor de maior ballot aceito</td><td>não adota: só é eleito se já tiver log atualizado</td></tr>
+    <tr><td>Descarte</td><td>mensagem de época menor é ignorada</td><td>acceptor recusa ballot menor (preempted)</td><td>RPC de termo menor recusada</td></tr>
+  </table></div>
+
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Multi-Paxos / MMC</th><th>Raft</th></tr>
+    <tr><td>Fluxo de dados</td><td>qualquer proposer pode propor; líder é otimização</td><td><b>líder forte</b>: entradas só vão do líder para os followers</td></tr>
+    <tr><td>Novo líder</td><td>qualquer um; faz fase 1 e aprende os valores</td><td>só quem tem log atualizado (election restriction)</td></tr>
+    <tr><td>Buracos no log</td><td>pode haver; o líder preenche com no-op</td><td>não há: log contínuo, commit sequencial</td></tr>
+    <tr><td>Passos cliente → resposta</td><td>6 (com camada de réplicas)</td><td>4</td></tr>
+    <tr><td>Mensagens (N processos)</td><td>3N + f + 1, O(N)</td><td>N + f + 1 no caminho crítico (2N se esperar todos), O(N)</td></tr>
+    <tr><td>Tolera</td><td colspan="2">f &lt; N/2 crashes, N = 2f + 1</td></tr>
+  </table></div>
+</section>
+
+<!-- ============================ 9 PBFT ============================ -->
+<section class="unit" id="s9" data-title="PBFT (bizantino)">
+  <p class="kicker">Etapa 9</p>
+  <h2>PBFT: consenso quando alguém mente</h2>
+  <p class="lede">Castro e Liskov, 1999. Replica um serviço com N = 3f + 1 réplicas e tolera f bizantinas, em sistema assíncrono (safety sempre; liveness com sincronia parcial).</p>
+
+  <div class="grid2">
+    <div class="card def"><span class="tag">Peças</span>
+      <ul>
+        <li><b>Visão v:</b> numeração da configuração; o primário é a réplica v mod N.</li>
+        <li><b>Mensagens assinadas</b> (ou MACs): ninguém falsifica a mensagem de outro.</li>
+        <li><b>Digest d = D(m)</b> e <b>número de sequência n</b>.</li>
+        <li><b>Quórum 2f + 1;</b> o cliente espera <b>f + 1</b> respostas iguais.</li>
+      </ul>
+    </div>
+    <div class="card real"><span class="tag">Vida real</span>
+      <p>Um consórcio de 4 bancos mantém um livro-caixa comum e um deles pode ser desonesto. Com 4 = 3·1 + 1, os outros 3 conseguem sempre concordar e desmascarar o mentiroso. O Hyperledger Fabric usa SmartBFT (família PBFT) no orderer; Tendermint e HotStuff são descendentes.</p>
+    </div>
+  </div>
+
+  <h3>As fases, passo a passo (Q15)</h3>
+  <p>Ligue a réplica bizantina e veja que o quórum de 3 ainda fecha.</p>
+  <div class="demo" id="pbftDemo"></div>
+
+  <div class="card exam"><span class="tag">Para que serve cada fase</span>
+    <ul>
+      <li><b>Pre-prepare:</b> o primário <b>ordena</b>, atribuindo (v, n) à requisição.</li>
+      <li><b>Prepare:</b> todos conferem que viram o <b>mesmo</b> (v, n, d). Com 2f+1, a réplica fica <i>prepared</i>. Impede o primário de <b>equivocar</b> (mandar m para uns e m' para outros com o mesmo n): dois quóruns se cruzam em f+1, com pelo menos um honesto, que não assina dois digests.</li>
+      <li><b>Commit:</b> com 2f+1 commits, <i>committed-local</i>: executa. Garante que a ordem <b>sobrevive à troca de visão</b>, porque o certificado está num quórum que cruza o quórum do view change.</li>
+      <li><b>Reply:</b> o cliente aceita com f+1 respostas iguais, porque pelo menos uma é honesta.</li>
+    </ul>
+  </div>
+  <div class="card trap"><span class="tag">Custo (Q16)</span>
+    <p>Caso normal: prepare e commit são de todos para todos, <b>O(N²)</b> mensagens. View change: cada VIEW-CHANGE carrega certificados de 2f+1 prepares para O(N) requisições, ou seja, O(N²) bits. O novo primário junta 2f+1 delas e as reenvia na NEW-VIEW para N réplicas: <b>O(N³) bits</b>. O número de mensagens soltas continua O(N²); o que explode é o conteúdo. HotStuff resolveu com view change linear.</p>
+  </div>
+</section>
+
+<!-- ============================ 10 BLOCKCHAIN ============================ -->
+<section class="unit" id="s10" data-title="Blockchain">
+  <p class="kicker">Etapa 10</p>
+  <h2>Blockchain: consenso bizantino aberto</h2>
+  <div class="grid2">
+    <div class="card def"><span class="tag">Estrutura</span>
+      <p>Log replicado de blocos encadeados por hash. Cada altura do chain é um slot e cada bloco é um valor de consenso. Os participantes podem ser bizantinos.</p>
+      <p><b>Membership:</b> quem vota? Proof-of-work (poder de CPU), proof-of-authority (identidade conhecida), proof-of-space…</p>
+    </div>
+    <div class="card def"><span class="tag">Duas famílias (CAP)</span>
+      <p><b>Availability oriented:</b> acordo e terminação <b>probabilísticos</b>. Bitcoin/PoW: um bloco fica "mais certo" a cada bloco em cima dele, e pode haver fork temporário.</p>
+      <p><b>Consistency oriented:</b> acordo <b>determinístico</b>, decidido é final. Família PBFT: HotStuff (linear), Kauri (árvore), Tendermint (gossip), multi-leader e DAG.</p>
+    </div>
+  </div>
+  <div class="card exam"><span class="tag">Pergunta provável</span>
+    <p><b>Por que Bitcoin não usa PBFT?</b> PBFT precisa saber quem são os N participantes, para contar 2f+1, e manda O(N²) mensagens. Bitcoin é aberto e tem milhares de nós. PoW resolve o membership pelo custo computacional e troca o acordo determinístico por um probabilístico.</p>
+  </div>
+</section>
+
+<!-- ============================ 11 UNIDADE 5 ============================ -->
+<section class="unit" id="s11" data-title="Unidade 5: variações">
+  <p class="kicker">Etapa 11</p>
+  <h2>Unidade 5: variações do consenso</h2>
+  <p class="lede">Todas as abstrações abaixo são construídas com consenso (uniforme) + algum broadcast + detector P, no deck 11.</p>
+
+  <div class="tablewrap"><table>
+    <tr><th>Abstração</th><th>Problema</th><th>Vida real</th></tr>
+    <tr><td><b>Total order broadcast</b></td><td>todos entregam as mesmas mensagens na mesma ordem</td><td>log de transações replicado</td></tr>
+    <tr><td><b>Terminating reliable broadcast</b></td><td>todos entregam a mensagem m do remetente s <i>ou</i> Δ ("s caiu, nunca virá")</td><td>todo mundo esperando o relatório de um sensor que pode ter morrido</td></tr>
+    <tr><td><b>Fast consensus</b></td><td>se todos propõem o mesmo valor, decide em 1 passo; senão, cai no consenso normal (N &gt; 3f)</td><td>caminho rápido quando não há conflito</td></tr>
+    <tr><td><b>NBAC</b></td><td>commit ou abort atômico de uma transação distribuída, sem bloquear</td><td>transferência entre contas em servidores diferentes</td></tr>
+    <tr><td><b>Group membership</b></td><td>todos instalam a mesma sequência de visões (id, membros)</td><td>lista consistente de quem está no cluster</td></tr>
+    <tr><td><b>View synchrony</b></td><td>broadcast confiável + membership: toda mensagem é entregue na mesma visão em que foi enviada</td><td>chat em grupo: quem sai não recebe mensagens "do futuro"; quem fica recebe as mesmas antes da troca</td></tr>
+  </table></div>
+
+  <h3>NBAC: commit atômico não bloqueante</h3>
+  <div class="grid2">
+    <div class="card def"><span class="tag">Propriedades</span>
+      <ul>
+        <li><b>NBAC1 Terminação:</b> todo correto decide.</li>
+        <li><b>NBAC2 Abort-Validity:</b> só decide ABORT se alguém propôs ABORT ou alguém falhou.</li>
+        <li><b>NBAC3 Commit-Validity:</b> só decide COMMIT se ninguém propôs ABORT.</li>
+        <li><b>NBAC4 Integridade</b> e <b>NBAC5 Acordo uniforme.</b></li>
+      </ul>
+      <p>É um <b>consenso com veto</b>: um único ABORT derruba a transação.</p>
+    </div>
+    <div class="card real"><span class="tag">Vida real</span>
+      <p>Transferir R$ 200 da conta A (servidor 1) para a conta B (servidor 2). O servidor 1 vota ABORT se não há saldo. Ou os dois aplicam, ou nenhum. Nunca pode sair de A sem entrar em B.</p>
+    </div>
+  </div>
+  <p>O <b>2PC</b> clássico bloqueia se o coordenador cai depois de coletar os votos: os participantes votaram SIM e não sabem o resultado. O NBAC do livro troca o coordenador por <b>todos difundem seu voto + consenso uniforme</b>:</p>
+  <div class="demo" id="nbacDemo"></div>
+
+  <h3>Group membership e view synchrony</h3>
+  <div class="grid2">
+    <div class="card def"><span class="tag">Group membership</span>
+      <p>Visão V = (id, M). Propriedades: <b>GM1 monotonicidade</b> (id cresce, M só diminui), <b>GM2 acordo uniforme</b> (mesmo id ⇒ mesmos membros), <b>GM3 completude</b> (quem cai sai da visão), <b>GM4 acurácia</b> (só sai quem caiu). Algoritmo: detector P + consenso uniforme sobre a próxima visão.</p>
+    </div>
+    <div class="card def"><span class="tag">View synchrony</span>
+      <p><b>VS1 View inclusion:</b> m entregue na visão V foi enviada na visão V. Na troca de visão: <b>Block</b> (camada de cima para de mandar) → <b>BlockOk</b> → <b>flush</b> (todos trocam as mensagens que entregaram na visão atual, via TRB uniforme) → consenso decide a nova visão e o conjunto de mensagens → instala a nova visão.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 12 QUESTÕES ============================ -->
+<section class="unit" id="s12" data-title="As 16 questões">
+  <p class="kicker">Etapa 12</p>
+  <h2>Lista 2: as 16 questões</h2>
+  <p class="lede">Tente responder no campo de texto antes de abrir o gabarito. O que você escrever fica salvo neste navegador. As marcadas com ⭐ são as que você lembrou como mais importantes.</p>
+  <div class="filters" id="qFilters"></div>
+  <div id="questions"></div>
+</section>
+
+<!-- ============================ 13 QUIZ ============================ -->
+<section class="unit" id="s13" data-title="Quiz e flashcards">
+  <p class="kicker">Etapa 13</p>
+  <h2>Quiz rápido e flashcards</h2>
+  <div class="row"><span class="stat"><b id="quizScore">0 / 0</b><span>acertos</span></span><button id="quizReset">Recomeçar quiz</button></div>
+  <div id="quiz"></div>
+  <h3>Flashcards (clique para virar)</h3>
+  <div class="grid2" id="flash"></div>
+</section>
+
+<!-- ============================ 14 LINKS ============================ -->
+<section class="unit" id="s14" data-title="Visualizadores externos">
+  <p class="kicker">Etapa 14</p>
+  <h2>Visualizadores externos e fontes</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Link</th><th>O que mostra</th></tr>
+    <tr><td><a href="https://raft.github.io/" target="_blank" rel="noopener">raft.github.io</a></td><td>RaftScope: 5 servidores interativos (derrubar nós, mandar requisições). É o visualizador oficial do Raft.</td></tr>
+    <tr><td><a href="https://thesecretlivesofdata.com/raft/" target="_blank" rel="noopener">The Secret Lives of Data</a></td><td>Raft explicado em animação guiada, ótimo para a primeira vez.</td></tr>
+    <tr><td><a href="https://ericchen.ink/paxos-demo" target="_blank" rel="noopener">Paxos demo (Eric Chen)</a></td><td>Paxos de decreto único com 5 nós; você entrega ou descarta cada mensagem.</td></tr>
+    <tr><td><a href="https://yoichiozaki.github.io/en/blog/consensus-algorithms" target="_blank" rel="noopener">Consensus algorithms (Yoichi Ozaki)</a></td><td>Simuladores por cenário de Paxos (conflito de proposers, maioria perdida), Raft (falha do líder, partição) e PBFT (0, 1 ou 2 bizantinos), mais 2PC.</td></tr>
+    <tr><td><a href="https://sandeepkv93.github.io/distributed-systems-visualizer" target="_blank" rel="noopener">Distributed Systems Visualizer</a></td><td>16 visualizadores: Paxos, Multi-Paxos, EPaxos, Raft, PBFT, 2PC, 3PC.</td></tr>
+    <tr><td><a href="https://dsys2-iiith.vlabs.ac.in/exp/byzantine-failures-scenario/simulation/index.html" target="_blank" rel="noopener">PBFT (IIIT vlabs)</a></td><td>PBFT com 4 a 12 nós e número de bizantinos ajustável, passo a passo.</td></tr>
+    <tr><td><a href="https://www.youtube.com/watch?v=s8JqcZtvnsM" target="_blank" rel="noopener">Paxos, Heidi Howard</a> · <a href="https://www.youtube.com/watch?v=WX4gjowx45E" target="_blank" rel="noopener">Paxos, Rachid Guerraoui</a></td><td>Vídeos indicados no Moodle (módulo 4).</td></tr>
+  </table></div>
+  <div class="card">
+    <p><b>Fontes desta página:</b> slides do prof. Dotti (decks 9, 10, 11, 12, consistência e blockchain), livro CGR, gabarito em <code>15-exercicios/README-consenso.md</code>. Nubank e DynamoDB: <a href="https://building.nubank.com/scaling-fraud-defense-how-nubank-evolved-its-risk-analysis-platform/" target="_blank" rel="noopener">blog do Nubank (Datomic sobre DynamoDB)</a> e <a href="https://brooker.co.za/blog/2022/07/12/dynamodb.html" target="_blank" rel="noopener">resumo do paper do DynamoDB (USENIX ATC 2022)</a>, que diz que cada grupo de replicação usa Multi-Paxos.</p>
+  </div>
+</section>
+
+</main>
+</div>
+<script src="app.js"></script>
+<script src="raft.js"></script>
+</body>
+</html>
