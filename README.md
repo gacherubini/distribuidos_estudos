@@ -28,6 +28,11 @@ Curso da PUCRS (prof. Fernando Dotti), baseado no livro "Introduction to Reliabl
 | [19-trabalho-2](19-trabalho-2/README.md) | T2 | Enunciado do laboratório etcd/Raft vs eventual: E1 saturação, E2 baseline, E3 stale reads, anexos Docker |
 | [artigos](artigos/README.md) | papers | FLP, Chandra-Toueg, Part-Time Parliament, Paxos Made Live, Spanner, Raynal, Babaoğlu-Marzullo |
 
+## Estudo para a P2
+
+- [estudo-p2/index.html](estudo-p2/index.html): página interativa (conceitos, simuladores de Paxos, Raft, PBFT e quórum, as 16 questões, quiz e flashcards).
+- [estudo-p2/ANOTACOES-P2.md](estudo-p2/ANOTACOES-P2.md): anotações das sessões de estudo, com roteiro, o que já foi visto e o que falta revisar. Cópia do doc online.
+
 ## Ordem de estudo sugerida
 
 O curso foi montado em camadas, cada uma usando a anterior.
