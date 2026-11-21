@@ -216,12 +216,68 @@ Marcado como "ainda quero estudar mais".
 
 Ainda não vistos: gerência de grupo (group membership), view synchrony, NBAC.
 
+## 13. Sessão de 21/11: roteiro em 31 tópicos
+
+Nesta sessão passamos do tópico 1 ao 18, um por um. Legenda: ✅ visto, 🔁 rever, ⏳ não visto.
+
+| # | Tópico | Questão | Status |
+| --- | --- | --- | --- |
+| 1 | Modelos de tempo: síncrono, assíncrono, parcialmente síncrono | | ✅ |
+| 2 | Tipos de falha: crash, omissão, crash-recovery, bizantina | | ✅ |
+| 3 | Detectores P, ◇P, Ω; fail-stop x fail-noisy | Q3 | ✅ |
+| 4 | FLP | Q2 | ✅ |
+| 5 | Quórum: f < N/2 | Q13 ★ | ✅ |
+| 6 | Modelos de consistência | | ✅ |
+| 7 | Checar linearizabilidade; CAP; stale read | | ✅ |
+| 8 | Problema do consenso: 4 propriedades | Q1 | ✅ |
+| 9 | Regular x uniforme | | ✅ |
+| 10 | Consenso fail-stop x fail-noisy | Q3 | ✅ |
+| 11 | Consenso com épocas: lock-in e terminação | Q4, Q5 | ✅ |
+| 12 | Máquina de estados replicada | | ✅ |
+| 13 | Difusão atômica | | ✅ |
+| 14 | Paxos fase 1 | Q7 ★ | ✅ |
+| 15 | Paxos fase 2 e duelo de proposers | | ✅ |
+| 16 | Multi-Paxos | | ✅ |
+| 17 | Paxos Made Moderately Complex | Q6 ★, Q8 | ✅ |
+| 18 | Raft: eleição | | 🔁 |
+| 19 | Raft: replicação do log | | ⏳ |
+| 20 | Raft: troca de líder; por que é mais claro | Q9, Q10 | ⏳ |
+| 21 | Raft: 4 passos e N+f+1 mensagens | Q11 | ⏳ |
+| 22 | Época x ballot x termo | Q12 | ✅ |
+| 23 | Por que 3f+1 | Q14 | 🔁 |
+| 24 | Fases do PBFT | Q15 | ✅ |
+| 25 | View change e O(N³) | Q16 | ⏳ |
+| 26 | Blockchain | | 🔁 |
+| 27 | TRB | | ⏳ |
+| 28 | Fast consensus | | ⏳ |
+| 29 | NBAC x 2PC | | ⏳ |
+| 30 | Group membership | | ⏳ |
+| 31 | View synchrony | | ⏳ |
+
+**O que ficou claro hoje**
+
+- Síncrono = limite **conhecido** de atraso, não request-resposta.
+- Parcialmente síncrono é o modelo (o GST). Quem se regula é o detector ◇P: a cada suspeita errada, o timeout cresce ∆.
+- No assíncrono puro não existe detector nenhum.
+- P nunca acusa vivo. ◇P acusa no começo, pede desculpa (Restore) e para de errar.
+- Fail-stop = crash + P, aguenta f < N. Fail-noisy = crash + ◇P ou Ω, precisa de maioria (f < N/2).
+- Linearizável: depois que a escrita terminou, ou que alguém já leu o valor novo, ninguém lê o velho.
+- Stale read do E3 do T2: o banco eventual responde OK antes de copiar para os outros nós.
+- Não uniforme: o DB responde OK sozinho e morre, e o Pix some. Uniforme: só responde OK depois que a maioria gravou.
+- O Pix só se perde se a maioria morrer. Nesse caso o sistema trava, mas não decide errado.
+- Difusão atômica: cada DB propõe o que tem, o consenso escolhe o grupo, todos ordenam pela mesma regra e entregam. Quem decide a ordem é o consenso, não a chegada.
+- Épocas = Paxos com outros nomes: ler = prepare, escrever = accept.
+- Paxos fase 1: herda o **valor** da rodada mais alta, mas propõe na **própria** rodada.
+- MMC: réplica (garçom), líder (gerente, com scouts para a fase 1 e commanders para a fase 2), acceptor (caderno). São 6 passos.
+- Raft: timeout aleatório, um voto por termo, só vota em quem tem log pelo menos tão atualizado. O heartbeat é o AppendEntries: avisa que o líder está vivo e leva as entradas novas.
+- Visualizador do Raft: [raft.github.io](https://raft.github.io/) (RaftScope).
+
 ## Para revisar / próximos passos
 
-1. Blockchain (seção 11).
-2. Difusão atômica (seção 12).
-3. A conta do 3f + 1 com calma.
-4. Unidade 5: group membership, view synchrony, NBAC.
+1. Rever Raft e Paxos com calma antes de seguir (eleição, log, heartbeat, as duas fases).
+2. Continuar do tópico 19 (replicação do log no Raft) até o 31.
+3. Blockchain (seção 11) e a conta do 3f + 1.
+4. Unidade 5 inteira: TRB, fast consensus, NBAC, group membership, view synchrony.
 5. As 16 questões da lista (destaque: 6, 7 e 13).
 
-*Atualizado em 20/11/2026.*
+*Atualizado em 21/11/2026.*
